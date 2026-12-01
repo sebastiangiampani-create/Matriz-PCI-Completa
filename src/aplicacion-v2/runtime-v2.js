@@ -124,6 +124,9 @@
     return Promise.resolve(saved);
   };
 
+  // Conservar el guardado institucional aunque una capa del motor envuelva save.
+  const persistirEstado = save;
+
   function writeView(view, replace = false) {
     if (!['oferta', 'desarrollo', 'gestion', 'panel'].includes(view)) return;
     activeView = view;
@@ -196,7 +199,7 @@
     return true;
   }
 
-  function applyState(next, { invalidate = true } = {}) {
+  function applyState(next, { invalidate = true, confirmarGuardado = false } = {}) {
     if (!editable) throw Error('La sesión de esta escuela no permite editar el PCI.');
     const normalizedState = normalized(next);
     if (invalidate) { migrationSequence++; notice?.invalidar(); }
@@ -209,6 +212,11 @@
       renderHome();
       window.screen({ oferta: 'offer', desarrollo: 'proposal', gestion: 'institutional', panel: 'panel' }[activeView] || 'offer');
     } finally { hydrating = false; }
+    if (confirmarGuardado) {
+      return Promise.resolve(persistirEstado()).then(ok => ({
+        estado: snapshot(), guardadoRemoto: ok === true && publicContext.remotoDisponible
+      }));
+    }
     save();
     return snapshot();
   }
@@ -362,7 +370,7 @@
     }
     notice = config.migracion.montarAvisoAceptacionV2({
       host, getState: snapshot, canEdit: () => editable,
-      applyState: next => applyState(next, { invalidate: false }),
+      applyState: next => applyState(next, { invalidate: false, confirmarGuardado: config.modelo === 'media' }),
       onEvent: detail => {
         if (detail.estado === 'cancelada' || detail.estado === 'aceptada') migrationSequence++;
         window.dispatchEvent(new CustomEvent('pci-migracion-local', { detail: copy(detail) }));
@@ -381,7 +389,15 @@
     reported = config.modelo === 'media' && editable ? restoredSerial : initialSerial;
     void initialSerial;
     writeView(activeView, true);
-    if (config.fuenteLegado) await prepareMigration();
+    if (config.fuenteLegado) {
+      const propuesta = await prepareMigration();
+      if (propuesta && editable && config.incorporarFgAsignada === true) {
+        // Una FG ya asignada por Dirección se materializa al inicializar un
+        // PCI nuevo. La revisión impide sobreescrituras y la cola confirma
+        // la escritura bajo la identidad y revisión originales del PCI.
+        await notice.aceptarAsignacion();
+      }
+    }
     window.addEventListener('popstate', () => {
       const query = new URL(location.href).searchParams;
       if (query.get('pci') !== publicContext.pci.pci_id) return;
