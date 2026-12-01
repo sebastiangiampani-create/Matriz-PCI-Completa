@@ -130,6 +130,14 @@ export function crearClienteEscuela({fetchImpl=globalThis.fetch,storage=globalTh
     for(const school of result.schools)scope(school.school_id);
     return copy(result.schools);
   }
+  async function obtenerEstadoActualizacion(schoolId){
+    const id=scope(schoolId);
+    const result=await request('release-status',{school_id:id});
+    if(Number(result.school_id)!==id||typeof result.enforced!=='boolean'||
+      typeof result.can_create!=='boolean'||!['held','pilot'].includes(result.mode))
+      throw error('ESTADO_ACTUALIZACION_INVALIDO','No se confirmó el estado de actualización de la escuela.',502);
+    return copy(result);
+  }
   async function listarPcis(schoolId){
     const id=scope(schoolId),result=await request('list-school-pcis',{school_id:id});
     if(!Array.isArray(result.pcis))throw error('RESPUESTA_INVALIDA','No se recibió el listado de PCI.',502);
@@ -219,6 +227,6 @@ export function crearClienteEscuela({fetchImpl=globalThis.fetch,storage=globalTh
       throw error('GUARDADO_NO_CONFIRMADO','El servidor no confirmó una nueva revisión de los vínculos.',409);
     return copy(result);
   }
-  return Object.freeze({validarSesion,listarEscuelas,listarPcis,obtenerPci,obtenerVinculos,
+  return Object.freeze({validarSesion,listarEscuelas,listarPcis,obtenerEstadoActualizacion,obtenerPci,obtenerVinculos,
     obtenerUnidad,guardarUnidad,crearPci,guardarVinculos});
 }
