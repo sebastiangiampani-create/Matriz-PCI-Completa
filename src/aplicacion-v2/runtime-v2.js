@@ -354,7 +354,12 @@
     addIdentity();
     window.PCIAppAccessV80?.setSession(window.PCI_ACCESS_SESSION);
     const host = document.createElement('section');
-    document.querySelector('#offer > .hero').after(host);
+    if (config.modelo === 'media') {
+      // La FG asignada debe poder incorporarse desde cualquier vista del PCI.
+      document.querySelector('main.wrap').prepend(host);
+    } else {
+      document.querySelector('#offer > .hero').after(host);
+    }
     notice = config.migracion.montarAvisoAceptacionV2({
       host, getState: snapshot, canEdit: () => editable,
       applyState: next => applyState(next, { invalidate: false }),
