@@ -67,12 +67,15 @@ export function montarAvisoAceptacionV2({ host, getState, applyState,
     host.querySelectorAll('button').forEach(button => { button.disabled = true; });
     try {
       const result = aceptarRevisionMigracionV2(getState(), revision, new Date().toISOString());
-      if (result.estado === 'aceptada') await applyState(result.estadoV2);
+      const guardado = result.estado === 'aceptada' ? await applyState(result.estadoV2) : null;
       revision = result.revision;
       estado = result.estado;
-      render();
+      render(guardado?.guardadoRemoto === true
+        ? 'La FG asignada se incorporó al PCI y se confirmó su guardado en Supabase. Los conflictos y pendientes siguen disponibles para revisión.'
+        : undefined);
       notify();
-    } catch (e) { error(e.message); }
+      return estado === 'aceptada' || estado === 'ya-aplicada';
+    } catch (e) { error(e.message); return false; }
     finally { busy = false; }
   }
   function metric(parent, key, title) {
@@ -221,5 +224,5 @@ export function montarAvisoAceptacionV2({ host, getState, applyState,
       cancelar();
     }
   });
-  return { preparar, invalidar, error };
+  return { preparar, invalidar, error, aceptar };
 }
