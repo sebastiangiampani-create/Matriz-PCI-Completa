@@ -33,6 +33,7 @@ export function montarEscuela({contexto,escuelas=[],pcis=[],vinculos=null,client
     throw Error('No se pudo preparar el acceso a los PCI de esta escuela.');
   const puedeEditar=contexto.permissions?.puedeEditar===true;
   const puedeDeclarar=contexto.permissions?.puedeDeclarar===true;
+  const puedeCrear=puedeDeclarar&&contexto.release?.can_create!==false;
   const session=contexto.session||{};
   const authorizedSchools=escuelas.length?escuelas:[school];
   if(!authorizedSchools.some(item=>schoolIdOf(item)===schoolId))
@@ -176,7 +177,7 @@ export function montarEscuela({contexto,escuelas=[],pcis=[],vinculos=null,client
   }
 
   function openForm(){
-    if(!puedeDeclarar||busy)return;
+    if(!puedeCrear||busy)return;
     $('formCreatePci').hidden=false;suggestTitle();
     $('formCreatePci').scrollIntoView({behavior:'smooth',block:'nearest'});
     $('pciModel').focus({preventScroll:true});
@@ -185,7 +186,7 @@ export function montarEscuela({contexto,escuelas=[],pcis=[],vinculos=null,client
   function setBusy(value){
     busy=value;$('formCreatePci').setAttribute('aria-busy',String(value));
     for(const control of $('formCreatePci').querySelectorAll('input,select,button'))control.disabled=value;
-    $('btnAddPci').disabled=value||!puedeDeclarar;
+    $('btnAddPci').disabled=value||!puedeCrear;
     $('school').disabled=value||authorizedSchools.length===1;
     $('editHistoricLinks').disabled=value||!puedeDeclarar;
     updateModel();
@@ -193,7 +194,7 @@ export function montarEscuela({contexto,escuelas=[],pcis=[],vinculos=null,client
 
   async function createPci(event){
     event.preventDefault();
-    if(!puedeDeclarar||busy)return;
+    if(!puedeCrear||busy)return;
     if(historic.isDirty){
       message('Guardá o cancelá las asignaciones pendientes antes de crear otro PCI.','warn');return;
     }
@@ -291,7 +292,11 @@ export function montarEscuela({contexto,escuelas=[],pcis=[],vinculos=null,client
   $('schoolPermissionMessage').textContent=puedeDeclarar?
     'Este acceso permite declarar orientaciones, turnos y asignaciones. La edición de contenidos y planes requiere una clave de edición de esta escuela.':
     'Este acceso permite consultar los PCI de la escuela. La creación y edición requieren una clave autorizada de esta escuela.';
-  $('btnAddPci').disabled=!puedeDeclarar;
+  $('btnAddPci').disabled=!puedeCrear;
+  if(puedeDeclarar&&!puedeCrear){
+    $('schoolPermissionMessage').hidden=false;
+    $('schoolPermissionMessage').textContent='La creacion de nuevos PCI esta pendiente de revision de la actualizacion. Los PCI existentes y el trabajo historico se conservan.';
+  }
   $('turnFilter').replaceChildren();
   for(const [value,label] of [['todos','Todos los turnos'],...TURNOS.map(([id,name])=>[id,'Turno '+name])]){
     const option=add($('turnFilter'),'option',label);option.value=value;
@@ -336,7 +341,7 @@ export function montarEscuela({contexto,escuelas=[],pcis=[],vinculos=null,client
   historic.load({rows:[],revision:0,document:null,...vinculos,school_id:schoolId},lista);
   updateModel();renderPcis();
   $('app').classList.add('school-home');$('app').hidden=false;
-  if(!lista.length&&puedeDeclarar&&new URLSearchParams(location.search).get('nuevo')==='1')openForm();
+  if(!lista.length&&puedeCrear&&new URLSearchParams(location.search).get('nuevo')==='1')openForm();
 
   return {
     actualizarPcis(next){lista=validarPcis(next);historic.updateTargets(lista);renderPcis();},
