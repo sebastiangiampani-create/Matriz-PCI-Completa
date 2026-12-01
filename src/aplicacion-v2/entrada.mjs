@@ -132,6 +132,14 @@ async function iniciar() {
     vinculos = {exists:false, document:null, rows:[], error:error.message};
   }
   if (!route.pciId) {
+    try {
+      contexto.release = await cliente.obtenerEstadoActualizacion(school.id);
+    } catch (error) {
+      // Compatibilidad con la Edge anterior: no afecta la lectura o edicion.
+      // La autorizacion de altas, cuando esta activa, siempre se verifica en servidor.
+      contexto.release = null;
+      if (error.status === 401 || error.status === 403) throw error;
+    }
     montarEscuela({contexto, escuelas, pcis, vinculos, cliente});
     mostrar('authRequired', false);
     mostrar('fatal', false);
