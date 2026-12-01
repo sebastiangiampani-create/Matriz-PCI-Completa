@@ -208,6 +208,7 @@ export async function cargarAplicacionV2({ contexto, estadoInicial = null, vista
       estadoInicial: estadoInicial === null ? null : copiar(estadoInicial),
       fuenteLegado: fuenteLegado === null ? null : copiar(fuenteLegado),
       matrixRows: copiar(matrixRows), vista, volver: volver.href, alGuardarBorrador,
+      incorporarFgAsignada: media && contexto.incorporarFgAsignada === true,
       migracion: { montarAvisoAceptacionV2, migrarLegadoFgAV2, materiasMotorMedia },
       pvfMedia: media ? pvfMedia : null,
       mediaCierre: media ? mediaCierre : null,
