@@ -102,7 +102,7 @@
       if (seq !== draftSequence) return !draftFailure;
       reported = serial;
       draftFailure = false;
-      status(publicContext.remotoDisponible ? 'Guardado en Supabase · versión confirmada' : 'Borrador guardado en este navegador');
+      status(publicContext.remotoDisponible ? 'Guardado' : 'Borrador guardado en este navegador');
       window.dispatchEvent(new CustomEvent('pci-borrador-local', { detail: {
         pciId: publicContext.pci.pci_id, guardado: true
       } }));
@@ -285,7 +285,7 @@
           // Llamar al guardado institucional y esperar la revisión confirmada.
           const ok = await persistirEstado();
           if (ok && !draftFailure) {
-            status(publicContext.remotoDisponible ? 'Guardado en Supabase · versión confirmada' : 'Borrador guardado en este navegador');
+            status(publicContext.remotoDisponible ? 'Guardado' : 'Borrador guardado en este navegador');
           }
         } finally { retry.disabled = false; }
       };
