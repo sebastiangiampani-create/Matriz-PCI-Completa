@@ -11,6 +11,7 @@
   let hydrating = true, ready = false, notice = null, migrationSequence = 0;
   let reported = '', draftFailure = false, draftSequence = 0, leaving = false;
   let restoredSerial = '';
+  let draftPending = null;
   let activeView = 'oferta';
   const baseSave = save;
   const baseScreen = screen;
@@ -79,18 +80,25 @@
     target.textContent = message;
     target.dataset.error = failed ? 'true' : 'false';
     const retry=document.getElementById('pciV2RetrySave');
-    if(retry)retry.hidden=!failed;
+    if (retry) {
+      retry.hidden = !failed && config.modelo !== 'media';
+      retry.textContent = failed ? 'Reintentar guardado' : 'Guardar cambios';
+    }
   }
 
   function reportDraft(document, force = false) {
     const serial = JSON.stringify(document);
-    if (!force && serial === reported) return Promise.resolve(!draftFailure);
+    // Si hay una escritura en curso, volver al estado previo también es
+    // una edición: debe encolarse, no confundirse con lo ya confirmado.
+    if (!force && draftPending?.serial === serial) return draftPending.promise;
+    if (!force && !draftPending && !draftFailure && serial === reported)
+      return Promise.resolve(true);
     const seq = ++draftSequence;
     status(publicContext.remotoDisponible ? 'Guardando borrador en Supabase…' : 'Conservando borrador local…');
     let result;
     try { result = config.alGuardarBorrador(copy(document)); }
     catch (error) { result = Promise.reject(error); }
-    return Promise.resolve(result).then(() => {
+    const promise = Promise.resolve(result).then(() => {
       if (seq !== draftSequence) return !draftFailure;
       reported = serial;
       draftFailure = false;
@@ -107,7 +115,11 @@
         pciId: publicContext.pci.pci_id, guardado: false
       } }));
       return false;
+    }).finally(() => {
+      if (draftPending?.seq === seq) draftPending = null;
     });
+    draftPending = { seq, serial, promise };
+    return promise;
   }
 
   save = function (...args) {
@@ -143,7 +155,7 @@
   async function returnToSchool() {
     if (leaving) return;
     leaving = true;
-    const conserved = editable ? await save() : true;
+    const conserved = editable ? await persistirEstado() : true;
     if (!conserved || draftFailure) {
       leaving = false;
       status('No se confirmó el guardado remoto. El borrador local se mantiene cuando el navegador lo permite. Reintentá antes de salir.', true);
@@ -265,11 +277,18 @@
     if(editable){
       const retry=document.createElement('button');
       retry.type='button';retry.id='pciV2RetrySave';retry.className='btn soft';
-      retry.textContent='Reintentar guardado';retry.hidden=true;
-      retry.onclick=async()=>{retry.disabled=true;try{
-        const ok=await save();
-        if(ok&&!draftFailure)retry.hidden=true;
-      }finally{retry.disabled=false}};
+      retry.textContent = config.modelo === 'media' ? 'Guardar cambios' : 'Reintentar guardado';
+      retry.hidden = config.modelo !== 'media';
+      retry.onclick = async () => {
+        retry.disabled = true;
+        try {
+          // Llamar al guardado institucional y esperar la revisión confirmada.
+          const ok = await persistirEstado();
+          if (ok && !draftFailure) {
+            status(publicContext.remotoDisponible ? 'Guardado en Supabase · versión confirmada' : 'Borrador guardado en este navegador');
+          }
+        } finally { retry.disabled = false; }
+      };
       block.append(retry);
     }
     header.querySelector('.brand')?.appendChild(block);
@@ -347,7 +366,7 @@
     }
   }
 
-  window.PCIAplicacionV2 = Object.freeze({ snapshot, applyDraft: next => applyState(next),
+  window.PCIAplicacionV2 = Object.freeze({ snapshot, guardar: () => persistirEstado(), applyDraft: next => applyState(next),
     navigate, prepareMigration, contexto: publicContext });
 
   // «admin» es el permiso interno de edición V2; lo determina exclusivamente
@@ -404,7 +423,7 @@
       navigate(query.get('view') || 'oferta', { replace: true });
     });
     window.addEventListener('beforeunload', event => {
-      if (draftFailure && editable) { event.preventDefault(); event.returnValue = ''; }
+      if ((draftFailure || draftPending) && editable) { event.preventDefault(); event.returnValue = ''; }
     });
     document.title = publicContext.school.name + ' · ' + (publicContext.pci.title || track) + ' · PCI';
     document.body.dataset.pciV2Ready = 'true';
