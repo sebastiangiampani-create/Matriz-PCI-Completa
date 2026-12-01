@@ -191,8 +191,15 @@ async function iniciar() {
   if (!vinculos.error && pci.legacy_state && pci.model !== 'ba15') {
     const linked = filteredHistoricForPci(pci.legacy_state, vinculos.document, pci);
     const origenCompatible = pci.model === 'tecnica' || pci.legacy_state.profile !== 'tecnica' || linked.legacyMode === 'seleccion-explicita';
-    if (origenCompatible && Object.values(linked.state?.areas || {}).some(a => a.groups?.length))
+    if (origenCompatible && Object.values(linked.state?.areas || {}).some(a => a.groups?.length)) {
       fuenteLegado = linked.state;
+      // Una asignación explícita de FG es la autorización institucional para
+      // incorporar el histórico al PCI. Sólo se automatiza con origen completo,
+      // conexión remota y sin un desarrollo anterior que pueda sobrescribirse.
+      contexto.incorporarFgAsignada = pci.model === 'comun' && vinculos.exists === true &&
+        linked.legacyMode === 'seleccion-explicita' && !linked.missing?.length &&
+        contexto.remotoDisponible && !unidad.exists && estadoInicial === null;
+    }
     if (linked.missing?.length)
       contexto.avisoHistorico = 'Algunos agrupamientos asignados no están en el resguardo histórico de este PCI. Revisá sus vínculos desde la escuela.';
   } else if (vinculos.error) {
