@@ -224,5 +224,11 @@ export function montarAvisoAceptacionV2({ host, getState, applyState,
       cancelar();
     }
   });
-  return { preparar, invalidar, error, aceptar };
+  // La asignación institucional ya es explícita. No automatizar si el
+  // destino contiene trabajo en conflicto; en ese caso sigue la revisión humana.
+  function aceptarAsignacion() {
+    if (!revision?.puedeAceptar || revision.detalles?.conflictos?.length) return false;
+    return aceptar();
+  }
+  return { preparar, invalidar, error, aceptar, aceptarAsignacion };
 }
