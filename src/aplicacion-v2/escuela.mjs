@@ -107,10 +107,10 @@ export function montarEscuela({contexto,escuelas=[],pcis=[],vinculos=null,client
       add(first,'h3','Esta escuela todavía no tiene un PCI');
       add(first,'p','Seleccioná la modalidad, la orientación o especialidad y el turno. Después podrás construir el mapa y desarrollar sus contenidos y planes de aprendizaje.','muted');
       add(first,'p','1 · Elegir modalidad y turno   →   2 · Constructor curricular   →   3 · Desarrollo curricular','school-start-steps');
-      if(puedeDeclarar){
+      if(puedeCrear){
         const start=add(first,'button','Crear primer PCI y comenzar','btn primary');
         start.type='button';start.id='startFirstPci';on(start,'click',openForm);
-      }else add(first,'p','Este acceso permite consultar. La creación de un PCI requiere una clave autorizada de esta escuela.','muted');
+      }else add(first,'p',puedeDeclarar?'La actualización de esta escuela todavía no fue habilitada para nuevas altas.':'Este acceso permite consultar. La creación de un PCI requiere una clave autorizada de esta escuela.','muted');
       add(first,'p','Si la institución tiene una Formación General anterior, sus contenidos y planes se conservan.','muted');
       return;
     }
