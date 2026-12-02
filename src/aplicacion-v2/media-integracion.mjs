@@ -156,3 +156,67 @@ export function prepararIntegracionMedia(map,{source=null,target,subject,subject
  }
  return {ok:true,placements:p,message:'Integración actualizada. Las materias conservan su año y no se duplican.'};
 }
+
+/** Carácter de los espacios prescriptos. El par anual replica las materias,
+ * no la obligatoriedad ni el desarrollo cuatrimestral. No modificar datos al leer.
+ * Fuente: Anexo II IF-2026-51169092-GCABA-SSPIE, págs. 9–11.
+ */
+export function espaciosElectividadMedia(map,orientationId){
+ const out=[],push=(slot,area,fixed=null)=>out.push({slot,area,fixed});
+ for(let t=1;t<=10;t++){
+  push('socialA-c'+t,'Ciencias Sociales');
+  if(map.socialOption==='B'&&(t===5||t===6))push('socialB-c'+t,'Ciencias Sociales');
+  if(t<=8||orientationId!=='ciencias_naturales')push('naturales-c'+t,'Ciencias Naturales');
+  if([1,2,3,4,7,8].includes(t))push('artes-c'+t,'Artes',true);
+  if(t<=8)push('tecnologias-c'+t,'Tecnologías',true);
+  push('ef-c'+t,'Educación Física',true);
+  if(t>=5&&t<=8){
+   const year=Math.ceil(t/2),type=map.foTypes?.[String(year)]?.[String(t)];
+   push('foN'+year+'-c'+t,'Formación Orientada',type==='taller'?true:type==='lab'?false:null);
+  }
+  if(t>=9){push('foLab5-c'+t,'Formación Orientada',false);push('foTaller5-c'+t,'Formación Orientada',true);}
+ }
+ return out;
+}
+export function auditarElectividadMedia(map,orientationId){
+ const groups=map.phase2V28?.groups||{},errors=[],pending=[];
+ const rows=espaciosElectividadMedia(map,orientationId).map(r=>{
+  const declared=groups[r.slot]?.elective;
+  const elective=typeof declared==='boolean'?declared:null;
+  if(r.fixed!==null&&elective!==r.fixed){
+   const problem=issue('CARACTER_PRESCRIPTO',r.slot,'Corresponde '+(r.fixed?'electivo':'obligatorio')+'.');
+   (elective===null?pending:errors).push(problem);
+  }
+  return {...r,elective};
+ });
+ const counts=[
+  ['Ciencias Sociales',map.socialOption==='B'?6:5,map.socialOption==='B'?6:5],
+  ['Ciencias Naturales',orientationId==='ciencias_naturales'?4:5,orientationId==='ciencias_naturales'?4:5],
+  ['Artes',0,6],['Tecnologías',0,8],['Educación Física',0,10],['Formación Orientada',4,4]
+ ].map(([area,required,optional])=>{
+  const section=rows.filter(r=>r.area===area),mandatory=section.filter(r=>r.elective===false).length,elective=section.filter(r=>r.elective===true).length,undefinedCount=section.length-mandatory-elective;
+  if(undefinedCount)pending.push(issue('CARACTER_PENDIENTE',area,'Falta definir el carácter de '+undefinedCount+' espacio(s).'));
+  if(mandatory>required||elective>optional||(!undefinedCount&&(mandatory!==required||elective!==optional)))
+   errors.push(issue('CANTIDAD_ELECTIVOS',area,area+': corresponde '+required+' obligatorio(s) y '+optional+' electivo(s).'));
+  return {area,required,optional,mandatory,elective,pending:undefinedCount};
+ });
+ for(const y of [3,4]){
+  const formats=[map.foTypes?.[String(y)]?.[String(y*2-1)],map.foTypes?.[String(y)]?.[String(y*2)]];
+  if(formats.filter(t=>t==='lab').length!==1||formats.filter(t=>t==='taller').length!==1)
+   errors.push(issue('FORMATOS_FO','N'+y,'Debe haber un laboratorio y un taller de FO en el nivel '+y+'.'));
+ }
+ return {rows,counts,errors,pending,valid:!errors.length&&!pending.length};
+}
+/** Edita únicamente el carácter solicitado. Retiene el gemelo y sus planes
+ * aunque se desactive la electividad; al reactivarla, recupera la misma opción B.
+ */
+export function establecerElectividadMedia(map,slot,elective){
+ if(typeof elective!=='boolean')return false;
+ map.phase2V28 ||= {};
+ map.phase2V28.groups ||= {};
+ const group=map.phase2V28.groups[slot] ||= {};
+ group.elective=elective;
+ if(elective&&!group.twin)group.twin={name:(group.name||slot)+' · Opción B',context:'',practice:'',synopsis:'',door:'',plans:''};
+ map.valid=false;
+ return true;
+}
