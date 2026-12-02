@@ -174,13 +174,20 @@ function historicalGroupRows(original){
    seen.add(key);
    const items=Array.isArray(group.items)?group.items:[];
    const plans=Array.isArray(group.plansBimestrales)?group.plansBimestrales:[];
-   const hasText=['synopsis','summary','objective','objectives','context','practiceAxis']
-     .some(k=>String(group?.[k]||'').trim().length>0)||
-     plans.some(p=>String(p?.synopsis||p?.objectives||'').trim().length>0||
+   // Match the conservative client inventory: nonempty custom contents and
+   // development without catalog IDs are historical work as well.
+   const hasText=['synopsis','summary','objective','objectives','context','problemContext','practice','practiceAxis']
+     .some(k=>String(group?.[k]??'').trim().length>0);
+   const hasPlan=(group.plansBimestrales!==undefined&&!Array.isArray(group.plansBimestrales))||
+     plans.some(p=>!object(p)||String(p?.synopsis??'').trim().length>0||
+       String(p?.objectives??'').trim().length>0||(p.autoName===false&&String(p.name??'').trim().length>0)||
        Array.isArray(p?.contentIds)&&p.contentIds.length>0||
-       Object.values(p?.stages||{}).some(st=>String(typeof st==='string'?st:st?.description||'').trim()));
+       Object.values(p?.stages||{}).some(st=>typeof st==='string'?!!st.trim():
+         object(st)&&Object.values(st).some(v=>String(v??'').trim().length>0)));
+   const hasOwnContents=(Array.isArray(group.customItems)&&group.customItems.length>0)||
+     (Array.isArray(group.contentIds)&&group.contentIds.length>0);
    out.push({area,id,name:clean(group.name||group.label||id,160),
-    contents:items.length,plans:plans.length,hasWork:items.length>0||hasText});
+    contents:items.length,plans:plans.length,hasWork:items.length>0||hasOwnContents||hasText||hasPlan});
   }
  }
  return out;
