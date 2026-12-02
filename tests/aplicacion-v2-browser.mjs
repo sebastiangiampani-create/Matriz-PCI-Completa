@@ -150,6 +150,7 @@ async function installNetwork(page,record){
     if(url.pathname==='/functions/v1/pci-multipci'&&body.token==='token-exclusivo-de-simulacion'){
       if(body.action==='session-info')return fulfill({role:'editor',permissions:[],school_ids:[],all_schools:false});
       if(Number(body.school_id)!==school.school_id)return fulfill({error:'Escuela fuera del alcance simulado.'},403);
+      if(body.action==='release-status')return fulfill({school_id:school.school_id,enforced:false,mode:'pilot',source_changed:false,can_create:true});
       if(body.action==='list-school-pcis')return fulfill({pcis:pcis.map(({legacy_state,...p})=>p)});
       if(body.action==='get-school-legacy-links')return fulfill(links);
       if(body.action==='get-school-pci'){
