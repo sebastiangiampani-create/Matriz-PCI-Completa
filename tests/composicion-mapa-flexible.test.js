@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { prepararIntegracionMedia,auditarIntegracionMedia } from '../src/aplicacion-v2/media-integracion.mjs';
+import { prepararIntegracionMedia,auditarIntegracionMedia,auditarReplicaMedia,mismoAgrupamientoAnualMedia,comprobarUbicacionAnualMedia } from '../src/aplicacion-v2/media-integracion.mjs';
 import { filasIntegracionTecnica,cantidadIntegracionesTecnica,agregarIntegracionTecnica,conflictoMateriaTecnica } from '../src/v2-familia/espacios-tecnica.mjs';
 import { validateCommonSpace } from '../src/normativa/composicion-pci-20261117.mjs';
 const subjects=[
@@ -97,4 +97,33 @@ test('BA +15: distribución virtual no entra en el cierre del mapa, queda como r
  assert.ok(panel.includes('Recordatorio leído'));
  assert.ok(!panel.includes('data-vterm'));
  assert.ok(!panel.includes('cur().valid=false'));
+});
+
+test('Media: las dos columnas de cada agrupamiento tienen exactamente las mismas materias',()=>{
+ const m=fixture();
+ assert.equal(auditarReplicaMedia(m).length,0);
+ m.placements['foN3-c6']=['f2'];
+ const before=structuredClone(m);
+ assert.ok(auditarReplicaMedia(m).some(e=>e.code==='MEDIA_REPLICA_ANUAL'&&e.slot==='foN3-c5'));
+ assert.deepEqual(m,before);
+});
+test('Media: no reubicar una materia en otro agrupamiento desde el segundo cuatrimestre',()=>{
+ const m=fixture();
+ assert.equal(comprobarUbicacionAnualMedia(m,'foN3-c6','f1').ok,true);
+ assert.equal(comprobarUbicacionAnualMedia(m,'naturales-c6','f1').ok,false);
+ assert.equal(mismoAgrupamientoAnualMedia('foN3-c5','foN3-c6'),true);
+ assert.equal(mismoAgrupamientoAnualMedia('foN3-c5','naturales-c6'),false);
+ assert.equal(mismoAgrupamientoAnualMedia('naturales-c5','naturales-c7'),false);
+});
+test('Media: par anual incluye otros formatos y talleres, pero no duplica troncales ni PVF',()=>{
+ const m={placements:{'otherSpace_abc-c3':['x'],'otherSpace_abc-c4':['x'],'artes-c1':['y'],'artes-c2':['y'],'lengua-n1':['z'],'proyecto-n5':['p']}};
+ assert.equal(auditarReplicaMedia(m).length,0);
+ m.placements['artes-c2']=[];
+ assert.equal(auditarReplicaMedia(m).length,1);
+});
+test('Media: no mover una materia entre las dos representaciones del mismo laboratorio',()=>{
+ const m=fixture();m.placements['naturales-c5'].push('f3');m.placements['naturales-c6'].push('f3');
+ const before=structuredClone(m);
+ assert.equal(prepararIntegracionMedia(m,{...opts,source:'naturales-c5',target:'naturales-c6',subject:subjects[4]}).ok,false);
+ assert.deepEqual(m,before);
 });
