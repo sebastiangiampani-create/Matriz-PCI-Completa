@@ -488,7 +488,9 @@ function showNorma(result,label='IF-2026-51169092-GCABA-SSPIE'){
    'Composición validada con '+label)+'</strong>'+
   '<ul class="norma-list">'+items.slice(0,12).map(([k,x])=>'<li>'+k+': '+esc(x.message)+(x.page?(/^\d+\.\d/.test(String(x.page))?' (punto '+x.page+')':' (pág. '+x.page+')'):'')+'</li>').join('')+
   (items.length>12?'<li>… y '+(items.length-12)+' observaciones más.</li>':'')+
-  (unverified&&CFG.model!=='tecnica'?'<li>Pendiente: '+unverified+' espacios sin carga horaria declarada en el catálogo (no se verifica el tope de 9 horas).</li>':'')+'</ul>';
+  (unverified&&CFG.model!=='tecnica'?'<li>Pendiente: '+unverified+' espacios sin carga horaria declarada en el catálogo (no se verifica el tope de 9 horas).</li>':'')+'</ul>'+
+  (CFG.model==='ba15'?'<p><strong>Recordatorio de implementación:</strong> 38 HC semanales por nivel. Para turno noche alcanzado por RES-105/2026: 27 HC presenciales y 11 asincrónicas. La distribución se resuelve en los horarios, no en este mapa.</p>':
+   CFG.model==='tecnica'?'<p><strong>Recordatorio de implementación:</strong> contrastar la carga del plan particular y los límites normativos que correspondan. No son condiciones de validación de este constructor.</p>':'');
 }
 const BA_SOURCE='RES-1375-MEDGC-25, Anexo I (IF-2025), 6.3 y 6.5';
 const BA_PLACEHOLDER=/^materias? de la orientaci[oó]n$/i;
@@ -717,10 +719,11 @@ window.V2ModalNorma={spaces:()=>CFG.model==='tecnica'?techSpaces():[],
  evaluateBA15:baEvaluate,
  evaluate:()=>CFG.model==='ba15'?baEvaluate():CFG.model==='tecnica'&&NORM?techAudit():null};
 validateOffer=function(){
+ if(!WRITABLE)return false;
  const invalid=[];for(const [slot,ids] of Object.entries(cur().placements)){
   for(const id of ids){const s=byIdInMap(id);const [ok,msg]=canAssign(slot,s);if(!ok)invalid.push(msg)}
  }
- if(invalid.length){blocked(invalid[0]);return}
+ if(invalid.length){cur().valid=false;save();blocked(invalid[0]);return false}
  if(CFG.model==='ba15'){
   const result=baEvaluate();
   cur().normaComposicion={ruleSet:result.ruleSet,source:result.source,
