@@ -95,3 +95,18 @@ test('Conservar otros PCI y grupos fuente cuando se modifican vínculos',()=>{
  assert.deepEqual(source,prev);
  assert.equal(d.assignments[0].mode,'all');
 });
+
+test('El inventario reconoce contenido propio, contexto y etapas sin IDs del catálogo',()=>{
+ const groups=[
+  {id:'c',items:[],customItems:[{id:'custom-1',text:'Saber institucional'}]},
+  {id:'p',items:[],problemContext:'Problema propio'},
+  {id:'e',items:[],practice:'Práctica desarrollada'},
+  {id:'r',items:[],plansBimestrales:[{stages:{inicio:{resources:'Bibliografía propia'}}}]},
+  {id:'m',items:[],plansBimestrales:[{name:'Proyecto propio',autoName:false}]},
+  {id:'t',items:[],plansBimestrales:[{name:'Plantilla',stages:{inicio:{description:'',resources:''}}}]},
+  {id:'u',items:[],plansBimestrales:{original:'Estructura anterior'}}
+ ];
+ const rows=inventoryFromLegacy({areas:{Matemática:{groups}}});
+ assert.deepEqual(rows.map(r=>r.hasWork),[true,true,true,true,true,false,true]);
+ assert.equal(groups[0].customItems[0].text,'Saber institucional');
+});
