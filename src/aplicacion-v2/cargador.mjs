@@ -239,6 +239,12 @@ export async function cargarAplicacionV2({ contexto, estadoInicial = null, vista
           'row.insertBefore(b,print?.parentElement===row?print:null);',
           'la navegación de carga docente V31');
       }
+      if (media && modules[index].modulo === manifest.fase2) {
+        scriptSource = reemplazarUnaVez(scriptSource,
+          "function toggleElective(id){const g=gb(id);if(!g||!['laboratorio','taller'].includes(g.type))return;if(!canEditGroup(g))return toast('Este espacio está en modo consulta.',true);if(g.data.elective){if(g.data.twin&&Object.values(g.data.twin).some(v=>String(v||'').trim())&&!confirm('Quitar la electividad eliminará el desarrollo propio de la opción B. ¿Continuar?'))return;g.data.elective=false;delete g.data.twin;toast('El espacio volvió a ser una propuesta única.')}else{g.data.elective=true;g.data.twin={name:`${g.data.name||g.name} · Opción B`,context:'',practice:'',synopsis:'',door:'',plans:''};toast('Se creó el mellizo electivo. Comparte objetivos y contenidos con la opción A.')}save();renderGroups()}",
+          "function toggleElective(id){const g=gb(id);if(!g||!['laboratorio','taller'].includes(g.type))return;if(!canEditGroup(g))return toast('Este espacio está en modo consulta.',true);if(!window.PCIMediaIntegracion?.setElectivity(id,!g.data.elective))return;toast(g.data.elective?'Opción B disponible; se conserva su desarrollo anterior.':'Espacio obligatorio; la opción B queda resguardada.');save();renderGroups()}",
+          'la electividad sin pérdida del desarrollo de la opción B');
+      }
       if (media && modules[index].modulo === 'v19-map') {
         scriptSource = reemplazarUnaVez(scriptSource,
           '  function movePair(source,target,id) {',
