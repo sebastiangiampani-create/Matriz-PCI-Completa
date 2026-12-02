@@ -117,7 +117,7 @@ function countByYear(spaces,check,years){
 }
 function validityDate(option){return typeof option==='string'&&/^\d{4}-\d\d-\d\d$/.test(option);}
 export function validateCommonSpace(space,{model='bachillerato',year=null,
- officialPlan=null,orientation=null}={}){
+ officialPlan=null,orientation=null,checkHours=true}={}){
  const errors=[],warnings=[],format=fmt(space),hours=space?.weeklyHours;
  const level=Number(year??space?.year),max=model==='tecnica'?6:5;
  if(!Number.isInteger(level)||level<1||level>max)
@@ -133,7 +133,8 @@ export function validateCommonSpace(space,{model='bachillerato',year=null,
   errors.push(issue('DURATION_ANNUAL','Este espacio curricular debe ser anual.',model==='tecnica'?14:9));
  if(quarterly.includes(format)&&space?.duration!=='cuatrimestral')
   errors.push(issue('DURATION_QUARTER','Este espacio curricular debe ser cuatrimestral.',model==='tecnica'?14:9));
- if(hours==null||hours==='')warnings.push(issue('HOURS_UNVERIFIED',
+ if(!checkHours){ /* La carga corresponde a la revisión del plan y la implementación. */ }
+ else if(hours==null||hours==='')warnings.push(issue('HOURS_UNVERIFIED',
   'Falta comprobar la carga horaria en el diseño curricular vigente.',model==='tecnica'?13:8,'warning'));
  else{
   const n=Number(hours);
@@ -172,7 +173,7 @@ export function validateCommonSpace(space,{model='bachillerato',year=null,
 export function validateFinalComposition({
  model,orientation=null,specialtyId=null,spaces=[],officialPlan=null,
  selectedSocialOption=null,optionsLockedAt=null,schoolYearStart=null,
- approvedHoursByYear=null,relations=[]
+ approvedHoursByYear=null,relations=[],checkHours=true
 }={}){
  const errors=[],warnings=[];
  const mode=model==='tecnica'?'tecnica':model==='bachillerato'||model==='media'||model==='comun'?'bachillerato':null;
@@ -336,10 +337,10 @@ export function validateFinalComposition({
    errors.push(issue('OPTIONS_LATE','Las opciones de conformación se definen antes del inicio del ciclo lectivo.',6));
  }
  // No declarar validados los totales horarios si el plan oficial no está contrastado.
- if(!obj(officialPlan)||!obj(approvedHoursByYear))
+ if(!obj(officialPlan)||(checkHours&&!obj(approvedHoursByYear)))
   warnings.push(issue('OFFICIAL_PLAN_REQUIRED','Falta contrastar materias y carga horaria total contra el diseño curricular vigente.',mode==='tecnica'?13:8,'warning'));
  for(const s of active){
-  const v=validateCommonSpace(s,{model:mode,officialPlan,orientation});
+  const v=validateCommonSpace(s,{model:mode,officialPlan,orientation,checkHours});
   errors.push(...v.errors.map(x=>({...x,spaceId:s.id})));
   warnings.push(...v.warnings.map(x=>({...x,spaceId:s.id})));
  }
