@@ -12,6 +12,7 @@ import * as pvfMedia from './pvf-media.mjs';
 import * as mediaCierre from './media-cierre.mjs';
 import * as mediaIntegracion from './media-integracion.mjs';
 import * as tecnicaAnuales from '../tecnica/prescripciones-anuales-v2.mjs';
+import * as tecnicaEspacios from '../v2-familia/espacios-tecnica.mjs';
 
 const RAIZ = new URL('../../', import.meta.url);
 const BASE_V2 = new URL('vendor/pci-sec-aprende-v2/', RAIZ);
@@ -215,7 +216,8 @@ export async function cargarAplicacionV2({ contexto, estadoInicial = null, vista
       pvfMedia: media ? pvfMedia : null,
       mediaCierre: media ? mediaCierre : null,
       mediaIntegracion: media ? mediaIntegracion : null,
-      tecnicaAnuales: pci.model === 'tecnica' ? tecnicaAnuales : null
+      tecnicaAnuales: pci.model === 'tecnica' ? tecnicaAnuales : null,
+      tecnicaEspacios: pci.model === 'tecnica' ? tecnicaEspacios : null
     };
     let core = instalarDocumento(localizarRecursos(html, RAIZ.href));
     instalado = true;
