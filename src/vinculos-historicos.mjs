@@ -15,12 +15,20 @@ const clone=v=>JSON.parse(JSON.stringify(v));
 const list=v=>Array.isArray(v)?v:[];
 const clean=v=>String(v??'').trim();
 export const historicKey=(area,id)=>JSON.stringify([clean(area),clean(id)]);
-export const groupHasWork=g=>list(g?.items).length>0||
- list(g?.plansBimestrales).some(p=>list(p?.contentIds).length>0||
-   clean(p?.synopsis)||clean(p?.objectives)||Object.values(p?.stages||{})
-     .some(st=>clean(typeof st==='string'?st:st?.description)))||
- ['synopsis','objectives','objective','context','practiceAxis','summary']
-   .some(k=>clean(g?.[k]))||list(g?.contentIds).length>0;
+// Una casilla sin IDs de catálogo puede contener trabajo institucional.
+// Las estructuras desconocidas se consideran pendientes, nunca vacías.
+const isRecord=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
+const planHasWork=p=>!isRecord(p)||list(p.contentIds).length>0||
+ !!clean(p.synopsis)||!!clean(p.objectives)||
+ (p.autoName===false&&!!clean(p.name))||
+ Object.values(p.stages||{}).some(st=>typeof st==='string'?!!clean(st):
+   isRecord(st)&&Object.values(st).some(v=>!!clean(v)));
+export const groupHasWork=g=>!isRecord(g)||
+ list(g.items).length>0||list(g.customItems).length>0||list(g.contentIds).length>0||
+ (g.plansBimestrales!==undefined&&!Array.isArray(g.plansBimestrales))||
+ list(g.plansBimestrales).some(planHasWork)||
+ ['synopsis','objectives','objective','context','problemContext','practice','practiceAxis','summary']
+   .some(k=>!!clean(g[k]));
 export function inventoryFromLegacy(state){
  const rows=[];
  for(const [area,section] of Object.entries(state?.areas||{})){
