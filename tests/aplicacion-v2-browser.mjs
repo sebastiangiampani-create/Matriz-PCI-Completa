@@ -353,6 +353,9 @@ async function mediaFlow(page,record){
   const acceptedMarker=structuredClone(map.migracionLegado);
   await page.evaluate(()=>PCIAplicacionV2.prepareMigration());
   assert.deepEqual((await snapshot(page)).maps[track].migracionLegado,acceptedMarker,'Preparar otra vez no duplica la aceptación.');
+  assert.equal(await page.locator('#v2MigrationAccept').isDisabled(),true,'El diagnóstico histórico no permite volver a importar.');
+  assert.equal(await page.locator('#v2MigrationNotice [data-migration-count="agrupamientos"]').textContent(),String(Object.keys(proposal.groups).length),'Al recuperar el aviso no se pierde el recuento de agrupamientos.');
+  assert.deepEqual((await snapshot(page)).maps[track].phase2V28.groups,map.phase2V28.groups,'Consultar el informe no modifica el desarrollo guardado.');
   record.coberturaSoloEnPrimero=await coverage(page,false);
   // Los botones internos regresan al panel del mismo PCI, nunca a otra escuela.
   await page.locator('#offer [data-go="panel"]').click();
