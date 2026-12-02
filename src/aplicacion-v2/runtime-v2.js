@@ -391,7 +391,9 @@
       document.querySelector('#offer > .hero').after(host);
     }
     notice = config.migracion.montarAvisoAceptacionV2({
-      host, getState: snapshot, canEdit: () => editable,
+      // Una consulta histórica no debe reconciliar PVF, materializar casillas,
+      // ni provocar cambios del estado. La escritura sigue en applyState().
+      host, getState: () => copy(state), canEdit: () => editable,
       applyState: next => applyState(next, { invalidate: false, confirmarGuardado: config.modelo === 'media' }),
       onEvent: detail => {
         if (detail.estado === 'cancelada' || detail.estado === 'aceptada') migrationSequence++;
