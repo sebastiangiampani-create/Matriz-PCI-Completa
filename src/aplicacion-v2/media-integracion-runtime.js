@@ -32,6 +32,9 @@ validTarget=function(slot,s){
 const previousAssign=assign;
 assign=function(slot,id){
  const s=byId(id);
+ if(!s)return false;
+ const annual=reglas.comprobarUbicacionAnualMedia(current(),slot,id);
+ if(!annual.ok){block(annual.message);return false;}
  if(fgLab(slot)&&s?.origin==='FO')return apply(prepare(null,slot,s));
  return previousAssign(slot,id);
 };
@@ -39,6 +42,9 @@ assign=function(slot,id){
 function interceptarMovimiento(source,target,id){
  const s=byId(id);
  if(!s)return false;
+ if(reglas.mismoAgrupamientoAnualMedia(source,target)){
+  block('La materia se replica automáticamente en ambos cuatrimestres; no se puede modificar uno por separado.');return true;
+ }
  if(foSlot(target)&&s.origin==='FG'&&!flexible(s)){
   block('Las materias de FG no se trasladan a espacios de la orientación.');return true;
  }
@@ -61,5 +67,9 @@ validateOffer=function(...args){
  return previousValidate(...args);
 };
 fetch('data/horas-v2.json',{cache:'force-cache'}).then(r=>r.ok?r.json():null).then(data=>{catalog=data;}).catch(()=>{});
-window.PCIMediaIntegracion=Object.freeze({interceptarMovimiento,auditar:()=>reglas.auditarIntegracionMedia(current(),options())});
+window.PCIMediaIntegracion=Object.freeze({
+ interceptarMovimiento,
+ comprobarUbicacion:(slot,id)=>reglas.comprobarUbicacionAnualMedia(current(),slot,id),
+ mismoAgrupamiento:reglas.mismoAgrupamientoAnualMedia,
+ auditar:()=>reglas.auditarIntegracionMedia(current(),options())});
 })();
