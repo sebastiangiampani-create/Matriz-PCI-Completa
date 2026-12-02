@@ -97,6 +97,7 @@ async function installMocks(page,record){
         ]
       }]});
       if(Number(data.school_id)===school.school_id){
+         if(multi&&data.action==='release-status')return send({school_id:school.school_id,enabled:false,enforced:false,allowed:true,mode:'pilot',decision:'pilot',source_changed:false});
         if(access&&data.action==='get-school-dashboard')return send({school,progress:school.progress,audit:school.audit});
         if(access&&data.action==='get-audit')return send({events:[]});
         if(multi&&data.action==='list-school-pcis'){
