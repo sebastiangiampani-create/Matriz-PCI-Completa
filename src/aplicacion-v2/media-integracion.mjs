@@ -38,8 +38,43 @@ const foMinimum=slot=>/^foN3-/.test(slot)?1:2;
 const fgMinimum=slot=>{const i=info(slot);return i.key==='naturales'&&[1,2,4,5].includes(i.year)||
  i.key.startsWith('social')&&i.year===5?1:2};
 const issue=(code,slot,message)=>({code,slot,message});
+/** Media tiene composición anual: C1/C2, C3/C4, ... C9/C10.
+ * El formato pedagógico y el desarrollo pueden diferir; las materias no.
+ * Los espacios anuales -n (troncales y PVF) ya tienen una única ubicación.
+ */
+export function mismoAgrupamientoAnualMedia(a,b){
+ const x=info(a),y=info(b);
+ return !!x&&!!y&&x.year===y.year&&x.key===y.key&&x.annual===y.annual;
+}
+export function auditarReplicaMedia(map){
+ const p=map?.placements||{},errors=[];
+ const canonical=new Set();
+ for(const slot of Object.keys(p)){
+  const i=info(slot);
+  if(i&&!i.annual&&i.year>=1&&i.year<=5)canonical.add(i.key+'-c'+(2*i.year-1));
+ }
+ for(const first of canonical){
+  const second=pair(first),a=list(p[first]),b=list(p[second]);
+  const sa=new Set(a),sb=new Set(b);
+  if(sa.size!==sb.size||[...sa].some(id=>!sb.has(id)))
+   errors.push(issue('MEDIA_REPLICA_ANUAL',first,
+    'Las materias de '+first+' y '+second+' deben ser exactamente las mismas. Corregí el agrupamiento anual; se conserva el trabajo anterior.'));
+ }
+ return errors;
+}
+export function comprobarUbicacionAnualMedia(map,target,id){
+ const dest=info(target);
+ if(!dest)return check(true);
+ for(const [slot,ids] of Object.entries(map?.placements||{})){
+  if(!list(ids).includes(id))continue;
+  const src=info(slot);
+  if(src?.year===dest.year&&!mismoAgrupamientoAnualMedia(slot,target))
+   return check(false,'La materia ya pertenece al agrupamiento anual '+slot+'. Trasladala como unidad de ambos cuatrimestres; no se puede cambiar solo uno.');
+ }
+ return check(true);
+}
 export function auditarIntegracionMedia(map,{subjects=[],orientationId,orientation,catalogHours}={}){
- const errors=[],pending=[],seen=new Map(),p=map?.placements||{};
+ const errors=auditarReplicaMedia(map),pending=[],seen=new Map(),p=map?.placements||{};
  for(const [slot,ids] of Object.entries(p)){
   if(!Array.isArray(ids))continue;
   const i=info(slot);if(!i)continue;
@@ -91,12 +126,14 @@ export function prepararIntegracionMedia(map,{source=null,target,subject,subject
  if(source&&(!fgLab(source)&&!foSlot(source)||!list(map.placements?.[source]).includes(subject.id)))
   return check(false,'La asignación de origen no existe.');
  if(source&&info(source)?.year!==i.year)return check(false,'El traslado no puede cambiar el año de la materia.');
- if(source===target)return check(false,'La materia ya está en este espacio.');
+ if(source&&mismoAgrupamientoAnualMedia(source,target))return check(false,'Los dos cuatrimestres representan el mismo agrupamiento anual; no se trasladan entre sí.');
  if(map.pvfMedia?.subjectId===subject.id||list(map.placements?.['proyecto-n5']).includes(subject.id))
   return check(false,'La materia del Proyecto de Vinculación permanece en su espacio anual.');
  const p=Object.fromEntries(Object.entries(map.placements||{}).map(([k,v])=>[k,[...list(v)]]));
  const next={...map,placements:p},sourceSlots=source?paired(source):[],targets=paired(target);
  for(const slot of sourceSlots)p[slot]=list(p[slot]).filter(id=>id!==subject.id);
+ const annual=comprobarUbicacionAnualMedia(next,target,subject.id);
+ if(!annual.ok)return annual;
  if(source&&foSlot(source)&&destFG){
   for(const slot of sourceSlots){
    const count=members(next,slot,subjects).filter(s=>real(s)&&s.origin==='FO'&&Number(s.year)===i.year).length;
