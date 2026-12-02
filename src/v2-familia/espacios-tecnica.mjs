@@ -29,7 +29,7 @@ export function filasIntegracionTecnica(map,profile=null){
  const n=Math.max(...Object.values(counts),0);
  return Array.from({length:n},(_,i)=>({
   k:claveIntegracionTecnica(i+1),
-  l:'Espacio de integración de la Especialidad '+(i+1),
+  l:i===0?'Espacios de integración de la Especialidad':'Espacio de integración de la Especialidad '+(i+1),
   area:'Formación Técnico-Específica',format:'integracion',
   a:t=>terms.includes(t)&&counts[t]>=i+1
  }));
