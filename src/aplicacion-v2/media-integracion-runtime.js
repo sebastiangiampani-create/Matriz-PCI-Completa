@@ -56,6 +56,65 @@ function interceptarMovimiento(source,target,id){
  }
  return false;
 }
+const editable=cfg.contexto.permissions.puedeEditar===true;
+const electionAudit=()=>reglas.auditarElectividadMedia(current(),cfg.contexto.pci.orientation_id);
+function setElectivity(slot,value){
+ if(!editable)return false;
+ const row=reglas.espaciosElectividadMedia(current(),cfg.contexto.pci.orientation_id).find(r=>r.slot===slot);
+ if(row?.fixed!==null&&row?.fixed!==undefined&&row.fixed!==value){
+  block('Este espacio es '+(row.fixed?'electivo':'obligatorio')+' según la prescripción.');return false;
+ }
+ return reglas.establecerElectividadMedia(current(),slot,value);
+}
+function buildElectivityPanel(){
+ const host=document.querySelector('#offer .matrix-card');
+ if(!host)return;
+ let panel=document.getElementById('pciMediaElectividad');
+ if(!panel){
+  panel=document.createElement('details');panel.id='pciMediaElectividad';panel.className='card';
+  panel.style.cssText='padding:10px 12px;margin:10px 0;order:19;font-size:.78rem';
+  host.append(panel);
+ }
+ const audit=electionAudit();
+ panel.replaceChildren();
+ const summary=document.createElement('summary');
+ summary.textContent='Carácter de los espacios · '+(audit.valid?'cantidades correctas':'revisar electividad');
+ summary.style.cursor='pointer';panel.append(summary);
+ const note=document.createElement('p');
+ note.textContent='La composición de materias se mantiene anual. El carácter obligatorio/electivo corresponde al espacio cuatrimestral. La opción B desarrollada se conserva aunque se cambie el carácter.';
+ panel.append(note);
+ const fixed=document.createElement('button');fixed.type='button';fixed.className='btn soft small';
+ fixed.textContent='Aplicar carácter prescripto a talleres y FO';
+ fixed.disabled=!editable||!audit.rows.some(r=>r.fixed!==null&&r.elective!==r.fixed);
+ fixed.onclick=()=>{
+  for(const r of audit.rows)if(r.fixed!==null&&r.elective!==r.fixed)setElectivity(r.slot,r.fixed);
+  save();renderOffer();
+ };
+ panel.append(fixed);
+ for(const section of audit.counts){
+  const line=document.createElement('p');
+  line.textContent=section.area+': '+section.mandatory+'/'+section.required+' oblig. · '+section.elective+'/'+section.optional+' elect.'+(section.pending?' · '+section.pending+' pendientes':'');
+  panel.append(line);
+  if(!['Ciencias Sociales','Ciencias Naturales'].includes(section.area))continue;
+  const grid=document.createElement('div');grid.style.cssText='display:flex;flex-wrap:wrap;gap:6px 10px';
+  for(const row of audit.rows.filter(r=>r.area===section.area)){
+   const label=document.createElement('label');label.style.cssText='display:flex;gap:4px;align-items:center';
+   label.append(document.createTextNode(row.slot.replace('socialA-','A · ').replace('socialB-','B · ').replace('naturales-','').toUpperCase()));
+   const select=document.createElement('select');select.setAttribute('aria-label',section.area+' '+row.slot);
+   select.disabled=!editable;
+   for(const [value,name] of [['','Definir'],['false','Obligatorio'],['true','Electivo']]){
+    const opt=document.createElement('option');opt.value=value;opt.textContent=name;select.append(opt);
+   }
+   select.value=row.elective===null?'':String(row.elective);
+   select.options[0].disabled=true;
+   select.onchange=()=>{if(setElectivity(row.slot,select.value==='true')){save();buildElectivityPanel();}};
+   label.append(select);grid.append(label);
+  }
+  panel.append(grid);
+ }
+}
+const previousRender=renderOffer;
+renderOffer=function(...args){const out=previousRender(...args);buildElectivityPanel();return out;};
 const previousValidate=validateOffer;
 validateOffer=function(...args){
  const result=reglas.auditarIntegracionMedia(current(),options());
@@ -64,11 +123,15 @@ validateOffer=function(...args){
   const problem=result.errors[0]||result.pending[0];
   block(problem.message+' ('+problem.slot+').');save();return false;
  }
+ const election=electionAudit();
+ if(!election.valid){current().valid=false;const problem=election.errors[0]||election.pending[0];block(problem.message+' Revisá el carácter de los espacios.');save();const panel=document.getElementById('pciMediaElectividad');if(panel)panel.open=true;return false;}
  return previousValidate(...args);
 };
 fetch('data/horas-v2.json',{cache:'force-cache'}).then(r=>r.ok?r.json():null).then(data=>{catalog=data;}).catch(()=>{});
 window.PCIMediaIntegracion=Object.freeze({
  interceptarMovimiento,
+ setElectivity,
+ auditarElectividad:electionAudit,
  comprobarUbicacion:(slot,id)=>reglas.comprobarUbicacionAnualMedia(current(),slot,id),
  mismoAgrupamiento:reglas.mismoAgrupamientoAnualMedia,
  auditar:()=>reglas.auditarIntegracionMedia(current(),options())});
