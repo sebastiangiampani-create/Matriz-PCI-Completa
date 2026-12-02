@@ -10,6 +10,7 @@ import { migrarLegadoFgAV2, materiasMotorMedia } from '../migracion/legado-fg-a-
 import { localizarRecursos } from './recursos.mjs';
 import * as pvfMedia from './pvf-media.mjs';
 import * as mediaCierre from './media-cierre.mjs';
+import * as mediaIntegracion from './media-integracion.mjs';
 import * as tecnicaAnuales from '../tecnica/prescripciones-anuales-v2.mjs';
 
 const RAIZ = new URL('../../', import.meta.url);
@@ -177,6 +178,7 @@ export async function cargarAplicacionV2({ contexto, estadoInicial = null, vista
     modules.push({ modulo: 'ajustes-vista-media', archivo: 'src/v2-familia/ajustes-vista-media.js' });
     // Cerrar la composición prescripta después de las reglas generales del motor.
     if (media) {
+      modules.push({ modulo: 'integracion-curricular-media', archivo: 'src/aplicacion-v2/media-integracion-runtime.js' });
       modules.push({ modulo: 'pvf-media-prescripto', archivo: 'src/aplicacion-v2/pvf-media-runtime.js' });
       modules.push({ modulo: 'cierre-normativo-media', archivo: 'src/aplicacion-v2/media-cierre-runtime.js' });
     }
@@ -212,6 +214,7 @@ export async function cargarAplicacionV2({ contexto, estadoInicial = null, vista
       migracion: { montarAvisoAceptacionV2, migrarLegadoFgAV2, materiasMotorMedia },
       pvfMedia: media ? pvfMedia : null,
       mediaCierre: media ? mediaCierre : null,
+      mediaIntegracion: media ? mediaIntegracion : null,
       tecnicaAnuales: pci.model === 'tecnica' ? tecnicaAnuales : null
     };
     let core = instalarDocumento(localizarRecursos(html, RAIZ.href));
@@ -233,6 +236,22 @@ export async function cargarAplicacionV2({ contexto, estadoInicial = null, vista
           'row.insertBefore(b,print||null);',
           'row.insertBefore(b,print?.parentElement===row?print:null);',
           'la navegación de carga docente V31');
+      }
+      if (media && modules[index].modulo === 'v19-map') {
+        scriptSource = reemplazarUnaVez(scriptSource,
+          '  function movePair(source,target,id) {',
+          '  function movePair(source,target,id) {\n    if(window.PCIMediaIntegracion?.interceptarMovimiento(source,target,id))return;',
+          'los traslados curriculares Media');
+      }
+      if (media && modules[index].modulo === 'v33-articulation-rules') {
+        // V33 histórico movía FG a FO y guardaba una copia transitoria de Sociales.
+        // Conservamos sus estilos y el motor vendor intacto; la regla nueva se
+        // instala al final de los módulos y valida el mapa real.
+        const marker = '  async function loadHours()';
+        const sections = scriptSource.split(marker);
+        if (sections.length !== 2 || !sections[0].includes('document.head.appendChild(style);'))
+          throw Error('No se pudo aislar la regla histórica de integración V33.');
+        scriptSource = sections[0] + '\n})();';
       }
       ejecutar(scriptSource, modules[index].archivo);
     }
