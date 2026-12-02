@@ -244,6 +244,16 @@ export async function cargarAplicacionV2({ contexto, estadoInicial = null, vista
           '  function movePair(source,target,id) {',
           '  function movePair(source,target,id) {\n    if(window.PCIMediaIntegracion?.interceptarMovimiento(source,target,id))return;',
           'los traslados curriculares Media');
+        scriptSource = reemplazarUnaVez(scriptSource,
+          '  function validatePairTarget(slot,s) {',
+          '  function validatePairTarget(slot,s) {\n    const annual=window.PCIMediaIntegracion?.comprobarUbicacion(slot,s.id);\n    if(annual&&!annual.ok)return[false,annual.message];',
+          'la pertenencia anual del agrupamiento Media');
+      }
+      if (media && modules[index].modulo === 'v25-institutional-spaces') {
+        scriptSource = reemplazarUnaVez(scriptSource,
+          '  function moveFlexible(source,target,id){',
+          '  function moveFlexible(source,target,id){\n    if(window.PCIMediaIntegracion?.mismoAgrupamiento(source,target))return true;',
+          'la réplica anual de otros formatos pedagógicos');
       }
       if (media && modules[index].modulo === 'v33-articulation-rules') {
         // V33 histórico movía FG a FO y guardaba una copia transitoria de Sociales.
