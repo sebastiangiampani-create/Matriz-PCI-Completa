@@ -28,8 +28,11 @@ const NORM=window.__PCI_NORMA||null;
 const TECH_PROFILE=CFG.model==='tecnica'?CFG.specialtyProfile||null:null;
 const TECH_PRIORIZADOS=CFG.model==='tecnica'?CFG.priorizados||null:null;
 const TECH_TOOL=window.__PCI_APLICACION_CONFIG?.tecnicaAnuales||null;
-const TECH_LAYOUT=window.__PCI_APLICACION_CONFIG?.tecnicaEspacios||null;
-const WRITABLE=window.__PCI_APLICACION_CONFIG?.contexto?.permissions?.puedeEditar===true;
+const TECH_LAYOUT=window.__PCI_APLICACION_CONFIG?.tecnicaEspacios||window.__PCI_MODAL_PREVIEW?.tecnicaEspacios||null;
+// La autorización real siempre prevalece; el editor de revisión solo guarda localmente.
+const WRITABLE=window.__PCI_APLICACION_CONFIG?
+ window.__PCI_APLICACION_CONFIG.contexto?.permissions?.puedeEditar===true:
+ window.__PCI_MODAL_PREVIEW?.editable===true;
 if(CFG.model==='tecnica'&&!TECH_LAYOUT)throw Error('Falta la distribución flexible de la especialidad.');
 const integrationKey=k=>TECH_LAYOUT?.esFilaIntegracionTecnica(k)===true;
 const metrologia=s=>SPECIALTY==='mecanica'&&Number(s?.year)===3&&
