@@ -56,7 +56,10 @@
     const baseUrl=new URL('vendor/pci-sec-aprende-v2/',location.href).href;
     html=html.replace('<head>','<head><base href="'+baseUrl+'">');
     const shimScript=document.getElementById('v2LocalStorageAdapter').textContent;
+    // Entorno local de revisión: no utiliza credenciales ni API de escuelas.
+    window.__PCI_MODAL_PREVIEW={editable:true};
     if(config.model==='tecnica'){
+      window.__PCI_MODAL_PREVIEW.tecnicaEspacios=await import('./src/v2-familia/espacios-tecnica.mjs');
       const params=Object.fromEntries(new URLSearchParams(location.search));
       config.specialtyId=params.specialty;
       // Validador puro de IF-2026-51169092-GCABA-SSPIE (Anexo II, 17/11/2026).
