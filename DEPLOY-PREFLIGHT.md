@@ -18,3 +18,11 @@ Desactivar el flag de control si se produjo un bloqueo de altas. Si hay un probl
 
 ## Restricciones
 No habilitar masivamente ni declarar una certificación curricular completa. Los 76 contenidos históricos pendientes observados en Oxford requieren homologación explícita; las demás escuelas con trabajo previo requieren simulaciones y revisión. Antes de una migración masiva, verificar contenidos propios, textos, planes bimestrales, múltiples turnos, Media, Técnica y BA +15. El inventario incluye plantillas como revisión conservadora. El modo piloto no constituye aprobación de currículo. 
+
+
+## Ajustes de composición curricular · 02/12/2026
+- Media: adaptador de integración FO hacia laboratorios FG, mismo año desde 3.º, preservación del mínimo FO, sin duplicación de asignaturas ni guardado transitorio. Se conserva vendor y sus estilos.
+- Técnica: dos celdas de referencia por cuatrimestre de 4.º a 6.º, ampliables individualmente. Se conservan slots históricos y nuevos slots estables. Las cantidades del plan particular prevalecen cuando están verificadas; no convertir 4–6 en un tope. Los anuales de la especialidad, excepciones de troncales, Metrología de Mecánica y las materias científico-tecnológicas se respetan. Las horas no bloquean el mapa; la verificación normativa horaria corresponde a implementación.
+- BA +15: la distribución presencial/asincrónica no forma parte de la validación del mapa. Recordatorio al validar y lectura opcional en Reglas; las distribuciones previamente guardadas permanecen sin modificación.
+- Las pruebas de regresión están en `tests/composicion-mapa-flexible.test.js`. Se ejecutaron pruebas aisladas de las funciones reales y del código con DOM simulado. Falta la suite completa de Node, prueba funcional en navegador y verificación de reapertura en Supabase. No certificar todos los planes de las especialidades ni la homologación histórica a partir de estas pruebas.
+- Probar en staging: arrastrar y devolver una materia FO integrada; verificar mínimos y que no aparezcan duplicaciones; ampliar C7 de Técnica, desarrollar contenido del nuevo slot, guardar y reabrir; verificar Computación, ADE y Mecánica; en BA +15 validar un mapa sin distribución horaria, confirmar que se conserva cualquier distribución anterior.
