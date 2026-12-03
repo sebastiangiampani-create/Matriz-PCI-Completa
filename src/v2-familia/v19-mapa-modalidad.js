@@ -28,6 +28,15 @@ const NORM=window.__PCI_NORMA||null;
 const TECH_PROFILE=CFG.model==='tecnica'?CFG.specialtyProfile||null:null;
 const TECH_PRIORIZADOS=CFG.model==='tecnica'?CFG.priorizados||null:null;
 const TECH_TOOL=window.__PCI_APLICACION_CONFIG?.tecnicaAnuales||null;
+const TECH_LAYOUT=window.__PCI_APLICACION_CONFIG?.tecnicaEspacios||CFG.integrationLayout||null;
+// La autorización real siempre prevalece; el editor de revisión solo guarda localmente.
+const WRITABLE=window.__PCI_APLICACION_CONFIG?
+ window.__PCI_APLICACION_CONFIG.contexto?.permissions?.puedeEditar===true:
+ typeof window.__v2PciId==='string'&&/\/revision-v2-modalidad\.html$/.test(location.pathname);
+if(CFG.model==='tecnica'&&!TECH_LAYOUT)throw Error('Falta la distribución flexible de la especialidad.');
+const integrationKey=k=>TECH_LAYOUT?.esFilaIntegracionTecnica(k)===true;
+const metrologia=s=>SPECIALTY==='mecanica'&&Number(s?.year)===3&&
+ normalizeTechnical(s?.name)==='metrologia y produccion industrial';
 const TECH_ANNUALS=TECH_PROFILE?.espacioAnual?.espacios||[];
 const normalizeTechnical=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'')
   .toLowerCase().replace(/\s+/g,' ').trim();
@@ -57,6 +66,7 @@ const profileRows=CFG.model==='tecnica'?[
  {k:'foTaller5',l:'Taller de la Especialidad (anual)',area:'Formación Técnico-Específica',format:'taller_especialidad',annual:true,allowedYears:[3,4,5,6]},
  {k:'anualEsp',l:'Espacio anual de la especialidad',area:'Formación Técnico-Específica',annual:true,allowedYears:TECH_PROFILE?TECH_ANNUALS.map(x=>x.year):[4,5,6]},
  {k:'foN3',l:'Espacios de integración de la Especialidad',area:'Formación Técnico-Específica',format:'integracion',a:t=>t>=7},
+ ...(SPECIALTY==='mecanica'?[{k:'metrologia',l:'Metrología y Producción Industrial (independiente)',area:'Formación Técnico-Específica',format:'asignatura',a:t=>t===5||t===6}]:[]),
  {k:'practicas',l:'Prácticas Profesionalizantes (Proyecto de Vinculación con el Futuro)',area:'Prácticas Profesionalizantes',annual:true,allowedYears:[5,6]},
  {k:'otros',l:'Otros formatos pedagógicos',area:'Otros formatos pedagógicos',format:'otros',a:t=>true}
 ]:[
@@ -72,7 +82,11 @@ const profileRows=CFG.model==='tecnica'?[
  {k:'foN3',l:'Laboratorio de la Orientación (Área de la Orientación)',area:'Formación Orientada',format:'orientacion',a:t=>t>=3},
  {k:'otros',l:'Tutoría (Nivel I) y EDI (taller)',area:'Otros formatos pedagógicos',format:'otros',a:t=>true}
 ];
-function profileRow(k){return profileRows.find(r=>r.k===k)}
+function rowsForMap(){
+ return CFG.model==='tecnica'?profileRows.flatMap(r=>r.k==='foN3'?
+  TECH_LAYOUT.filasIntegracionTecnica(cur(),TECH_PROFILE):[r]):profileRows;
+}
+function profileRow(k){return rowsForMap().find(r=>r.k===k)}
 function mappedArea(s){
  const area=areaOf(s),n=String(s?.name||'').toLowerCase();
  if(CFG.model==='tecnica'){
@@ -100,7 +114,9 @@ function mappedArea(s){
 const FLEX_SOCIAL=/^(ciudadan[ií]a y trabajo|ciencia y tecnolog[ií]a)$/i;
 function techMember(r,s,level){
  const area=mappedArea(s),name=String(s.name||''),fte=fieldOf(s)==='formacion_tecnica_especifica';
- switch(r.k){
+ if(metrologia(s)&&r.k!=='metrologia')return [false,'Metrología y Producción Industrial es un espacio independiente de 3.º en Mecánica.'];
+ switch(integrationKey(r.k)?'foN3':r.k){
+  case 'metrologia':return metrologia(s)?[true,'']:[false,'Este espacio independiente corresponde a Metrología y Producción Industrial.'];
   case 'lengua':case 'matematica':case 'adicional':case 'naturales':case 'artes':case 'ef':case 'representacion':
    return area===r.area||(r.k==='adicional'&&/ingl[eé]s|lengua adicional/i.test(name))?[true,'']:[false,'Esta materia no pertenece a '+r.l+' del Nivel '+level];
   case 'socialA':
@@ -122,7 +138,7 @@ function techMember(r,s,level){
    return fte?[true,'']:[false,'El Espacio anual corresponde a la formación técnico-específica de 4.º a 6.º. Pág. 17.'];
   }
   case 'foN3':
-   if(fte)return [true,''];
+   if(fte||fieldOf(s)==='formacion_cientifico_tecnologica')return [true,''];
    if(FLEX_SOCIAL.test(name))return [true,''];
    return [false,'Los espacios de integración de la Especialidad reorganizan la formación técnico-específica de 4.º a 6.º. Pág. 18.'];
   case 'practicas':
@@ -193,31 +209,50 @@ function canAssign(slot,s){
  return [false,'Esta materia no pertenece a '+r.l+' del Nivel '+level];
 }
 function blocked(msg){const el=$id('validation');if(el){el.className='validation rule-block';el.textContent='Acción no permitida: '+msg}toast(msg,true)}
+function placementKeys(slot){
+ const key=String(slot).replace(/-(?:n|c)\d+$/,'');
+ // Integraciones de especialidad y Metrología se construyen por cuatrimestre.
+ // Las ubicaciones históricas replicadas se conservan hasta que se editen.
+ return CFG.model==='ba15'||integrationKey(key)||key==='metrologia'?[slot]:[slot,slotPair(slot)].filter(Boolean);
+}
 function writePair(slot,id,add){
- // En BA +15 las celdas C1-C8 son independientes. Solo las troncales -n son anuales.
- // Técnica conserva sin cambios la distribución previa del motor.
- const keys=CFG.model==='ba15'?[slot]:[slot,slotPair(slot)].filter(Boolean),p=cur().placements;
+ const keys=placementKeys(slot),p=cur().placements;
  for(const key of keys){const list=p[key]||[];p[key]=add?[...new Set([...list,id])]:list.filter(x=>x!==id)}
 }
+function assignmentConflict(slot,id,from=null){
+ if(CFG.model!=='tecnica')return null;
+ const p=cur().placements,targets=placementKeys(slot),removed=from?placementKeys(from):[];
+ if(metrologia(byIdInMap(id))){
+  const other=Object.keys(p).find(k=>k!==slot&&!removed.includes(k)&&p[k]?.includes(id));
+  if(other)return other;
+ }
+ return TECH_LAYOUT.conflictoMateriaTecnica(p,targets,id,removed);
+}
 function assignModal(slot,id){
+ if(!WRITABLE)return false;
  const s=byIdInMap(id),[ok,msg]=canAssign(slot,s);
  if(!ok){blocked(msg);return false}
+ const conflict=assignmentConflict(slot,id);
+ if(conflict){blocked('La materia ya está ubicada en '+conflict+'. Trasladala desde esa ubicación.');return false}
  writePair(slot,id,true);cur().valid=false;picked=null;save();renderOffer();
  const t=slotTerm(slot);toast(t?s.name+' ubicada en C'+t+
-  (CFG.model==='ba15'?'':' y C'+(t%2?t+1:t-1)):s.name+' ubicada en espacio anual');
+  (placementKeys(slot).length===1?'':' y C'+(t%2?t+1:t-1)):s.name+' ubicada en espacio anual');
  return true;
 }
 function moveModal(from,to,id){
- const s=byIdInMap(id);if(!s||from===to)return;
+ if(!WRITABLE)return false;
+ const s=byIdInMap(id);if(!s||from===to||!cur().placements[from]?.includes(id))return false;
  if(CFG.model==='tecnica'&&lockedAnnual(from,id)){
   blocked('El espacio anual prescripto es fijo. No se traslada ni se elimina.');return false;
  }
  const [ok,msg]=canAssign(to,s);if(!ok){blocked(msg);return}
- const snapshot=structuredClone(cur().placements);
+ const conflict=assignmentConflict(to,id,from);
+ if(conflict){blocked('La materia ya está ubicada en '+conflict+'.');return false}
  writePair(from,id,false);writePair(to,id,true);
  cur().valid=false;save();renderOffer();toast('Materia trasladada al nuevo espacio curricular');
 }
 function removeModal(slot,id){
+ if(!WRITABLE)return false;
  if(CFG.model==='tecnica'&&lockedAnnual(slot,id)){
   blocked('La materia anual de la especialidad es prescripta y fija.');return false;
  }
@@ -230,7 +265,7 @@ function decodePayload(raw){
  return {kind:'subject',id:raw};
 }
 let modalBagQuery='';
-const modalWritable=()=>window.__PCI_APLICACION_CONFIG?.contexto?.permissions?.puedeEditar!==false;
+const modalWritable=()=>WRITABLE;
 function bindTouchDrag(handle,payload,label){
  if(!handle)return;
  handle.onpointerdown=e=>{
@@ -274,7 +309,7 @@ const st=document.createElement('style');st.textContent=`
  .modal-bag-empty{font-size:.75rem;color:var(--muted);padding:9px 0}
  #bagContent .year[hidden],#bagContent .subject[hidden]{display:none!important}
  `;document.head.appendChild(st);
-rowDefs=function(){return profileRows};
+rowDefs=function(){return rowsForMap()};
 label=function(k,t){const row=profileRow(k);return row?row.l+' · C'+t:'C'+t};
 placed=function(slot){return (cur().placements[slot]||[]).map(id=>{
  const s=byIdInMap(id);if(!s)return'';
@@ -426,21 +461,22 @@ const TECH_FORMAT={lengua:['troncal','Lengua y Literatura'],matematica:['troncal
  artes:['espacio_formativo','Educación Artística'],ef:['espacio_formativo','Educación Física'],
  representacion:['tecnologia_representacion','Tecnología de la Representación'],taller1:['taller_primer_ciclo','Taller del Primer Ciclo'],
  foTaller5:['taller_especialidad','Formación Técnico-Específica'],anualEsp:['espacio_anual_especialidad','Formación Técnico-Específica'],
- foN3:['integracion_especialidad','Formación Técnico-Específica'],practicas:['practicas_profesionalizantes','Prácticas Profesionalizantes']};
+ foN3:['integracion_especialidad','Formación Técnico-Específica'],metrologia:['metrologia_mecanica','Formación Técnico-Específica'],practicas:['practicas_profesionalizantes','Prácticas Profesionalizantes']};
 const ANNUAL_FORMATS=['troncal','tecnologia_representacion','taller_primer_ciclo','taller_especialidad','espacio_anual_especialidad'];
 function techSpaces(){
  const spaces=[];
  for(const [slot,ids] of Object.entries(cur().placements)){
   if(!ids?.length)continue;
-  const key=slot.replace(/-(?:n|c)\d+$/,''),def=TECH_FORMAT[key];if(!def)continue;
+  const key=slot.replace(/-(?:n|c)\d+$/,''),def=TECH_FORMAT[integrationKey(key)?'foN3':key];if(!def)continue;
   const list=ids.map(byIdInMap).filter(Boolean),term=slotTerm(slot),year=slotYear(slot);
   const hours=list.map(x=>Number(x.weeklyHours));
   let id=slot;
   if(key==='socialA'&&year>=4)id=(list.every(x=>FLEX_SOCIAL.test(x.name))?'t-social-flex-':'t-social-comp-')+slot;
   spaces.push({id,year,...(term?{term}:{}),format:def[0],area:def[1],name:def[1],
    duration:ANNUAL_FORMATS.includes(def[0])?'anual':'cuatrimestral',
-   subjectIds:list.map(x=>x.id),weeklyHours:hours.length&&hours.every(h=>h>0)?hours.reduce((a,b)=>a+b,0):null,
-   character:cur().phase2V28?.groups?.[slot]?.character});
+   subjectIds:list.map(x=>x.id),subjects:list.map(x=>({id:x.id,year:x.year,name:x.name,field:x.field})),weeklyHours:hours.length&&hours.every(h=>h>0)?hours.reduce((a,b)=>a+b,0):null,
+   character:cur().phase2V28?.groups?.[slot]?.character||
+    (typeof cur().phase2V28?.groups?.[slot]?.elective==='boolean'?(cur().phase2V28.groups[slot].elective?'electivo':'obligatorio'):undefined)});
  }
  return spaces;
 }
@@ -455,7 +491,9 @@ function showNorma(result,label='IF-2026-51169092-GCABA-SSPIE'){
    'Composición validada con '+label)+'</strong>'+
   '<ul class="norma-list">'+items.slice(0,12).map(([k,x])=>'<li>'+k+': '+esc(x.message)+(x.page?(/^\d+\.\d/.test(String(x.page))?' (punto '+x.page+')':' (pág. '+x.page+')'):'')+'</li>').join('')+
   (items.length>12?'<li>… y '+(items.length-12)+' observaciones más.</li>':'')+
-  (unverified&&CFG.model!=='tecnica'?'<li>Pendiente: '+unverified+' espacios sin carga horaria declarada en el catálogo (no se verifica el tope de 9 horas).</li>':'')+'</ul>';
+  (unverified&&CFG.model!=='tecnica'?'<li>Pendiente: '+unverified+' espacios sin carga horaria declarada en el catálogo (no se verifica el tope de 9 horas).</li>':'')+'</ul>'+
+  (CFG.model==='ba15'?'<p><strong>Recordatorio de implementación:</strong> 38 HC semanales por nivel. Para turno noche alcanzado por RES-105/2026: 27 HC presenciales y 11 asincrónicas. La distribución se resuelve en los horarios, no en este mapa.</p>':
+   CFG.model==='tecnica'?'<p><strong>Recordatorio de implementación:</strong> contrastar la carga del plan particular y los límites normativos que correspondan. No son condiciones de validación de este constructor.</p>':'');
 }
 const BA_SOURCE='RES-1375-MEDGC-25, Anexo I (IF-2025), 6.3 y 6.5';
 const BA_PLACEHOLDER=/^materias? de la orientaci[oó]n$/i;
@@ -589,9 +627,8 @@ function baEvaluate(){
  if((cur().alt||'A')==='B'&&(CFG.foWarnings||[]).length)
   warnings.push({code:'BA_FO_FUENTE_B_PENDIENTE',
    message:CFG.foWarnings.join(' '),page:'6.3'});
- const ambientes=baVirtualAudit();
- if(ambientes.aplica)errors.push(...ambientes.errores);
- else warnings.push(...ambientes.advertencias);
+ // La distribución presencial/asincrónica pertenece a la implementación horaria.
+ // No usarla para impedir validar la composición ni modificar los datos previos.
  warnings.push({code:'BA_AMBIENTES_ALCANCE',message:'La distribución 27 HC presenciales + 11 asincrónicas de RES-105/SSGDA/26 se aplica solo a escuelas de turno noche del Anexo II.',page:'105/2026'});
  return {ruleSet:'ba15-res-1375-25/1',source:BA_SOURCE,errors,warnings,
   structurallyConsistent:errors.length===0,valid:false,homologated:false};
@@ -645,7 +682,24 @@ function techAudit(){
  const plan=TECH_PROFILE?.espacioAnual.status==='no_definido_en_anexo'?
    {annualSpecialtyDefined:false}:null;
  const result=NORM.validateFinalComposition({model:'tecnica',specialtyId:SPECIALTY,
-  spaces:techSpaces(),officialPlan:plan});
+  spaces:techSpaces(),officialPlan:plan,checkHours:false});
+ // La composición de la Especialidad se organiza según el plan particular,
+ // no por una cuota inventada ni por horas docentes de implementación.
+ const adaptable=new Set(['TECH_SOCIAL_COUNT','TECH_SOCIAL_EIO']);
+ const flexibleIntegrated=techSpaces().some(x=>x.format==='integracion_especialidad'&&x.subjects?.some(s=>FLEX_SOCIAL.test(s.name)));
+ const observed=techSpaces();
+ const demote=result.errors.filter(e=>{
+  const sp=observed.find(x=>x.id===e.spaceId);
+  return e.code==='SINGLE_SUBJECT_NOT_ALLOWED'&&(sp?.format==='integracion_especialidad'||
+   sp?.format==='integracion_social'&&sp.subjects?.some(s=>FLEX_SOCIAL.test(s.name)))||
+   flexibleIntegrated&&adaptable.has(e.code);
+ });
+ result.errors=result.errors.filter(e=>!demote.includes(e));
+ result.warnings.push(...demote.map(e=>({...e,severity:'warning',message:e.message+' · Revisar según el plan particular.'})));
+ if(SPECIALTY==='mecanica'){
+  const meta=observed.filter(x=>x.format==='metrologia_mecanica');
+  if(meta.length!==1)result.errors.push({code:'TECH_METROLOGIA',message:'Ubicar Metrología y Producción Industrial como espacio cuatrimestral independiente de 3.º.',page:16});
+ }
  const legacy=legacyFieldSlots();
  if(legacy.length)result.errors.push({code:'TECH_CIENTIFICO_TECNOLOGICA_LEGADO',
    message:'Hay '+legacy.length+' asignaciones anteriores en una fila no prescripta. Se preservan para revisión.',
@@ -668,10 +722,11 @@ window.V2ModalNorma={spaces:()=>CFG.model==='tecnica'?techSpaces():[],
  evaluateBA15:baEvaluate,
  evaluate:()=>CFG.model==='ba15'?baEvaluate():CFG.model==='tecnica'&&NORM?techAudit():null};
 validateOffer=function(){
+ if(!WRITABLE)return false;
  const invalid=[];for(const [slot,ids] of Object.entries(cur().placements)){
   for(const id of ids){const s=byIdInMap(id);const [ok,msg]=canAssign(slot,s);if(!ok)invalid.push(msg)}
  }
- if(invalid.length){blocked(invalid[0]);return}
+ if(invalid.length){cur().valid=false;save();blocked(invalid[0]);return false}
  if(CFG.model==='ba15'){
   const result=baEvaluate();
   cur().normaComposicion={ruleSet:result.ruleSet,source:result.source,
@@ -687,13 +742,12 @@ validateOffer=function(){
   const result=window.V2ModalNorma.evaluate();
   cur().normaComposicion={ruleSet:result.ruleSet,source:result.source,
     errors:result.errors.length,warnings:result.warnings.length,
-    estado:result.errors.length?'requiere_correccion':result.valid?'validacion_completa':'pendiente_plan_especialidad',
+    estado:result.errors.length?'requiere_correccion':'estructura_consistente_pendiente_plan_especialidad',
     checkedAt:new Date().toISOString()};
-  cur().valid=result.valid===true;
+  cur().valid=result.structurallyConsistent===true;
   save();renderOffer();showNorma(result);
   toast(result.errors.length?'El mapa requiere correcciones de composición':
-    !result.valid?'Mapa revisado: pendiente contrastar el plan de la especialidad; no queda validado.':
-    'Mapa validado con todas las verificaciones disponibles.',!!result.errors.length);
+    'Mapa construido. Las cargas horarias y el plan particular se revisan en la implementación.',!!result.errors.length);
   return;
  }
  cur().valid=true;save();renderOffer();
@@ -713,6 +767,21 @@ function prearmTechnicalAnnuals(){
   save();renderOffer();
  }
  return result;
+}
+function renderTechIntegrationControls(panel){
+ const box=document.createElement('div');box.className='v2-compact-detail';
+ const heading=document.createElement('strong');heading.textContent='Integraciones de especialidad por cuatrimestre';box.append(heading);
+ const note=document.createElement('p');note.textContent='Referencia inicial: cuatro espacios por año (dos por cuatrimestre). Agregá los que requiera el plan particular. Entre cuatro y seis es orientativo, no un tope. No se solicitan horas para construir el mapa.';box.append(note);
+ for(const t of [7,8,9,10,11,12]){
+  const b=document.createElement('button');b.type='button';b.className='btn soft small';
+  b.textContent='C'+t+' · '+TECH_LAYOUT.cantidadIntegracionesTecnica(cur(),t,TECH_PROFILE)+' espacios · +';
+  b.disabled=!WRITABLE;b.style.margin='3px';b.onclick=()=>{
+   if(!WRITABLE)return;
+   cur().techIntegracionesPorCuatrimestre=TECH_LAYOUT.agregarIntegracionTecnica(cur(),t,TECH_PROFILE);
+   cur().valid=false;save();renderOffer();
+  };box.append(b);
+ }
+ panel.append(box);
 }
 function renderTechPrescriptionPanel(){
  if(CFG.model!=='tecnica'||!TECH_PROFILE)return;
@@ -783,7 +852,8 @@ function renderTechPrescriptionPanel(){
   TECH_PROFILE.sociales.obligatorios+' obligatorias y '+TECH_PROFILE.sociales.electivos+
   ' electivas). Para talleres, integraciones y prácticas, contrastar con el plan particular. '+
   'La integración de la Especialidad está exceptuada del máximo general de 9 HC; '+
-  'Sociales y Naturales conservan ese límite.</p></details>';
+  'Sociales y Naturales conservan ese límite como recordatorio para implementar el plan.</p></details>';
+ renderTechIntegrationControls(panel);
 }
 function renderBa15OrientationPanel(){
  if(CFG.model!=='ba15'||!BA_FO_PLAN.length)return;
@@ -818,72 +888,18 @@ function renderBa15OrientationPanel(){
 }
 function renderBa15VirtualPanel(){
  if(CFG.model!=='ba15')return;
- // El alcance de RES-105/26 continúa siendo configurable en «Reglas»,
- // sin exhibir casilleros normativos en cada pantalla del mapa.
  const rules=$id('rulesModal')?.querySelector('.modal-box');if(!rules)return;
  let panel=$id('ba15VirtualPanel');
- if(!panel){
-  panel=document.createElement('details');panel.id='ba15VirtualPanel';
-  panel.className='v2-compact-detail';rules.append(panel);
- }
+ if(!panel){panel=document.createElement('details');panel.id='ba15VirtualPanel';panel.className='v2-compact-detail';rules.append(panel);}
  const expanded=panel.open;
- const open=[...panel.querySelectorAll('details[open]')].map(x=>Number(x.dataset.c));
- const config=baVirtualState(),audit=baVirtualAudit();
- let html='<summary>BA +15 · presencialidad y virtualidad (RES-105/2026)</summary>'+ 
-  '<div class="v2-compact-summary">Solo para escuelas y turnos alcanzados por RES-105/2026: '+
-  '<strong>27 HC presenciales + 11 asincrónicas</strong>.</div>'+
-  '<label for="ba15AmbientesAlcance">Aplicación del Anexo II: </label> '+
-  '<select id="ba15AmbientesAlcance">'+[
-   ['pendiente_confirmacion','Pendiente de confirmar con Anexo II'],
-   ['aplica_anexo_ii_turno_noche','Sí, turno noche incluido en Anexo II'],
-   ['no_alcanzado','No, no está alcanzado por esta resolución']
-  ].map(([value,label])=>'<option value="'+value+'"'+
-   (config.aplicacion===value?' selected':'')+'>'+esc(label)+'</option>').join('')+
-  '</select>';
- html+='<details class="v2-compact-detail"><summary>Alcance de la resolución y condiciones de actividades asincrónicas</summary>'+
-   '<p>Solo corresponde al turno noche de las escuelas incluidas en el Anexo II de RES-105/SSGDA/2026. Las horas asincrónicas no requieren videollamadas simultáneas. Confirmá la inclusión institucional antes de completar la distribución.</p></details>';
- if(audit.aplica){
-  const passed=audit.periodos.filter(x=>x.completo&&x.presenciales===27&&x.asincronicas===11).length;
-  html+='<p>Ingresá las <strong>horas asincrónicas</strong> de cada espacio. Las presenciales '+
-   'se calculan automáticamente. La Formación Orientada figura como cupo global '+
-   'hasta completar las materias individuales.</p>'+
-   '<p><strong>Cuatrimestres con distribución 27 + 11:</strong> '+passed+' de 8.</p>';
-  for(const item of audit.periodos){
-   const t=item.cuatrimestre,period=config.distribucion['c'+t]||{};
-   const expand=open.length?open.includes(t):t===1;
-   html+='<details data-c="'+t+'"'+(expand?' open':'')+'><summary><strong>Nivel '+
-    item.nivel+' · C'+t+'</strong> · '+(item.completo?
-    item.presenciales+' HC presenciales + '+item.asincronicas+' HC asincrónicas':
-    'distribución pendiente')+'</summary><div style="overflow-x:auto"><table style="width:100%">'+
-    '<thead><tr><th>Espacio curricular</th><th>Total HC</th>'+
-    '<th>HC asincrónicas</th><th>HC presenciales</th></tr></thead><tbody>';
-   for(const e of item.detalle){
-    const raw=period[e.nombre],value=raw===undefined||raw===null?'':String(raw);
-    html+='<tr><td>'+esc(e.nombre)+'</td><td>'+e.horas+'</td>'+
-     '<td><input type="number" min="0" max="'+e.horas+'" step="1" data-vterm="'+t+
-     '" data-vname="'+esc(e.nombre)+'" aria-label="C'+t+' horas asincrónicas de '+esc(e.nombre)+
-     '" value="'+esc(value)+'" style="width:5rem"></td><td>'+
-     (e.presenciales===null?'—':e.presenciales)+'</td></tr>';
-   }
-   html+='</tbody></table></div></details>';
-  }
-  if(audit.errores.length)
-   html+='<p><strong>Revisión:</strong> '+audit.errores.length+
-    ' observaciones. '+esc(audit.errores.slice(0,3).map(e=>e.message).join(' · '))+'</p>';
- }else if(audit.advertencias.length)
-  html+='<p>'+esc(audit.advertencias.map(e=>e.message).join(' '))+'</p>';
- panel.innerHTML=html;
+ panel.innerHTML='<summary>Recordatorio normativo · implementación horaria</summary>'+
+  '<p>El régimen prevé <strong>38 HC semanales por nivel</strong>. Para los establecimientos y turnos noche alcanzados por RES-105/SSGDA/2026, la distribución es <strong>27 HC presenciales y 11 asincrónicas</strong>. Las troncales conservan al menos 80% presencial; Educación Física y Tutoría, presencialidad completa.</p>'+
+  '<p>La distribución horaria corresponde a la implementación. No modifica ni condiciona la composición del mapa. Las distribuciones ya registradas se conservan.</p>'+
+  '<label><input id="ba15ReminderRead" type="checkbox"> Recordatorio leído</label>';
  panel.open=expanded;
- panel.querySelector('#ba15AmbientesAlcance').onchange=e=>{
-  config.aplicacion=e.target.value;cur().valid=false;save();renderBa15VirtualPanel();
- };
- panel.querySelectorAll('[data-vterm]').forEach(el=>el.onchange=()=>{
-  const term='c'+el.dataset.vterm,name=el.dataset.vname;
-  if(!config.distribucion[term])config.distribucion[term]={};
-  if(el.value==='')delete config.distribucion[term][name];
-  else config.distribucion[term][name]=Number(el.value);
-  cur().valid=false;save();renderBa15VirtualPanel();
- });
+ const input=panel.querySelector('#ba15ReminderRead');
+ input.checked=cur().ba15Ambientes?.recordatorioLeido===true;input.disabled=!WRITABLE;
+ input.onchange=()=>{if(!WRITABLE)return;baVirtualState().recordatorioLeido=input.checked;save();};
 }
 
 function renderBa15RulesAccess(){

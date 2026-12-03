@@ -117,7 +117,7 @@ function countByYear(spaces,check,years){
 }
 function validityDate(option){return typeof option==='string'&&/^\d{4}-\d\d-\d\d$/.test(option);}
 export function validateCommonSpace(space,{model='bachillerato',year=null,
- officialPlan=null,orientation=null}={}){
+ officialPlan=null,orientation=null,checkHours=true}={}){
  const errors=[],warnings=[],format=fmt(space),hours=space?.weeklyHours;
  const level=Number(year??space?.year),max=model==='tecnica'?6:5;
  if(!Number.isInteger(level)||level<1||level>max)
@@ -133,7 +133,8 @@ export function validateCommonSpace(space,{model='bachillerato',year=null,
   errors.push(issue('DURATION_ANNUAL','Este espacio curricular debe ser anual.',model==='tecnica'?14:9));
  if(quarterly.includes(format)&&space?.duration!=='cuatrimestral')
   errors.push(issue('DURATION_QUARTER','Este espacio curricular debe ser cuatrimestral.',model==='tecnica'?14:9));
- if(hours==null||hours==='')warnings.push(issue('HOURS_UNVERIFIED',
+ if(!checkHours){ /* La carga corresponde a la revisión del plan y la implementación. */ }
+ else if(hours==null||hours==='')warnings.push(issue('HOURS_UNVERIFIED',
   'Falta comprobar la carga horaria en el diseño curricular vigente.',model==='tecnica'?13:8,'warning'));
  else{
   const n=Number(hours);
@@ -149,6 +150,13 @@ export function validateCommonSpace(space,{model='bachillerato',year=null,
   }
  }
  const members=arr(space?.subjectIds??space?.subjects);
+ const memberIds=members.map(m=>typeof m==='object'&&m!==null?m.id:m).filter(id=>typeof id==='string'&&id.length>0);
+ const distinct=new Set(memberIds);
+ if(memberIds.length!==distinct.size)errors.push(issue('DUPLICATE_SUBJECT','Una materia duplicada no constituye una segunda asignatura.',6));
+ for(const m of arr(space?.subjects)){
+  if(obj(m)&&m.year!=null&&Number(m.year)!==level)
+   errors.push(issue('SUBJECT_YEAR','La materia '+String(m.name||m.id||'')+' corresponde a otro año.',6));
+ }
  if(['integracion_social','integracion_natural','integracion_especialidad',
   'laboratorio_social','laboratorio_natural','laboratorio_orientacion',
   'taller_orientacion'].includes(format)){
@@ -156,7 +164,7 @@ export function validateCommonSpace(space,{model='bachillerato',year=null,
    warnings.push(issue('SUBJECTS_PENDING',
     'Falta conformar el espacio con materias del mismo año; no se valida una integración vacía.',
     model==='tecnica'?15:9,'warning'));
-  else if(members.length<2){
+  else if(distinct.size<2){
    const allowed=model==='tecnica'?
       format==='integracion_natural'&&level===1 ||
       (format==='integracion_social'&&arr(officialPlan?.singleSocialSubjectYears).includes(level)):
@@ -172,12 +180,24 @@ export function validateCommonSpace(space,{model='bachillerato',year=null,
 export function validateFinalComposition({
  model,orientation=null,specialtyId=null,spaces=[],officialPlan=null,
  selectedSocialOption=null,optionsLockedAt=null,schoolYearStart=null,
- approvedHoursByYear=null,relations=[]
+ approvedHoursByYear=null,relations=[],checkHours=true
 }={}){
  const errors=[],warnings=[];
  const mode=model==='tecnica'?'tecnica':model==='bachillerato'||model==='media'||model==='comun'?'bachillerato':null;
  if(!mode)return {valid:false,errors:[issue('MODEL_INVALID','Modalidad no reconocida.',2)],warnings,ruleSet:FINAL_RULESET_ID};
  const active=arr(spaces).filter(included), max=mode==='tecnica'?6:5;
+ const occupied=new Map();
+ for(const s of active){
+  const periods=s.duration==='anual'?[2*y(s)-1,2*y(s)]:
+    Number.isInteger(Number(s.term))?[Number(s.term)]:[];
+  for(const member of new Set(arr(s.subjectIds??s.subjects).map(m=>obj(m)?m.id:m).filter(Boolean))){
+   for(const t of periods){
+    const key=t+'|'+member,old=occupied.get(key);
+    if(old&&old!==s.id)errors.push(issue('DUPLICATE_SUBJECT_TERM','Una materia no puede duplicarse en dos espacios del mismo cuatrimestre.',6,'error',s.id));
+    else occupied.set(key,s.id);
+   }
+  }
+ }
  const annualCore=active.filter(s=>fmt(s)==='troncal');
  for(const s of annualCore)if(s.duration!=='anual')
   errors.push(issue('CORE_ANNUAL','Los espacios troncales son anuales.',3,'error',s.id));
@@ -336,10 +356,10 @@ export function validateFinalComposition({
    errors.push(issue('OPTIONS_LATE','Las opciones de conformación se definen antes del inicio del ciclo lectivo.',6));
  }
  // No declarar validados los totales horarios si el plan oficial no está contrastado.
- if(!obj(officialPlan)||!obj(approvedHoursByYear))
+ if(!obj(officialPlan)||(checkHours&&!obj(approvedHoursByYear)))
   warnings.push(issue('OFFICIAL_PLAN_REQUIRED','Falta contrastar materias y carga horaria total contra el diseño curricular vigente.',mode==='tecnica'?13:8,'warning'));
  for(const s of active){
-  const v=validateCommonSpace(s,{model:mode,officialPlan,orientation});
+  const v=validateCommonSpace(s,{model:mode,officialPlan,orientation,checkHours});
   errors.push(...v.errors.map(x=>({...x,spaceId:s.id})));
   warnings.push(...v.warnings.map(x=>({...x,spaceId:s.id})));
  }

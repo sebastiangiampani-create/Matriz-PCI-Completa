@@ -89,6 +89,7 @@ async function installMocks(page,record){
     if((access||multi)&&data.token===simulatedToken){
       if(data.action==='session-info')return send(session);
       if(data.action==='list-schools')return send({schools:[school]});
+       if(multi&&data.action==='release-inventory')return send({schools:[{school_id:school.school_id,name:school.name,mode:'pilot',source_changed:false,pcis:1,contents:0,custom_contents:0,plans:0,text_groups:0,revision:1,source_hash:'00000000000000000000000000000000'}],enforced:false});
       if(multi&&data.action==='list-school-offer-summary')return send({schools:[{
         school_id:school.school_id,pci_count:3,offers:[
           {model:'comun',count:1,shifts:['manana']},
@@ -97,6 +98,7 @@ async function installMocks(page,record){
         ]
       }]});
       if(Number(data.school_id)===school.school_id){
+         if(multi&&data.action==='release-status')return send({school_id:school.school_id,enforced:false,can_create:true,mode:'pilot',source_changed:false});
         if(access&&data.action==='get-school-dashboard')return send({school,progress:school.progress,audit:school.audit});
         if(access&&data.action==='get-audit')return send({events:[]});
         if(multi&&data.action==='list-school-pcis'){

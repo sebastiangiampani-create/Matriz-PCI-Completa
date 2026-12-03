@@ -150,6 +150,7 @@ async function installNetwork(page,record){
     if(url.pathname==='/functions/v1/pci-multipci'&&body.token==='token-exclusivo-de-simulacion'){
       if(body.action==='session-info')return fulfill({role:'editor',permissions:[],school_ids:[],all_schools:false});
       if(Number(body.school_id)!==school.school_id)return fulfill({error:'Escuela fuera del alcance simulado.'},403);
+      if(body.action==='release-status')return fulfill({school_id:school.school_id,enforced:false,mode:'pilot',source_changed:false,can_create:true});
       if(body.action==='list-school-pcis')return fulfill({pcis:pcis.map(({legacy_state,...p})=>p)});
       if(body.action==='get-school-legacy-links')return fulfill(links);
       if(body.action==='get-school-pci'){
@@ -350,8 +351,27 @@ async function mediaFlow(page,record){
   assert.equal(await page.evaluate(()=>PCIPhase2V28.groups().filter(g=>g.area==='Ciencias Sociales').length),12);
   assert.equal(await page.locator('#v2MigrationAccept').isDisabled(),true);
   const acceptedMarker=structuredClone(map.migracionLegado);
-  await page.evaluate(()=>PCIAplicacionV2.prepareMigration());
-  assert.deepEqual((await snapshot(page)).maps[track].migracionLegado,acceptedMarker,'Preparar otra vez no duplica la aceptación.');
+  // groups() materializa los espacios del editor, incluso cuando están vacíos.
+  // Verificar que solo crea placeholders y no altera ningún grupo incorporado.
+  const baseline=await snapshot(page);
+  const enumerated=baseline.maps[track].phase2V28.groups;
+  for(const [slot,data] of Object.entries(map.phase2V28.groups))
+    assert.deepEqual(enumerated[slot],data,'Enumerar espacios no puede modificar un desarrollo existente: '+slot);
+  for(const [slot,data] of Object.entries(enumerated))
+    if(!Object.hasOwn(map.phase2V28.groups,slot))
+      assert.deepEqual(data,{contents:[]},'La enumeración solo puede materializar una casilla vacía: '+slot);
+  const storageBefore=await page.evaluate(()=>JSON.stringify(Object.entries(localStorage).sort()));
+  const writesBefore=report.acciones.filter(a=>/^(?:create|save|update|delete|set)-/.test(a.action||'')).length;
+  for(let i=0;i<2;i++){
+    await page.evaluate(()=>PCIAplicacionV2.prepareMigration());
+    const after=await snapshot(page);
+    assert.deepEqual(after,baseline,'Consultar el informe no modifica ningún dato del PCI.');
+    assert.deepEqual(after.maps[track].migracionLegado,acceptedMarker,'Preparar otra vez no duplica la aceptación.');
+    assert.equal(await page.locator('#v2MigrationAccept').isDisabled(),true,'El diagnóstico histórico no permite volver a importar.');
+    assert.equal(await page.locator('#v2MigrationNotice [data-migration-count="agrupamientos"]').textContent(),String(Object.keys(proposal.groups).length),'Al recuperar el aviso no se pierde el recuento de agrupamientos.');
+  }
+  assert.equal(await page.evaluate(()=>JSON.stringify(Object.entries(localStorage).sort())),storageBefore,'Consultar el informe no escribe en el navegador.');
+  assert.equal(report.acciones.filter(a=>/^(?:create|save|update|delete|set)-/.test(a.action||'')).length,writesBefore,'Consultar el informe no ejecuta escrituras remotas.');
   record.coberturaSoloEnPrimero=await coverage(page,false);
   // Los botones internos regresan al panel del mismo PCI, nunca a otra escuela.
   await page.locator('#offer [data-go="panel"]').click();

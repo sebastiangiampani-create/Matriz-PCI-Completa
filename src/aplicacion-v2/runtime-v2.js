@@ -237,7 +237,10 @@
     if (!editable || !notice) return null;
     const source = input.fuenteLegado || input.legacyState || config.fuenteLegado;
     const rows = input.matrixRows || config.matrixRows;
-    if (!source) return null;
+    if (!source) {
+      if (Object.hasOwn(state.maps[state.active] || {}, 'migracionLegado')) notice.preparar(null);
+      return null;
+    }
     const seq = ++migrationSequence;
     try {
       await window.PCIPhase2V28.loadCurriculum();
@@ -388,7 +391,9 @@
       document.querySelector('#offer > .hero').after(host);
     }
     notice = config.migracion.montarAvisoAceptacionV2({
-      host, getState: snapshot, canEdit: () => editable,
+      // Una consulta histórica no debe reconciliar PVF, materializar casillas,
+      // ni provocar cambios del estado. La escritura sigue en applyState().
+      host, getState: () => copy(state), canEdit: () => editable,
       applyState: next => applyState(next, { invalidate: false, confirmarGuardado: config.modelo === 'media' }),
       onEvent: detail => {
         if (detail.estado === 'cancelada' || detail.estado === 'aceptada') migrationSequence++;
@@ -408,7 +413,7 @@
     reported = config.modelo === 'media' && editable ? restoredSerial : initialSerial;
     void initialSerial;
     writeView(activeView, true);
-    if (config.fuenteLegado) {
+    if (config.fuenteLegado || Object.hasOwn(state.maps[state.active] || {}, 'migracionLegado')) {
       const propuesta = await prepareMigration();
       if (propuesta && editable && config.incorporarFgAsignada === true) {
         // Una FG ya asignada por Dirección se materializa al inicializar un

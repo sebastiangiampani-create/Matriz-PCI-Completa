@@ -5,6 +5,7 @@
  * contenido atómico oficial validado. BA+15: 1.126 IDs FG originales, mapeados
  * a cuatro niveles según la equivalencia institucional establecida.
  */
+import * as integrationLayout from './espacios-tecnica.mjs';
 import {findSpecialty,getAnnualSubjects} from '../tecnica/pautas-pci-20261005.mjs';
 import {resolverPerfilEspecialidadTecnica} from '../tecnica/perfil-especialidad-2026.mjs';
 import {technicalSubjectCards,technicalSubjectBank} from '../tecnica/espacio-trabajo-v2.mjs';
@@ -271,7 +272,11 @@ export async function loadTechnicalV2Profile(specialtyId){
 }
 export async function loadV2ModalProfile(params){
  const model=text(params.model);
- if(model==='tecnica')return loadTechnicalV2Profile(params.specialty);
+ if(model==='tecnica'){
+  const profile=await loadTechnicalV2Profile(params.specialty);
+  Object.defineProperty(profile,'integrationLayout',{value:integrationLayout,enumerable:false});
+  return profile;
+ }
  if(model==='ba15')return loadBa15V2Profile(params.orientation);
  throw Error('Solo Técnica y BA +15 utilizan el adaptador. Media usa V2 original.');
 }

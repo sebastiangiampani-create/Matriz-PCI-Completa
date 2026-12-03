@@ -2,6 +2,60 @@ import {
   prepararRevisionMigracionV2, aceptarRevisionMigracionV2
 } from './revision-aceptacion-v2.mjs';
 
+/**
+ * Reconstruye el informe de una incorporación ya registrada a partir de la
+ * fuente histórica asignada y del mapa persistido. No vuelve a importar,
+ * no aprueba equivalencias ni escribe en el documento.
+ */
+export function recuperarDiagnosticoHistorico(estado, propuesta, revision) {
+  if (revision?.estado !== 'ya-aplicada') return revision;
+  const mapa = estado?.maps?.[estado.active] || {};
+  const marcador = mapa.migracionLegado?.resumen || {};
+  const lista = v => Array.isArray(v) ? v : [];
+  const num = v => Number.isFinite(Number(v)) && Number(v) >= 0 ? Number(v) : 0;
+  const pendientes = lista(propuesta?.pendientes);
+  const sinUbicar = lista(propuesta?.sinUbicar);
+  const conflictos = lista(mapa.conflictos);
+  const omitidosVacios = lista(propuesta?.omitidosVacios);
+  const grupos = Object.entries(mapa.phase2V28?.groups || {})
+    .filter(([, g]) => g?.origen === 'pci-anterior' && g?.legacyGroupId != null)
+    .map(([slot, g]) => ({
+      slot, nombre: String(g.name || slot),
+      planesBimestrales: lista(g.plansBimestrales).length,
+      asignacionesContenidos: lista(g.contents).length,
+      ids: lista(g.contents)
+    }));
+  const fuenteDisponible = !!propuesta && typeof propuesta === 'object';
+  const r = propuesta?.resumen || marcador;
+  return {
+    ...revision,
+    puedeAceptar: false,
+    diagnosticoRecuperado: true,
+    fuenteDisponible,
+    resumen: {
+      ...revision.resumen,
+      agrupamientos: grupos.length,
+      agrupamientosPropuestos: num(r.agrupamientosMigrados),
+      planesBimestrales: grupos.reduce((n, g) => n + g.planesBimestrales, 0),
+      contenidosUnicos: new Set(grupos.flatMap(g => g.ids.map(String))).size,
+      asignacionesContenidos: grupos.reduce((n,g)=>n+g.asignacionesContenidos,0),
+      conflictosAgrupamientos: conflictos.filter(c => c?.tipo === 'agrupamiento').length,
+      pendientesContenidos: fuenteDisponible ? num(r.contenidosPendientes ?? pendientes.filter(p => p?.tipo === 'contenido').length) : num(marcador.contenidosPendientes),
+      pendientesMaterias: num(r.materiasPendientes ?? pendientes.filter(p=>p?.tipo==='materia').length),
+      pendientesAgrupamientos: num(r.agrupamientosPendientes ?? pendientes.filter(p=>p?.tipo==='agrupamiento').length),
+      sinUbicar: fuenteDisponible ? sinUbicar.length : num(marcador.sinUbicar),
+      omitidosVacios: fuenteDisponible ? omitidosVacios.length : num(marcador.agrupamientosVaciosOmitidos)
+    },
+    detalles: {
+      gruposAplicables: grupos.map(({ids,...g})=>g),
+      pendientes: structuredClone(pendientes),
+      sinUbicar: structuredClone(sinUbicar),
+      conflictos: structuredClone(conflictos),
+      omitidosVacios: structuredClone(omitidosVacios)
+    }
+  };
+}
+
 /** Aviso dentro del constructor existente. No consulta red ni guarda documentos. */
 export function montarAvisoAceptacionV2({ host, getState, applyState,
   canEdit = () => true, onEvent = () => {} }) {
@@ -37,7 +91,9 @@ export function montarAvisoAceptacionV2({ host, getState, applyState,
     if (busy) return;
     propuesta = structuredClone(resultado);
     try {
-      revision = prepararRevisionMigracionV2(getState(), propuesta);
+      const actual = getState();
+      revision = recuperarDiagnosticoHistorico(actual, propuesta,
+        prepararRevisionMigracionV2(actual, propuesta));
       estado = revision.estado;
       render();
       notify();
@@ -103,8 +159,8 @@ export function montarAvisoAceptacionV2({ host, getState, applyState,
     host.dataset.estado = estado;
     host.replaceChildren();
     host.style.padding = '10px 14px';
-    const title = element('h2', estado === 'aceptada'
-      ? 'Trabajo anterior incorporado al borrador' : 'Incorporar el trabajo anterior a este PCI');
+    const title = element('h2', estado === 'aceptada' || estado === 'ya-aplicada'
+      ? 'Trabajo anterior · diagnóstico de incorporación' : 'Incorporar el trabajo anterior a este PCI');
     title.id = 'v2MigrationTitle';
     host.append(title);
     const messages = {
@@ -120,9 +176,22 @@ export function montarAvisoAceptacionV2({ host, getState, applyState,
     status.setAttribute('role', 'status');
     status.setAttribute('aria-live', 'polite');
     host.append(status);
+    if (revision?.diagnosticoRecuperado) {
+      host.append(element('p', revision.fuenteDisponible
+        ? 'Diagnóstico de la fuente histórica asignada. No es una nueva incorporación ni certifica que las equivalencias ya hayan sido revisadas.'
+        : 'Se conserva el resumen del registro anterior. La fuente histórica no está disponible para reconstruir el detalle; no se reemplazó ningún trabajo.', 'help'));
+    }
     // Sin trabajo previo no hay operación posible: evitar un panel de 9
     // contadores vacíos y botones que parecen habilitados.
-    if (estado === 'sin-aplicables' && revision) {
+    const tienePendientes = revision && (
+      (revision.detalles?.pendientes?.length || 0) > 0 ||
+      (revision.detalles?.sinUbicar?.length || 0) > 0 ||
+      (revision.detalles?.conflictos?.length || 0) > 0
+    );
+    if (estado === 'sin-aplicables' && tienePendientes) {
+      title.textContent = 'Trabajo anterior pendiente de revisión';
+    }
+    if (estado === 'sin-aplicables' && revision && !tienePendientes) {
       const omitted = Number(revision.resumen?.omitidosVacios || 0);
       title.textContent = 'Trabajo anterior · sin contenido para incorporar';
       status.textContent = omitted
@@ -151,7 +220,7 @@ export function montarAvisoAceptacionV2({ host, getState, applyState,
     if (!revision || estado === 'error') return;
     const metrics = element('div');
     metrics.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px;margin:8px 0';
-    const applied = estado === 'aceptada';
+    const applied = estado === 'aceptada' || estado === 'ya-aplicada';
     for (const [key, label] of [
       ['agrupamientos', applied ? 'Agrupamientos incorporados' : 'Agrupamientos por incorporar'],
       ['planesBimestrales', applied ? 'Planes bimestrales conservados' : 'Planes bimestrales por conservar'],
@@ -184,14 +253,40 @@ export function montarAvisoAceptacionV2({ host, getState, applyState,
     detailList(details, 'Conflictos que requieren revisión', data.conflictos,
       item => ({ name: item.tipo === 'opcion-social' ? 'Opción de Ciencias Sociales'
         : item.grupo?.name || 'Espacio con trabajo previo', reason: item.motivo }));
-    const describe = item => ({ name: item.grupoOriginal?.name || item.textoOriginal ||
-      item.materia || item.area || 'Elemento anterior', reason: item.motivo });
+    const describe = item => ({
+      name: [item.area, item.anio ? 'Año '+item.anio : '', item.slot,
+        item.matrixId ? 'ID '+item.matrixId : '',
+        item.grupoOriginal?.name || item.textoOriginal || item.materia || 'Elemento anterior']
+        .filter(Boolean).join(' · '),
+      reason: [item.motivo, ...(Array.isArray(item.referenciasSugeridas) ? item.referenciasSugeridas.map(r =>
+        'Referencia para revisión: '+[r.id, r.subject, r.text].filter(Boolean).join(' · ')) : [])]
+        .filter(Boolean).join(' | ')
+    });
     detailList(details, 'Pendientes de revisión', data.pendientes, describe);
     detailList(details, 'Sin ubicación en el mapa', data.sinUbicar, describe);
     detailList(details, 'Agrupamientos vacíos omitidos', data.omitidosVacios,
       item => ({ name: `${item.area} · nivel ${item.nivel ?? 'sin indicar'}`,
         reason: `${item.planesPlantilla || 0} plantillas de planes bimestrales sin desarrollo.` }));
     host.append(details);
+    if (tienePendientes) {
+      const download = element('button', 'Descargar informe de revisión', 'btn soft small');
+      download.type = 'button';
+      download.onclick = () => {
+        const informe = {
+          schema:'pci-diagnostico-historico/1',
+          orientacion: revision.orientacion,
+          fecha: new Date().toISOString(),
+          estado: revision.estado,
+          fuenteDisponible: revision.fuenteDisponible !== false,
+          resumen: revision.resumen,
+          detalles: revision.detalles
+        };
+        const url = URL.createObjectURL(new Blob([JSON.stringify(informe,null,2)],{type:'application/json'}));
+        const a=element('a');a.href=url;a.download='pci-revision-trabajo-anterior.json';
+        host.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+      };
+      host.append(download);
+    }
     const rules = element('details');
     rules.append(element('summary', 'Condiciones de incorporación y guardado'));
     rules.append(element('p', 'Dos planes por espacio cuatrimestral y cuatro por espacio anual. La incorporación no valida equivalencias y el guardado remoto debe confirmarse.', 'help'));
