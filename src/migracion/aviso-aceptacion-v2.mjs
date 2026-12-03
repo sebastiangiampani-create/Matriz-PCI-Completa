@@ -330,6 +330,8 @@ export function montarAvisoAceptacionV2({ host, getState, applyState,
                 const result=recuperarPropiosLegado(getState(),{selectedIds:ids,slotPermitido:s=>slots.has(s)});
                 if(result.added!==ids.length)throw Error('La revisión cambió; no se recuperaron los contenidos.');
                 const saved=await applyState(result.estadoV2);
+                const current=getState();
+                revision=recuperarDiagnosticoHistorico(current,propuesta,prepararRevisionMigracionV2(current,propuesta));
                 render(saved?.guardadoRemoto===true
                   ? result.added+' contenidos propios recuperados y guardados en Supabase. Revisá la materia de cada uno.'
                   : result.added+' contenidos propios recuperados en el borrador. Confirmá el guardado remoto.');
