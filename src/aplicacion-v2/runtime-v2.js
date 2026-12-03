@@ -394,6 +394,15 @@
       // Una consulta histórica no debe reconciliar PVF, materializar casillas,
       // ni provocar cambios del estado. La escritura sigue en applyState().
       host, getState: () => copy(state), canEdit: () => editable,
+      // Recuperación sólo en Media, con permisos completos y un espacio
+      // actualmente disponible. Las consultas no enumeran ni mutan grupos.
+      canRecover: () => config.modelo === 'media' && editable &&
+        window.PCIPhase2V28?.getAccessScope()?.role === 'admin',
+      canRecoverSlot: slot => {
+        const api=window.PCIPhase2V28;
+        const group=api?.gb(slot);
+        return !!group && api.canEditGroup(group);
+      },
       applyState: next => applyState(next, { invalidate: false, confirmarGuardado: config.modelo === 'media' }),
       onEvent: detail => {
         if (detail.estado === 'cancelada' || detail.estado === 'aceptada') migrationSequence++;
