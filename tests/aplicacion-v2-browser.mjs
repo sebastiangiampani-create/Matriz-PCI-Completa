@@ -407,7 +407,7 @@ async function mediaFlow(page,record){
     contents:social.slice(2).map(pair=>pair.reference.id),captureName:record.dispositivo+'-media-plan-bimestral.png',editObjective:edited});
   await area(page,'Matemática');
   record.planAnual=await verifyPlan(page,{slot:'matematica-n1',count:4,
-    expected:legacy.areas['Matemática'].groups[0].plansBimestrales[0],contents:[controlId],
+    expected:legacy.areas['Matemática'].groups[0].plansBimestrales[0],contents:[controlId,own.id],
     captureName:record.dispositivo+'-media-plan-anual.png'});
   await page.evaluate(controlId=>{
     const next=PCIAplicacionV2.snapshot(),map=next.maps[next.active];
@@ -435,7 +435,9 @@ async function mediaFlow(page,record){
   assert.equal(reloaded.maps[track].phase2V28.groups['socialB-c5'].plansBimestrales[0].objectives,edited);
   assert.deepEqual(reloaded.maps[track].migracionLegado,acceptedMarker);
   assert.equal(reloaded.maps[track].phase2V28.customContents[0].id,own.id,'La recuperación persiste al reabrir el borrador.');
-  assert.ok(reloaded.maps[track].phase2V28.groups['matematica-n1'].contents.includes(own.id));
+  assert.deepEqual(reloaded.maps[track].phase2V28.groups['matematica-n1'].contents.slice().sort(),[controlId,own.id].sort(),'Al reabrir se mantienen exactamente el contenido oficial y el propio.');
+  assert.deepEqual(reloaded.maps[track].phase2V28.groups['matematica-n1'].plansBimestrales[0].contentIds.slice().sort(),[controlId,own.id].sort(),'El plan conserva ambas referencias tras guardar y reabrir.');
+  assert.deepEqual(reloaded.maps[track].phase2V28.groups['matematica-n1'].grupoOriginal.customItems,legacy.areas['Matemática'].groups[0].customItems,'El texto e identificador de origen siguen intactos.');
   assert.deepEqual((await coverage(page,true)).niveles,[0,0,1,0,0]);
   record.recargaConservaGestionYPlanes=true;
   await schoolHome(page);await openPci(page,ids.tarde);
@@ -443,6 +445,7 @@ async function mediaFlow(page,record){
   assert.equal(afternoon.maps[track].migracionLegado,undefined,'El turno nuevo no hereda la aceptación del anterior.');
   assert.equal(Object.values(afternoon.institutional?.teachers||{}).some(t=>t.name===teacher),false);
   assert.equal(Object.values(afternoon.maps[track].phase2V28?.groups||{}).some(g=>(g.contents||[]).includes(controlId)),false);
+  assert.equal((afternoon.maps[track].phase2V28?.customContents||[]).some(c=>c.id===own.id),false,'No transferir contenidos propios al otro turno por accidente.');
   await schoolHome(page);await openPci(page,ids.media,'desarrollo');
   const returned=await snapshot(page);
   assert.equal(returned.institutional.teachers[teacherSaved.id].name,teacher);
