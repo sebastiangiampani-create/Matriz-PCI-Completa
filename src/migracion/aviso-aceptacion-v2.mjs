@@ -1,6 +1,7 @@
 import {
   prepararRevisionMigracionV2, aceptarRevisionMigracionV2
 } from './revision-aceptacion-v2.mjs';
+import { revisarPropiosLegado, recuperarPropiosLegado } from './contenidos-propios-v2.mjs';
 
 /**
  * Reconstruye el informe de una incorporación ya registrada a partir de la
@@ -58,7 +59,7 @@ export function recuperarDiagnosticoHistorico(estado, propuesta, revision) {
 
 /** Aviso dentro del constructor existente. No consulta red ni guarda documentos. */
 export function montarAvisoAceptacionV2({ host, getState, applyState,
-  canEdit = () => true, onEvent = () => {} }) {
+  canEdit = () => true, canRecover = () => false, canRecoverSlot = () => false, onEvent = () => {} }) {
   const doc = host.ownerDocument;
   let propuesta, revision, estado = 'inactivo', busy = false;
   const element = (tag, text, className) => {
@@ -292,6 +293,56 @@ export function montarAvisoAceptacionV2({ host, getState, applyState,
     rules.append(element('p', 'Dos planes por espacio cuatrimestral y cuatro por espacio anual. La incorporación no valida equivalencias y el guardado remoto debe confirmarse.', 'help'));
     host.append(rules);
     if (estado === 'aceptada' || estado === 'ya-aplicada') {
+      // El original quedó dentro de grupoOriginal. La recuperación es una
+      // acción separada, con selección explícita, y no repite la migración.
+      if (canRecover()) {
+        const propios = revisarPropiosLegado(getState());
+        if (propios.available.length || propios.pending.length) {
+          const section = element('details');
+          section.id = 'v2HistoricalOwnContents';
+          section.append(element('summary','Contenidos propios históricos · '+propios.available.length+' disponibles para recuperar'));
+          section.append(element('p','Estos textos están conservados en el original. Seleccioná los que corresponden a este espacio; la materia se debe revisar y no se contabilizan como contenidos oficiales. Los textos coincidentes y ubicaciones dudosas quedan pendientes.', 'help'));
+          const picks = [];
+          for (const item of propios.available) {
+            const label = element('label', undefined, 'row');
+            label.style.cssText='display:flex;align-items:flex-start;gap:8px;margin:8px 0';
+            const box=element('input');box.type='checkbox';box.value=item.id;
+            label.append(box,element('span',item.name+' · '+item.row.text));
+            picks.push(box);section.append(label);
+          }
+          detailList(section,'Requieren revisión',propios.pending,item=>({name:item.slot+' · '+item.legacyCustomId,reason:item.motivo}));
+          if(picks.length){
+            const recover=element('button','Recuperar contenidos propios seleccionados','btn soft');
+            recover.type='button';recover.id='v2RecoverHistoricalOwn';
+            recover.onclick=async()=>{
+              if(busy||!canEdit()||!canRecover())return;
+              const ids=picks.filter(x=>x.checked).map(x=>x.value);
+              if(!ids.length)return;
+              // El callback comprueba el espacio visible y sus permisos sólo
+              // tras el clic, nunca al consultar el diagnóstico.
+              busy=true;recover.disabled=true;
+              try{
+                const actual=getState();
+                const selected=revisarPropiosLegado(actual).available.filter(x=>ids.includes(x.id));
+                if(selected.length!==ids.length||selected.some(x=>!canRecoverSlot(x.slot)))
+                  throw Error('Algún contenido o permiso cambió. Volvé a revisar antes de recuperar.');
+                const slots=new Set(selected.map(x=>x.slot));
+                const result=recuperarPropiosLegado(getState(),{selectedIds:ids,slotPermitido:s=>slots.has(s)});
+                if(result.added!==ids.length)throw Error('La revisión cambió; no se recuperaron los contenidos.');
+                const saved=await applyState(result.estadoV2);
+                const current=getState();
+                revision=recuperarDiagnosticoHistorico(current,propuesta,prepararRevisionMigracionV2(current,propuesta));
+                render(saved?.guardadoRemoto===true
+                  ? result.added+' contenidos propios recuperados y guardados en Supabase. Revisá la materia de cada uno.'
+                  : result.added+' contenidos propios recuperados en el borrador. Confirmá el guardado remoto.');
+              }catch(e){render('No se confirmó la recuperación: '+String(e.message||e));}
+              finally{busy=false;}
+            };
+            section.append(recover);
+          }
+          host.append(section);
+        }
+      }
       const completed = element('button', 'Incorporación ya registrada', 'btn mint');
       completed.id = 'v2MigrationAccept';
       completed.type = 'button';

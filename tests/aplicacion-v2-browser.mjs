@@ -56,6 +56,9 @@ const legacy={profile:'comun',areas:{
   'Ciencias Sociales':{groups:socialSlots.map((slot,index)=>group('sim-'+slot,3,Number(slot.at(-1)),
     (index%2?social.slice(2):social.slice(0,2)).map(pair=>pair.source.id),'Sociales '+slot))}
 }};
+// Contenido propio anterior: el texto nunca debe convertirse a FG oficial.
+legacy.areas['Matemática'].groups[0].customItems=[{id:'propio-sim-1',text:'Saber institucional de prueba'}];
+legacy.areas['Matemática'].groups[0].plansBimestrales[0].contentIds.push('propio-sim-1');
 const originalLegacy=JSON.stringify(legacy);
 const track='Economía y Administración';
 const proposal=migrarLegadoFgAV2({legacyState:legacy,matrixRows,v2FgRows:fgRows,
@@ -372,6 +375,22 @@ async function mediaFlow(page,record){
   }
   assert.equal(await page.evaluate(()=>JSON.stringify(Object.entries(localStorage).sort())),storageBefore,'Consultar el informe no escribe en el navegador.');
   assert.equal(report.acciones.filter(a=>/^(?:create|save|update|delete|set)-/.test(a.action||'')).length,writesBefore,'Consultar el informe no ejecuta escrituras remotas.');
+  const ownDetails=page.locator('#v2HistoricalOwnContents');
+  await ownDetails.locator('summary').click();
+  assert.equal(await ownDetails.locator('input[type=checkbox]').count(),1);
+  await ownDetails.locator('input[type=checkbox]').check();
+  await page.locator('#v2RecoverHistoricalOwn').click();
+  await page.waitForFunction(()=>PCIAplicacionV2.snapshot().maps[PCIAplicacionV2.snapshot().active].phase2V28.customContents.length===1);
+  const ownState=await snapshot(page), ownMap=ownState.maps[track],own=ownMap.phase2V28.customContents[0];
+  assert.equal(own.component,'CUSTOM');
+  assert.equal(own.legacyCustomId,'propio-sim-1');
+  assert.equal(own.text,'Saber institucional de prueba');
+  assert.ok(ownMap.phase2V28.groups['matematica-n1'].contents.includes(own.id));
+  assert.ok(ownMap.phase2V28.groups['matematica-n1'].plansBimestrales[0].contentIds.includes(own.id));
+  assert.deepEqual(ownMap.placements,baseline.maps[track].placements);
+  assert.deepEqual(ownMap.migracionLegado,acceptedMarker);
+  await page.evaluate(()=>PCIAplicacionV2.prepareMigration());
+  assert.equal(await page.locator('#v2RecoverHistoricalOwn').count(),0,'La recuperación no se puede repetir.');
   record.coberturaSoloEnPrimero=await coverage(page,false);
   // Los botones internos regresan al panel del mismo PCI, nunca a otra escuela.
   await page.locator('#offer [data-go="panel"]').click();
@@ -388,7 +407,7 @@ async function mediaFlow(page,record){
     contents:social.slice(2).map(pair=>pair.reference.id),captureName:record.dispositivo+'-media-plan-bimestral.png',editObjective:edited});
   await area(page,'Matemática');
   record.planAnual=await verifyPlan(page,{slot:'matematica-n1',count:4,
-    expected:legacy.areas['Matemática'].groups[0].plansBimestrales[0],contents:[controlId],
+    expected:legacy.areas['Matemática'].groups[0].plansBimestrales[0],contents:[controlId,own.id],
     captureName:record.dispositivo+'-media-plan-anual.png'});
   await page.evaluate(controlId=>{
     const next=PCIAplicacionV2.snapshot(),map=next.maps[next.active];
@@ -415,6 +434,10 @@ async function mediaFlow(page,record){
   assert.equal(reloaded.institutional.teachers[teacherSaved.id].name,teacher);
   assert.equal(reloaded.maps[track].phase2V28.groups['socialB-c5'].plansBimestrales[0].objectives,edited);
   assert.deepEqual(reloaded.maps[track].migracionLegado,acceptedMarker);
+  assert.equal(reloaded.maps[track].phase2V28.customContents[0].id,own.id,'La recuperación persiste al reabrir el borrador.');
+  assert.deepEqual(reloaded.maps[track].phase2V28.groups['matematica-n1'].contents.slice().sort(),[controlId,own.id].sort(),'Al reabrir se mantienen exactamente el contenido oficial y el propio.');
+  assert.deepEqual(reloaded.maps[track].phase2V28.groups['matematica-n1'].plansBimestrales[0].contentIds.slice().sort(),[controlId,own.id].sort(),'El plan conserva ambas referencias tras guardar y reabrir.');
+  assert.deepEqual(reloaded.maps[track].phase2V28.groups['matematica-n1'].grupoOriginal.customItems,legacy.areas['Matemática'].groups[0].customItems,'El texto e identificador de origen siguen intactos.');
   assert.deepEqual((await coverage(page,true)).niveles,[0,0,1,0,0]);
   record.recargaConservaGestionYPlanes=true;
   await schoolHome(page);await openPci(page,ids.tarde);
@@ -422,6 +445,7 @@ async function mediaFlow(page,record){
   assert.equal(afternoon.maps[track].migracionLegado,undefined,'El turno nuevo no hereda la aceptación del anterior.');
   assert.equal(Object.values(afternoon.institutional?.teachers||{}).some(t=>t.name===teacher),false);
   assert.equal(Object.values(afternoon.maps[track].phase2V28?.groups||{}).some(g=>(g.contents||[]).includes(controlId)),false);
+  assert.equal((afternoon.maps[track].phase2V28?.customContents||[]).some(c=>c.id===own.id),false,'No transferir contenidos propios al otro turno por accidente.');
   await schoolHome(page);await openPci(page,ids.media,'desarrollo');
   const returned=await snapshot(page);
   assert.equal(returned.institutional.teachers[teacherSaved.id].name,teacher);
