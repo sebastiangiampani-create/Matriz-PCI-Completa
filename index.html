@@ -18,13 +18,22 @@
 .site-footer{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:20px;height:197px;padding:0 77px;background:var(--deep);color:#fff;border-radius:24px 24px 0 0}.site-footer .logo-blanco{height:52px;width:auto}.site-footer .ministerio{height:39px;width:auto}
 @media(max-width:1180px){.site-top{padding:0 4vw}.site-footer{padding:0 5vw}}
 @media(max-width:900px){.site-top{height:auto;padding:12px 4vw;flex-wrap:wrap}.site-footer{height:auto;padding:34px 5vw;flex-wrap:wrap}.site-footer .logo-blanco{height:42px}.site-footer .ministerio{height:30px}.top-right{flex-wrap:wrap}.hero{grid-template-columns:1fr}.hero-photo{min-height:190px}.hero-photo img{border-radius:0}.grid,.fields{grid-template-columns:1fr}.f-search,.f-code,.f-half,.f-mail,.f-submit{grid-column:auto}.shell{width:min(94vw,680px)}.top-right{gap:9px}.pill-btn{height:38px;padding:0 13px;font-size:.74rem}.tablehead{flex-direction:column}.search{width:100%}}
+
+/* Aviso documental: no afecta formularios ni navegación existente. */
+.release-notice{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:18px 22px;margin:0 0 20px;border:1px solid var(--l);border-left:5px solid var(--blue);border-radius:12px;background:var(--band)}.release-notice h2{font-size:1.12rem;margin:0 0 5px;color:var(--i)}.release-notice p{font-size:.88rem;line-height:1.45;margin:0;color:var(--m)}.release-notice .btn{width:auto;flex:none;text-align:center;white-space:normal}.release-notice .btn:focus-visible{outline:3px solid var(--i);outline-offset:3px}
+@media(max-width:650px){.release-notice{align-items:stretch;flex-direction:column;gap:12px;padding:16px}.release-notice .btn{width:100%}}
 </style>
 </head>
 <body>
 <header class="site-top"><a class="brand" href="index.html"><img src="assets/em-logo-header.svg?v=20260902" alt="Escuela de Maestros"></a><div class="top-right"><a class="admin-top-link" href="panel-general.html">Administración general</a><img class="ba" src="assets/ba-logo.png?v=20260827" alt="BA · Gobierno de la Ciudad de Buenos Aires"></div></header>
 <section class="hero"><div class="hero-text"><p class="eyebrow">Proyecto Curricular Institucional (PCI)</p><h1><img class="hero-logo" src="assets/secundaria-aprende-logo.svg?v=20260902" alt="Secundaria aprende"></h1><p class="lead">En este sitio, cada escuela configura su oferta curricular desde el Panel institucional · DIR y construye sus proyectos curriculares con la clave PCI.</p></div><div class="hero-photo"><img src="assets/hero-aula.jpg?v=20260827" alt="Docentes en una capacitación de Escuela de Maestros"></div></section>
 <main class="shell">
-<section id="school" class="panel active"><div class="grid">
+<section id="school" class="panel active">
+<aside class="release-notice" id="pciUpdateNotice" aria-labelledby="pciUpdateTitle">
+<div><h2 id="pciUpdateTitle">Nueva actualización</h2><p>Descargá el manual de usuario para conocer las novedades, configurar los PCI y recuperar el trabajo curricular anterior.</p></div>
+<a class="btn primary" href="manuales/manual-usuario-pci-v2.pdf" download="Manual_de_usuario_PCI_V2.pdf">Descargar manual de usuario (PDF)</a>
+</aside>
+<div class="grid">
 <form id="schoolForm" class="card"><h2>Constructor curricular · clave PCI</h2><p class="models-note">Este acceso es exclusivo para trabajar mapas, contenidos y planes de aprendizaje de tu escuela. La gestión institucional se realiza con la clave DIR.</p><div class="fields">
 <label class="f-search">Buscar escuela por nombre o CUE<div class="school-picker"><div class="school-search-wrap"><input id="schoolSearch" type="search" autocomplete="off" placeholder="Escribí un nombre o CUE" required></div><div id="schoolResults" class="school-results" role="listbox"></div><div id="schoolSelected" class="school-selected"></div><input id="schoolId" type="hidden"></div><span class="helper">El listado completo se despliega en orden alfabético.</span></label>
 <label class="f-code">Clave PCI de edición<input id="schoolCode" placeholder="PCI-1234" maxlength="8" required></label>
