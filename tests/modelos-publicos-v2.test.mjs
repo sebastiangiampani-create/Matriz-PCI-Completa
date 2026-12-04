@@ -6,7 +6,11 @@ import {MODELOS_PUBLICOS_V2,opcionesConsultaV2,rutaConsultaV2} from '../src/mode
 const read=path=>readFile(new URL('../'+path,import.meta.url),'utf8');
 test('la portada informa los tres modelos y dirige al Panel institucional DIR sin enlaces de consulta',async()=>{
  const html=await read('index.html');
- const aside=html.slice(html.indexOf('<aside class="card"><h2>Modelos curriculares</h2>'),html.indexOf('</aside>')+8);
+ const start=html.indexOf('<aside class="card"><h2>Modelos curriculares</h2>');
+ assert.ok(start>=0,'Debe existir el recuadro de modelos curriculares');
+ const end=html.indexOf('</aside>',start);
+ assert.ok(end>start,'El recuadro de modelos debe estar completo');
+ const aside=html.slice(start,end+8);
  assert.ok(aside.length>80);
  for(const n of ['Secundaria Común (Media)','Secundaria Técnica','BA+15'])
    assert.ok(aside.includes(n),'Falta el modelo '+n);
@@ -70,4 +74,24 @@ test('la portada separa los planes modélicos PDF de los constructores PCI V2',a
  assert.match(plans,/solo|PDF|Biblioteca/);
  assert.match(plans,/id="publicModelDocuments"/);
  assert.doesNotMatch(plans,/MODELOS_PUBLICOS_V2|modelos-consulta-v2|rutaConsultaV2/);
+});
+
+
+test('el aviso de actualización descarga un PDF real, separado del acceso escolar y los modelos',async()=>{
+ const html=await read('index.html');
+ const start=html.indexOf('<aside class="release-notice" id="pciUpdateNotice"');
+ assert.ok(start>=0,'Debe existir el aviso de actualización');
+ const end=html.indexOf('</aside>',start);
+ assert.ok(end>start,'Debe estar completo');
+ const notice=html.slice(start,end+8);
+ assert.match(notice,/Nueva actualización/);
+ assert.match(notice,/href="manuales\/manual-usuario-pci-v2\.pdf"\s+download="[^"]+\.pdf"/);
+ assert.ok(end<html.indexOf('<form id="schoolForm"'),'Aviso independiente del formulario');
+ assert.doesNotMatch(notice,/<form|<script|onclick=|token=/i);
+ const pdf=await readFile(new URL('../manuales/manual-usuario-pci-v2.pdf',import.meta.url));
+ assert.equal(pdf.subarray(0,5).toString('ascii'),'%PDF-');
+ assert.ok(pdf.length>1000,'PDF de usuario no vacío');
+ const manual=await read('manuales/manual-usuario-pci-v2.html');
+ assert.equal((manual.match(/class="sheet"/g)||[]).length,4);
+ for(const label of ['Guardar asignaciones','Incorporar al borrador','Tabla de control de contenidos','Confirmá el guardado'])assert.ok(manual.includes(label),label);
 });
