@@ -1,0 +1,40 @@
+name: Generar PDF del manual PCI
+on:
+  push:
+    branches:
+      - docs/manual-pci-edm-20261203
+    paths:
+      - '.github/workflows/generar-manual-pci.yml'
+      - 'manuales/manual-usuario-pci-v2.html'
+permissions:
+  contents: write
+jobs:
+  generar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: docs/manual-pci-edm-20261203
+      - name: Exportar y verificar cuatro páginas A4
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$GITHUB_WORKSPACE"
+          chrome="$(command -v google-chrome || command -v chromium)"
+          test -n "$chrome"
+          if ! command -v pdfinfo >/dev/null; then sudo apt-get update -qq && sudo apt-get install -y poppler-utils; fi
+          "$chrome" --headless --no-sandbox --disable-dev-shm-usage --no-pdf-header-footer --allow-file-access-from-files --run-all-compositor-stages-before-draw --virtual-time-budget=3500 --print-to-pdf="$PWD/manuales/manual-usuario-pci-v2.pdf" "file://$PWD/manuales/manual-usuario-pci-v2.html"
+          test -s manuales/manual-usuario-pci-v2.pdf
+          pdfinfo manuales/manual-usuario-pci-v2.pdf
+          test "$(pdfinfo manuales/manual-usuario-pci-v2.pdf | awk '/^Pages:/{print $2}')" = 4
+          pdftotext manuales/manual-usuario-pci-v2.pdf /tmp/manual-pci.txt
+          grep -Fq 'No vuelvas a cargar todo' /tmp/manual-pci.txt
+          grep -Fq 'Confirmá el guardado' /tmp/manual-pci.txt
+          grep -Fq 'Guardar asignaciones' /tmp/manual-pci.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add manuales/manual-usuario-pci-v2.pdf
+          git diff --cached --quiet && exit 0
+          git commit -m "Exportar manual institucional PCI V2 a PDF (4 páginas verificadas)"
+          git push origin HEAD:docs/manual-pci-edm-20261203
