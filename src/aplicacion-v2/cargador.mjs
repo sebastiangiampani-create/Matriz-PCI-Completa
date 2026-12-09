@@ -10,6 +10,9 @@ import { migrarLegadoFgAV2, materiasMotorMedia } from '../migracion/legado-fg-a-
 import { cargarContratoEquivalenciasFg, filtrarContratoPorMotor } from '../migracion/contrato-equivalencias-v2.mjs';
 import { conjuntosAcreditables } from '../migracion/partes-historicas-v2.mjs';
 import { localizarRecursos } from './recursos.mjs';
+import { instalarPlanesHistoricos, REEMPLAZOS_EDITOR_PLANES, seleccionesHistoricas } from './planes-historicos.mjs';
+import { loadMatrixContents } from '../integracion-curricular/catalogos.js';
+import { cargarBancoAtomicoTecnica } from '../tecnica/contenidos-atomicos-2026.mjs';
 import * as pvfMedia from './pvf-media.mjs';
 import * as mediaCierre from './media-cierre.mjs';
 import * as mediaIntegracion from './media-integracion.mjs';
@@ -61,7 +64,7 @@ function contextoPublico(contexto) {
 function reemplazarUnaVez(source, original, replacement, label) {
   if (source.split(original).length !== 2)
     throw Error('La base V2 cambió: no se pudo preparar ' + label + '.');
-  return source.replace(original, replacement);
+  return source.replace(original, () => replacement);
 }
 
 function ejecutar(source, ruta) {
@@ -221,6 +224,27 @@ export async function cargarAplicacionV2({ contexto, estadoInicial = null, vista
       tecnicaAnuales: pci.model === 'tecnica' ? tecnicaAnuales : null,
       tecnicaEspacios: pci.model === 'tecnica' ? tecnicaEspacios : null
     };
+    // Textos originales de selecciones históricas de planes: solo se cargan
+    // los catálogos que el estado realmente necesita. Un fallo de lectura no
+    // impide abrir el PCI: la selección se conserva igual y se muestra su ID.
+    window.PCIPlanesHistoricos = null;
+    const historicas = new Set();
+    for (const mapa of Object.values(estadoInicial?.maps || {}))
+      for (const grupo of Object.values(mapa?.phase2V28?.groups || {}))
+        for (const plan of Array.isArray(grupo?.plansBimestrales) ? grupo.plansBimestrales : [])
+          for (const id of seleccionesHistoricas(grupo, plan)) historicas.add(id);
+    const catalogosHistoricos = [];
+    const intentar = async (etiqueta, cargar) => { try { catalogosHistoricos.push({ etiqueta, filas: await cargar() }); } catch { /* se muestra el ID */ } };
+    // La Matriz se ofrece siempre que esté cargada: una incorporación hecha en
+    // esta misma sesión también puede dejar selecciones históricas en planes.
+    if (matrixRows.length || [...historicas].some(id => /^c\d+$/.test(id)))
+      await intentar('Matriz PCI anterior', async () => matrixRows.length ? copiar(matrixRows)
+        : loadMatrixContents({ fetchFn: (u, o) => fetch(new URL(u, RAIZ), o), base: 'data' }));
+    if ([...historicas].some(id => id.startsWith('tutoria-')))
+      await intentar('Tutoría del PCI anterior', async () => JSON.parse(await texto('data/tutoria.json')));
+    if ([...historicas].some(id => id.startsWith('tec-')))
+      await intentar('Banco técnico del PCI anterior', () => cargarBancoAtomicoTecnica({ fetcher: (u, o) => fetch(new URL(u, RAIZ), o), base: 'tecnica/data/' }));
+    instalarPlanesHistoricos(window, { catalogos: catalogosHistoricos });
     let core = instalarDocumento(localizarRecursos(html, RAIZ.href));
     instalado = true;
     core = reemplazarUnaVez(core, "const STORAGE='pci-sa-v2-app-20260910-21';",
@@ -240,6 +264,12 @@ export async function cargarAplicacionV2({ contexto, estadoInicial = null, vista
           'row.insertBefore(b,print||null);',
           'row.insertBefore(b,print?.parentElement===row?print:null);',
           'la navegación de carga docente V31');
+      }
+      if (modules[index].modulo === 'v38-phase2-workspace') {
+        // Media (vendor) y Técnica/BA +15 (derivados) comparten el editor de
+        // planes: se conservan las selecciones históricas sin tocar vendor.
+        for (const [original, reemplazo, etiqueta] of REEMPLAZOS_EDITOR_PLANES)
+          scriptSource = reemplazarUnaVez(scriptSource, original, reemplazo, etiqueta);
       }
       if(media && modules[index].modulo==='v91-coverage-core'){
         // No cambiar vendor: extender únicamente la vista de Media. Los

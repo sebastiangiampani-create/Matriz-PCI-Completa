@@ -115,14 +115,31 @@ export function analizarPorOraciones(original, v2FgRows, anioUbicacion, matrixRo
     resultados.push({ anio, destinos });
   }
   if (!resultados.length) return null;
-  // Preferir el año de ubicación; si no, exigir un único año posible.
-  const mismo = resultados.find(r => r.anio === anioUbicacion);
-  const elegido = mismo || (resultados.length === 1 ? resultados[0] : null);
+  // Año: 1) el de ubicación; 2) el único posible; 3) el único cuyo destino
+  // pertenece al mismo subeje que el contenido histórico; 4) el único más
+  // próximo a la ubicación. Si persiste el empate, decide el equipo.
+  let elegido = resultados.find(r => r.anio === anioUbicacion), criterioAnio = elegido ? 'ubicacion' : null;
+  if (!elegido && resultados.length === 1) { elegido = resultados[0]; criterioAnio = 'unico'; }
+  if (!elegido) {
+    const encabezado = encabezadoHistorico(original);
+    const mismos = encabezado ? resultados.filter(r => r.destinos.every(d => {
+      const fila = v2FgRows.find(x => x.id === d.id);
+      return norm(fila?.subaxis) === encabezado || norm(fila?.axis) === encabezado;
+    })) : [];
+    if (mismos.length === 1) { elegido = mismos[0]; criterioAnio = 'subeje'; }
+  }
+  if (!elegido) {
+    const distancia = r => Math.abs(r.anio - anioUbicacion);
+    const minimo = Math.min(...resultados.map(distancia));
+    const cercanos = resultados.filter(r => distancia(r) === minimo);
+    if (cercanos.length === 1) { elegido = cercanos[0]; criterioAnio = 'proximidad'; }
+  }
   if (!elegido) return { ambiguo: true, anios: resultados.map(r => r.anio).sort() };
   const completa = elegido.destinos.every(d => d.completo);
   const identico = elegido.destinos.length === 1 && completa &&
     norm(v2FgRows.find(r => r.id === elegido.destinos[0].id)?.text) === norm(original.text);
-  return { anio: elegido.anio, destinos: elegido.destinos, cobertura: completa ? 'completa' : 'parcial', identico };
+  return { anio: elegido.anio, destinos: elegido.destinos, cobertura: completa ? 'completa' : 'parcial', identico, criterioAnio,
+    aniosPosibles: resultados.map(r => r.anio).sort() };
 }
 
 /** Decisión propuesta y fundamento a partir del análisis por oraciones. */
@@ -130,7 +147,9 @@ export function propuestaPorOraciones(original, analisis, anioUbicacion, v2) {
   if (!analisis || analisis.ambiguo) return null;
   const ids = analisis.destinos.map(d => d.id);
   const otroAnio = analisis.anio !== anioUbicacion;
-  const lugar = otroAnio ? ' de ' + analisis.anio + '.º año (el contenido estaba ubicado en ' + anioUbicacion + '.º)' : ' del mismo año';
+  const motivoAnio = { subeje: '; se elige ese año porque el destino pertenece al mismo subeje que el contenido histórico',
+    proximidad: '; el mismo texto figura en ' + (analisis.aniosPosibles || []).join(', ') + '.º y se propone el año más próximo a la ubicación' }[analisis.criterioAnio] || '';
+  const lugar = otroAnio ? ' de ' + analisis.anio + '.º año (el contenido estaba ubicado en ' + anioUbicacion + '.º' + motivoAnio + ')' : ' del mismo año';
   if (analisis.cobertura === 'completa') {
     if (otroAnio) return { decision: 'equivalente-otro-anio', referenceIds: ids, anioDestino: analisis.anio,
       fundamento: 'Cada oración del contenido histórico coincide con ' + (ids.length > 1 ? 'los contenidos V2' : 'el contenido V2') + lugar + ', sin agregados. Requiere confirmar el traslado de año.' };

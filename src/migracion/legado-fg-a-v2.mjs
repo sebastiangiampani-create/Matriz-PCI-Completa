@@ -60,6 +60,9 @@ const FILAS = Object.freeze({
 });
 const ANUALES = new Set(['lengua', 'matematica', 'adicional']);
 const ESTADOS_DIRECTOS = new Set(['confirmed', 'exact']);
+// Estados de un contenido histórico ya resuelto: se conserva, pero no es pendiente.
+const ESTADOS_RESUELTOS = new Set(['parcial', 'recuperable']);
+const NO_TRANSFERIBLES = new Set(['sin-correspondencia', 'incompatible-estructural', 'dato-corrupto']);
 
 /** Materias FG del motor V2 de Media, con la misma regla que fgSubjects() de app-v2.js. */
 export function materiasMotorMedia(materiasV2) {
@@ -501,7 +504,12 @@ export function migrarLegadoFgAV2({
     contenidosParciales: Object.values(groups).reduce((s,g)=>s+lista(g.homologacionesParciales).length,0),
     contenidosV2: Object.values(groups).reduce((s, g) => s + g.contents.length, 0),
     contenidosDeOtroAnio: Object.values(groups).reduce((s, g) => s + g.contenidosOtroAnio.length, 0),
-    contenidosPendientes: pendientes.filter(x => x.tipo === 'contenido').length + contenidosPendientesDeGrupos,
+    // Conservación y cobertura se informan por separado: una parte conservada
+    // o un contenido no transferible aprobado no es un pendiente de decisión.
+    contenidosPendientes: pendientes.filter(x => x.tipo === 'contenido' && !ESTADOS_RESUELTOS.has(x.estado)).length + contenidosPendientesDeGrupos,
+    contenidosParcialesConservados: pendientes.filter(x => x.tipo === 'contenido' && x.estado === 'parcial').length,
+    contenidosNoTransferibles: pendientes.filter(x => x.tipo === 'contenido' && x.estado === 'recuperable' && NO_TRANSFERIBLES.has(x.decision)).length,
+    contenidosRecuperables: pendientes.filter(x => x.tipo === 'contenido' && x.estado === 'recuperable' && !NO_TRANSFERIBLES.has(x.decision)).length,
     materiasPendientes: pendientes.filter(x => x.tipo === 'materia').length,
     planesConservados: Object.values(groups).reduce((s, g) => s + g.plansBimestrales.length, 0),
     planesPendientes,

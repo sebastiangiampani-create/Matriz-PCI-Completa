@@ -46,7 +46,9 @@ test('Contrato: decisión negativa impide incluso una equivalencia textual exact
  assert.equal(p.pendientes.find(x=>x.matrixId===matrixId).estado,'recuperable');
  assert.equal(p.pendientes.find(x=>x.matrixId===matrixId).textoOriginal,matrixRows[0].text);
  assert.deepEqual(p.groups['matematica-n1'].grupoOriginal.items,[matrixId]);
- assert.equal(p.resumen.contenidosPendientes,1);
+ // Conservado y no transferible: ya no cuenta como pendiente de decisión.
+ assert.equal(p.resumen.contenidosPendientes,0);
+ assert.equal(p.resumen.contenidosNoTransferibles,1);
 });
 test('Contrato: una aprobación de otro año no se reutiliza sin decisión para el año original',async()=>{
  const r=await prepare({[key2]:{...baseEntry,year:2,referenceIds:['fgv103:otro-2']}});

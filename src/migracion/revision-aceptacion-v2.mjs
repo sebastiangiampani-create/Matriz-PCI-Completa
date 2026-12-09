@@ -48,7 +48,7 @@ const opcionSocial = mapa => ['A', 'B'].includes(mapa?.socialOption) ? mapa.soci
 const resumenVacio = () => ({
   agrupamientos: 0, agrupamientosPropuestos: 0, planesBimestrales: 0,
   contenidosUnicos: 0, asignacionesContenidos: 0, conflictosAgrupamientos: 0,
-  pendientesContenidos: 0, pendientesMaterias: 0, pendientesAgrupamientos: 0,
+  pendientesContenidos: 0, parcialesConservados: 0, noTransferibles: 0, pendientesMaterias: 0, pendientesAgrupamientos: 0,
   sinUbicar: 0, omitidosVacios: 0
 });
 const detallesVacios = () => ({
@@ -97,7 +97,9 @@ export function prepararRevisionMigracionV2(estadoV2, resultadoMigracion) {
     contenidosUnicos: new Set(contenidos.map(String)).size,
     asignacionesContenidos: contenidos.length,
     conflictosAgrupamientos: slotsBloqueados.size,
-    pendientesContenidos: pendientes.filter(p => p.tipo === 'contenido').length,
+    pendientesContenidos: pendientes.filter(p => p.tipo === 'contenido' && !['parcial', 'recuperable'].includes(p.estado)).length,
+    parcialesConservados: pendientes.filter(p => p.tipo === 'contenido' && p.estado === 'parcial').length,
+    noTransferibles: pendientes.filter(p => p.tipo === 'contenido' && p.estado === 'recuperable').length,
     pendientesMaterias: pendientes.filter(p => p.tipo === 'materia').length,
     pendientesAgrupamientos: pendientes.filter(p => p.tipo === 'agrupamiento').length,
     sinUbicar: sinUbicar.length,

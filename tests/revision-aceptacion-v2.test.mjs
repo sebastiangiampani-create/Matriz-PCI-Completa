@@ -72,7 +72,7 @@ test('revisa la propuesta real con opción B, planes bimestrales y contenidos ú
   assert.deepEqual(revision.resumen, {
     agrupamientos: 5, agrupamientosPropuestos: 5, planesBimestrales: 12,
     contenidosUnicos: 3, asignacionesContenidos: 5, conflictosAgrupamientos: 0,
-    pendientesContenidos: 0, pendientesMaterias: 0, pendientesAgrupamientos: 0,
+    pendientesContenidos: 0, parcialesConservados: 0, noTransferibles: 0, pendientesMaterias: 0, pendientesAgrupamientos: 0,
     sinUbicar: 0, omitidosVacios: 0
   });
   assert.deepEqual(revision.social, { actual: 'A', propuesta: 'B', efectiva: 'B', conflicto: false });

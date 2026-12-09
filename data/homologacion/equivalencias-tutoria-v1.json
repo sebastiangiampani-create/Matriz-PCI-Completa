@@ -186,7 +186,11 @@
      2
     ]
    },
-   "candidatos": []
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-tutoria-v2",
+    "nota": "Formulación breve, del tipo título de subeje, sin texto igual en la Tutoría del V2. El equipo decide si corresponde a uno o varios contenidos V2 del mismo eje o si es sin-correspondencia."
+   }
   },
   "[\"Tutoría\",1,\"tutoria-022\"]": {
    "area": "Tutoría",
@@ -214,7 +218,11 @@
      2
     ]
    },
-   "candidatos": []
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-tutoria-v2",
+    "nota": "Formulación breve, del tipo título de subeje, sin texto igual en la Tutoría del V2. El equipo decide si corresponde a uno o varios contenidos V2 del mismo eje o si es sin-correspondencia."
+   }
   },
   "[\"Tutoría\",1,\"tutoria-027\"]": {
    "area": "Tutoría",
@@ -280,7 +288,11 @@
      2
     ]
    },
-   "candidatos": []
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-tutoria-v2",
+    "nota": "Formulación breve, del tipo título de subeje, sin texto igual en la Tutoría del V2. El equipo decide si corresponde a uno o varios contenidos V2 del mismo eje o si es sin-correspondencia."
+   }
   },
   "[\"Tutoría\",1,\"tutoria-033\"]": {
    "area": "Tutoría",
@@ -308,7 +320,11 @@
      2
     ]
    },
-   "candidatos": []
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-tutoria-v2",
+    "nota": "Formulación breve, del tipo título de subeje, sin texto igual en la Tutoría del V2. El equipo decide si corresponde a uno o varios contenidos V2 del mismo eje o si es sin-correspondencia."
+   }
   },
   "[\"Tutoría\",1,\"tutoria-034\"]": {
    "area": "Tutoría",
@@ -336,7 +352,11 @@
      2
     ]
    },
-   "candidatos": []
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-tutoria-v2",
+    "nota": "Formulación breve, del tipo título de subeje, sin texto igual en la Tutoría del V2. El equipo decide si corresponde a uno o varios contenidos V2 del mismo eje o si es sin-correspondencia."
+   }
   },
   "[\"Tutoría\",1,\"tutoria-035\"]": {
    "area": "Tutoría",
@@ -364,7 +384,11 @@
      2
     ]
    },
-   "candidatos": []
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-tutoria-v2",
+    "nota": "Formulación breve, del tipo título de subeje, sin texto igual en la Tutoría del V2. El equipo decide si corresponde a uno o varios contenidos V2 del mismo eje o si es sin-correspondencia."
+   }
   },
   "[\"Tutoría\",2,\"tutoria-001\"]": {
    "area": "Tutoría",
@@ -653,7 +677,11 @@
      2
     ]
    },
-   "candidatos": []
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-tutoria-v2",
+    "nota": "Formulación breve, del tipo título de subeje, sin texto igual en la Tutoría del V2. El equipo decide si corresponde a uno o varios contenidos V2 del mismo eje o si es sin-correspondencia."
+   }
   },
   "[\"Tutoría\",2,\"tutoria-018\"]": {
    "area": "Tutoría",
@@ -681,7 +709,11 @@
      2
     ]
    },
-   "candidatos": []
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-tutoria-v2",
+    "nota": "Formulación breve, del tipo título de subeje, sin texto igual en la Tutoría del V2. El equipo decide si corresponde a uno o varios contenidos V2 del mismo eje o si es sin-correspondencia."
+   }
   },
   "[\"Tutoría\",2,\"tutoria-019\"]": {
    "area": "Tutoría",
@@ -709,7 +741,11 @@
      2
     ]
    },
-   "candidatos": []
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-tutoria-v2",
+    "nota": "Formulación breve, del tipo título de subeje, sin texto igual en la Tutoría del V2. El equipo decide si corresponde a uno o varios contenidos V2 del mismo eje o si es sin-correspondencia."
+   }
   },
   "[\"Tutoría\",2,\"tutoria-024\"]": {
    "area": "Tutoría",
@@ -737,7 +773,11 @@
      2
     ]
    },
-   "candidatos": []
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-tutoria-v2",
+    "nota": "Formulación breve, del tipo título de subeje, sin texto igual en la Tutoría del V2. El equipo decide si corresponde a uno o varios contenidos V2 del mismo eje o si es sin-correspondencia."
+   }
   },
   "[\"Tutoría\",2,\"tutoria-028\"]": {
    "area": "Tutoría",
@@ -820,12 +860,15 @@
    "areasAgrupamiento": [
     "Otros formatos pedagógicos"
    ],
-   "decision": "pendiente",
-   "referenceIds": [],
-   "fundamento": "",
+   "decision": "equivalente-otro-anio",
+   "referenceIds": [
+    "fgv103:7b4afaad736ae144"
+   ],
+   "fundamento": "Cada oración del contenido histórico coincide con el contenido V2 de 2.º año (el contenido estaba ubicado en 3.º; el mismo texto figura en 1, 2.º y se propone el año más próximo a la ubicación), sin agregados. Requiere confirmar el traslado de año.",
    "fuente": null,
    "revision": {
-    "estado": "pendiente"
+    "estado": "propuesta",
+    "autor": "Claude · análisis estructural; requiere aprobación del equipo"
    },
    "uso": {
     "escuelas": 1
@@ -839,15 +882,17 @@
      2
     ]
    },
-   "candidatos": [],
+   "candidatos": [
+    {
+     "id": "fgv103:7b4afaad736ae144",
+     "origen": "identidad-de-oraciones",
+     "texto": "El propio rendimiento e intereses con respecto a las diferentes asignaturas."
+    }
+   ],
+   "anioDestino": 2,
    "analisis": {
-    "tipo": "oraciones-en-varios-anios",
-    "anios": [
-     1,
-     2
-    ],
-    "nota": "El mismo texto figura en varios años del destino y la ubicación histórica no coincide con ninguno. El equipo debe elegir el año. El catálogo histórico de Tutoría lo habilitaba solo en 1 y 2.º año.",
-    "fueraDeAniosPermitidos": true
+    "fueraDeAniosPermitidos": true,
+    "nota": "El catálogo histórico de Tutoría lo habilitaba solo en 1 y 2.º año."
    }
   },
   "[\"Tutoría\",3,\"tutoria-002\"]": {
@@ -857,12 +902,15 @@
    "areasAgrupamiento": [
     "Otros formatos pedagógicos"
    ],
-   "decision": "pendiente",
-   "referenceIds": [],
-   "fundamento": "",
+   "decision": "equivalente-otro-anio",
+   "referenceIds": [
+    "fgv103:a5f49940161eaeb6"
+   ],
+   "fundamento": "Cada oración del contenido histórico coincide con el contenido V2 de 2.º año (el contenido estaba ubicado en 3.º; el mismo texto figura en 1, 2.º y se propone el año más próximo a la ubicación), sin agregados. Requiere confirmar el traslado de año.",
    "fuente": null,
    "revision": {
-    "estado": "pendiente"
+    "estado": "propuesta",
+    "autor": "Claude · análisis estructural; requiere aprobación del equipo"
    },
    "uso": {
     "escuelas": 1
@@ -876,15 +924,17 @@
      2
     ]
    },
-   "candidatos": [],
+   "candidatos": [
+    {
+     "id": "fgv103:a5f49940161eaeb6",
+     "origen": "identidad-de-oraciones",
+     "texto": "Las estrategias, los procedimientos y las técnicas para el estudio que le dan a cada uno mejores resultados de aprendizaje y rendimiento."
+    }
+   ],
+   "anioDestino": 2,
    "analisis": {
-    "tipo": "oraciones-en-varios-anios",
-    "anios": [
-     1,
-     2
-    ],
-    "nota": "El mismo texto figura en varios años del destino y la ubicación histórica no coincide con ninguno. El equipo debe elegir el año. El catálogo histórico de Tutoría lo habilitaba solo en 1 y 2.º año.",
-    "fueraDeAniosPermitidos": true
+    "fueraDeAniosPermitidos": true,
+    "nota": "El catálogo histórico de Tutoría lo habilitaba solo en 1 y 2.º año."
    }
   },
   "[\"Tutoría\",3,\"tutoria-003\"]": {
@@ -894,12 +944,15 @@
    "areasAgrupamiento": [
     "Otros formatos pedagógicos"
    ],
-   "decision": "pendiente",
-   "referenceIds": [],
-   "fundamento": "",
+   "decision": "equivalente-otro-anio",
+   "referenceIds": [
+    "fgv103:9b8a74873c1c38b1"
+   ],
+   "fundamento": "Cada oración del contenido histórico coincide con el contenido V2 de 2.º año (el contenido estaba ubicado en 3.º; el mismo texto figura en 1, 2.º y se propone el año más próximo a la ubicación), sin agregados. Requiere confirmar el traslado de año.",
    "fuente": null,
    "revision": {
-    "estado": "pendiente"
+    "estado": "propuesta",
+    "autor": "Claude · análisis estructural; requiere aprobación del equipo"
    },
    "uso": {
     "escuelas": 1
@@ -913,15 +966,17 @@
      2
     ]
    },
-   "candidatos": [],
+   "candidatos": [
+    {
+     "id": "fgv103:9b8a74873c1c38b1",
+     "origen": "identidad-de-oraciones",
+     "texto": "Búsqueda de información en distintas fuentes, poniendo en práctica diversos procedimientos y técnicas de estudio."
+    }
+   ],
+   "anioDestino": 2,
    "analisis": {
-    "tipo": "oraciones-en-varios-anios",
-    "anios": [
-     1,
-     2
-    ],
-    "nota": "El mismo texto figura en varios años del destino y la ubicación histórica no coincide con ninguno. El equipo debe elegir el año. El catálogo histórico de Tutoría lo habilitaba solo en 1 y 2.º año.",
-    "fueraDeAniosPermitidos": true
+    "fueraDeAniosPermitidos": true,
+    "nota": "El catálogo histórico de Tutoría lo habilitaba solo en 1 y 2.º año."
    }
   },
   "[\"Tutoría\",3,\"tutoria-006\"]": {
@@ -973,12 +1028,15 @@
    "areasAgrupamiento": [
     "Otros formatos pedagógicos"
    ],
-   "decision": "pendiente",
-   "referenceIds": [],
-   "fundamento": "",
+   "decision": "equivalente-otro-anio",
+   "referenceIds": [
+    "fgv103:1f4e67bfe08f6efe"
+   ],
+   "fundamento": "Cada oración del contenido histórico coincide con el contenido V2 de 2.º año (el contenido estaba ubicado en 3.º; el mismo texto figura en 1, 2.º y se propone el año más próximo a la ubicación), sin agregados. Requiere confirmar el traslado de año.",
    "fuente": null,
    "revision": {
-    "estado": "pendiente"
+    "estado": "propuesta",
+    "autor": "Claude · análisis estructural; requiere aprobación del equipo"
    },
    "uso": {
     "escuelas": 1
@@ -992,15 +1050,17 @@
      2
     ]
    },
-   "candidatos": [],
+   "candidatos": [
+    {
+     "id": "fgv103:1f4e67bfe08f6efe",
+     "origen": "identidad-de-oraciones",
+     "texto": "La preparación de las evaluaciones: organización de las tareas previas, los materiales y los recursos para estudiar."
+    }
+   ],
+   "anioDestino": 2,
    "analisis": {
-    "tipo": "oraciones-en-varios-anios",
-    "anios": [
-     1,
-     2
-    ],
-    "nota": "El mismo texto figura en varios años del destino y la ubicación histórica no coincide con ninguno. El equipo debe elegir el año. El catálogo histórico de Tutoría lo habilitaba solo en 1 y 2.º año.",
-    "fueraDeAniosPermitidos": true
+    "fueraDeAniosPermitidos": true,
+    "nota": "El catálogo histórico de Tutoría lo habilitaba solo en 1 y 2.º año."
    }
   },
   "[\"Tutoría\",3,\"tutoria-008\"]": {
@@ -1073,8 +1133,9 @@
    },
    "candidatos": [],
    "analisis": {
-    "fueraDeAniosPermitidos": true,
-    "nota": "El catálogo histórico de Tutoría lo habilitaba solo en 1 y 2.º año."
+    "tipo": "sin-identidad-en-tutoria-v2",
+    "nota": "Formulación breve, del tipo título de subeje, sin texto igual en la Tutoría del V2. El equipo decide si corresponde a uno o varios contenidos V2 del mismo eje o si es sin-correspondencia. El catálogo histórico de Tutoría lo habilitaba solo en 1 y 2.º año.",
+    "fueraDeAniosPermitidos": true
    }
   },
   "[\"Tutoría\",3,\"tutoria-023\"]": {
@@ -1105,8 +1166,9 @@
    },
    "candidatos": [],
    "analisis": {
-    "fueraDeAniosPermitidos": true,
-    "nota": "El catálogo histórico de Tutoría lo habilitaba solo en 1 y 2.º año."
+    "tipo": "sin-identidad-en-tutoria-v2",
+    "nota": "Formulación breve, del tipo título de subeje, sin texto igual en la Tutoría del V2. El equipo decide si corresponde a uno o varios contenidos V2 del mismo eje o si es sin-correspondencia. El catálogo histórico de Tutoría lo habilitaba solo en 1 y 2.º año.",
+    "fueraDeAniosPermitidos": true
    }
   },
   "[\"Tutoría\",3,\"tutoria-025\"]": {
@@ -1347,8 +1409,9 @@
    },
    "candidatos": [],
    "analisis": {
-    "fueraDeAniosPermitidos": true,
-    "nota": "El catálogo histórico de Tutoría lo habilitaba solo en 1 y 2.º año."
+    "tipo": "sin-identidad-en-tutoria-v2",
+    "nota": "Formulación breve, del tipo título de subeje, sin texto igual en la Tutoría del V2. El equipo decide si corresponde a uno o varios contenidos V2 del mismo eje o si es sin-correspondencia. El catálogo histórico de Tutoría lo habilitaba solo en 1 y 2.º año.",
+    "fueraDeAniosPermitidos": true
    }
   },
   "[\"Tutoría\",4,\"tutoria-001\"]": {
@@ -1358,12 +1421,15 @@
    "areasAgrupamiento": [
     "Otros formatos pedagógicos"
    ],
-   "decision": "pendiente",
-   "referenceIds": [],
-   "fundamento": "",
+   "decision": "equivalente-otro-anio",
+   "referenceIds": [
+    "fgv103:7b4afaad736ae144"
+   ],
+   "fundamento": "Cada oración del contenido histórico coincide con el contenido V2 de 2.º año (el contenido estaba ubicado en 4.º; el mismo texto figura en 1, 2.º y se propone el año más próximo a la ubicación), sin agregados. Requiere confirmar el traslado de año.",
    "fuente": null,
    "revision": {
-    "estado": "pendiente"
+    "estado": "propuesta",
+    "autor": "Claude · análisis estructural; requiere aprobación del equipo"
    },
    "uso": {
     "escuelas": 1
@@ -1377,15 +1443,17 @@
      2
     ]
    },
-   "candidatos": [],
+   "candidatos": [
+    {
+     "id": "fgv103:7b4afaad736ae144",
+     "origen": "identidad-de-oraciones",
+     "texto": "El propio rendimiento e intereses con respecto a las diferentes asignaturas."
+    }
+   ],
+   "anioDestino": 2,
    "analisis": {
-    "tipo": "oraciones-en-varios-anios",
-    "anios": [
-     1,
-     2
-    ],
-    "nota": "El mismo texto figura en varios años del destino y la ubicación histórica no coincide con ninguno. El equipo debe elegir el año. El catálogo histórico de Tutoría lo habilitaba solo en 1 y 2.º año.",
-    "fueraDeAniosPermitidos": true
+    "fueraDeAniosPermitidos": true,
+    "nota": "El catálogo histórico de Tutoría lo habilitaba solo en 1 y 2.º año."
    }
   },
   "[\"Tutoría\",4,\"tutoria-014\"]": {
@@ -1416,8 +1484,9 @@
    },
    "candidatos": [],
    "analisis": {
-    "fueraDeAniosPermitidos": true,
-    "nota": "El catálogo histórico de Tutoría lo habilitaba solo en 1 y 2.º año."
+    "tipo": "sin-identidad-en-tutoria-v2",
+    "nota": "Formulación breve, del tipo título de subeje, sin texto igual en la Tutoría del V2. El equipo decide si corresponde a uno o varios contenidos V2 del mismo eje o si es sin-correspondencia. El catálogo histórico de Tutoría lo habilitaba solo en 1 y 2.º año.",
+    "fueraDeAniosPermitidos": true
    }
   },
   "[\"Tutoría\",4,\"tutoria-015\"]": {
@@ -1448,8 +1517,9 @@
    },
    "candidatos": [],
    "analisis": {
-    "fueraDeAniosPermitidos": true,
-    "nota": "El catálogo histórico de Tutoría lo habilitaba solo en 1 y 2.º año."
+    "tipo": "sin-identidad-en-tutoria-v2",
+    "nota": "Formulación breve, del tipo título de subeje, sin texto igual en la Tutoría del V2. El equipo decide si corresponde a uno o varios contenidos V2 del mismo eje o si es sin-correspondencia. El catálogo histórico de Tutoría lo habilitaba solo en 1 y 2.º año.",
+    "fueraDeAniosPermitidos": true
    }
   },
   "[\"Tutoría\",4,\"tutoria-016\"]": {
@@ -1522,8 +1592,9 @@
    },
    "candidatos": [],
    "analisis": {
-    "fueraDeAniosPermitidos": true,
-    "nota": "El catálogo histórico de Tutoría lo habilitaba solo en 1 y 2.º año."
+    "tipo": "sin-identidad-en-tutoria-v2",
+    "nota": "Formulación breve, del tipo título de subeje, sin texto igual en la Tutoría del V2. El equipo decide si corresponde a uno o varios contenidos V2 del mismo eje o si es sin-correspondencia. El catálogo histórico de Tutoría lo habilitaba solo en 1 y 2.º año.",
+    "fueraDeAniosPermitidos": true
    }
   }
  }
