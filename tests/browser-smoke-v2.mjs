@@ -55,7 +55,7 @@ let browser;
 
 try {
   await waitForServer();
-  browser = await chromium.launch({ headless: true });
+  browser = await chromium.launch({ headless: true, ...(process.env.CHROME_BIN ? { executablePath: process.env.CHROME_BIN } : {}) });
 
   const context = await browser.newContext({ viewport: { width: 1440, height: 1050 } });
   // El smoke local no depende de la red de Google Fonts (escritorio y móvil).

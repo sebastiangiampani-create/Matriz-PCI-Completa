@@ -79,3 +79,104 @@ Ejecución sobre `d5bedd5`, en serie, con Chrome local, sin red externa y con Su
 - el smoke v2.
 
 Las capturas se conservan como artefacto. La regla de protección sigue pasando: se agregaron a la lista blanca solo las dos pruebas retiradas.
+
+### Resultados efectivos (ejecutados en esta sesión sobre el código final)
+
+**Pruebas unitarias y de integración**
+
+| Conjunto | Pruebas | Pasan | Fallan | Omitidas |
+|---|---|---|---|---|
+| `node --test` (descubrimiento estándar) | 536 | 531 | 0 | 5 |
+| Los 59 archivos `.test.js` y `.test.mjs` explícitos | 507 | 502 | 0 | 5 |
+| Auditoría cruzada (`AUDITORIA_RAIZ`) | 5 | 5 | 0 | – |
+| Rehomologación (`hallazgos-auditoria-pr84`, `rehomologacion-regresiones`, `rehomologacion-ciclos-auditoria`) | 28 | 28 | 0 | – |
+
+Las 5 omitidas son la auditoría cruzada, que necesita `AUDITORIA_RAIZ` y se ejecuta aparte (fila 3).
+
+**Pruebas de navegador** (corrida completa y local en serie): pasan las 18 activas.
+
+- aplicacion-v2-admin
+- aplicacion-v2
+- aviso-aceptacion-v2
+- browser-smoke-v2
+- c1-dos-equipos
+- hallazgos-pr84
+- migracion-v2
+- multipci-portal
+- pci-nueva-escuela
+- pvf-media (8 escenarios)
+- v2-ba15-norma
+- v2-familia-modalidades
+- v2-familia-portal
+- v2-integrado-portal
+- v2-media-orientaciones
+- v2-original-embebido
+- v2-tecnica-norma
+- vinculos-historicos
+
+`browser-smoke` y `preview-pr47` informan "NO EJECUTADA" (retiradas), y no se cuentan como aprobadas.
+
+**GitHub Actions**
+
+- Ejecución 48424089193 (commit `3397f01`):
+  - motor: OK;
+  - navegador PR 84: OK;
+  - navegador multi-PCI: falló solo en `browser-smoke-v2`, que lanzaba Chromium ignorando `CHROME_BIN`. Los tres escenarios del portal, el primer ingreso y PVF Media (8/8) pasaron en CI.
+- Corregido en el commit de cierre; el resultado de CI de ese commit se informa en la entrega.
+- Hasta `3d25b7b` CI daba verde sin ejecutar las pruebas reescritas del portal, que fallaban.
+
+## Bloque 3 · Auditoría técnica: conservación, persistencia, concurrencia, permisos y estética
+
+| Aspecto | Evidencia | Estado |
+|---|---|---|
+| Conservación de contenidos, planes, objetivos y asignaciones históricas | Selecciones históricas: 45 planes y 257 selecciones reales (`hallazgos-auditoria-pr84.test.mjs`). Editor histórico en Media, Técnica y BA +15 (`hallazgos-pr84-browser.mjs` N1). Partes históricas conservadas como propias. Original FG descargable y nunca escrito (`portal-nativo-e2e`, `pci-nueva-escuela`). | Cubierto |
+| Persistencia | Guardado por revisión esperada en todos los escenarios de navegador. Abrir y recargar no escriben (PVF Media, portal nativo). Borrador local completo tras el primer cambio real. | Cubierto |
+| Concurrencia | `c1-dos-equipos-browser` y `hallazgos-pr84-browser` (N4): ante dos sesiones, revisión vieja → 409; en guardado simultáneo gana una sola sesión, sin duplicados, y el cambio perdedor queda resguardado. Rehomologación atómica con instantánea (pruebas unitarias). | Cubierto |
+| Permisos | Clave PCI: edita, no declara oferta. DIR: declara solo con la escuela habilitada y no guarda el desarrollo. Administración: rehomologación y recuperación (`pci-nueva-escuela`, `accesos-tres-claves`, `aplicacion-v2-admin`). La rama no modifica claves ni el cálculo de permisos: `datos-escuela.mjs` solo agrega la lectura `obtenerFuenteConciliacion`. | Cubierto |
+| Estética y navegación | Sin cambios en CSS, HTML ni imágenes respecto de `main`. `vendor/`, `app.*` y `tecnica/app.html` intactos. El bloque de selecciones históricas usa las clases existentes del editor. | Sin cambios |
+| Tablas curriculares | FG 678, Tutoría 43 y Técnica 82 entradas; 0 aprobadas; sin cambios desde `ee4b25b`. Ámbitos separados (FG, Tutoría y Técnica). Una parcial aislada no acredita cobertura completa. | Sin cambios |
+
+### Incidencias residuales (no bloquean el cierre técnico; deben resolverse o aceptarse antes de habilitar)
+
+1. **PCI duplicados.** Ni la base (`pci_workspace_create_pci_v2`; índice único sobre `school_id, orientation_id, process_id` con `process_id` aleatorio) ni la Edge Function impiden crear dos PCI con igual modalidad, orientación y turno. Cada uno queda independiente y no se pierde nada, pero puede crearse uno por error. Corregirlo requiere una migración o un cambio en la Edge Function desplegada, fuera del alcance autorizado. Se verificó con una consulta de solo lectura sobre la definición; no se leyeron datos ni claves.
+2. **Escritura al volver desde Técnica y BA +15.** Al pasar por el panel del PCI se guardan `institutional.students` y `institutional.commissions` vacíos (una revisión adicional). No altera el mapa: la prueba lo verifica.
+3. **`RELEASE_ENFORCED` cerrado por defecto** (cambio de fa6a9f9 en `pci-multipci`). Sin `PCI_RELEASE_ENFORCED`, las altas requieren modo piloto y origen sin cambios. La versión desplegada (v7) hacía lo contrario. Es coherente con que las escuelas todavía no estén habilitadas, pero el valor debe fijarse explícitamente al desplegar.
+4. **Despliegue de la Edge Function requerido.** La conciliación usa la acción nueva `get-school-reconciliation-source`, que no existe en v7.
+5. **Duplicación del simulador.** `hallazgos-pr84-browser.mjs` y `portal-nativo-e2e.mjs` simulan la API con formas distintas: documento V2, o unidad por `component/unit_kind/unit_id`. Ambas aceptan el contrato actual del cliente. Conviene unificarlas más adelante.
+
+## Bloque 4 · Procedimiento de validación en un entorno aislado (antes de cualquier habilitación)
+
+1. **Entorno.** Rama de Supabase (branching) o proyecto de prueba con el esquema de producción. Nunca el proyecto `agmebsotbuurbnldxewf`. Desplegar `pci-multipci` de esta rama con `PCI_RELEASE_ENFORCED=1`.
+2. **Datos.** Copiar, anonimizadas, de 3 a 5 escuelas representativas:
+   - Media con varias orientaciones y turnos;
+   - Técnica;
+   - BA +15;
+   - una con trabajo histórico extenso (por ejemplo, la del caso Oxford).
+   
+   Registrar antes la huella SHA-256 de `pci_proposals.data` y de los snapshots.
+3. **Frontend.** Publicar la rama en un sitio de vista previa que apunte al entorno aislado. No usar GitHub Pages de producción.
+4. **Recorrido por escuela.**
+   - Habilitar en modo piloto.
+   - Crear los PCI con la clave DIR.
+   - Incorporar la FG anterior.
+   - Verificar el editor de planes: selecciones históricas visibles y conservadas.
+   - Guardar con la clave PCI desde dos sesiones.
+   - Descargar la FG anterior y comparar su huella.
+5. **Homologación.** Cargar en el entorno aislado solo las equivalencias aprobadas por el equipo pedagógico. Ninguna se aprueba automáticamente. Aplicar la rehomologación y revertirla al menos una vez por escuela.
+6. **Criterios de aceptación.**
+   - Huellas del original idénticas.
+   - Ningún plan pierde selecciones.
+   - Ningún contenido parcial acredita cobertura completa.
+   - Sin 409 sin resguardo.
+   - Sin errores de consola.
+   - Las capturas comparadas con la versión vigente no muestran cambios de estética.
+7. **Evidencia.** Informe por escuela con revisiones, huellas, capturas y resultado. La habilitación institucional y la fusión quedan sujetas a aprobación posterior.
+
+## Condiciones de liberación
+
+- CI de la rama en verde, con los cuatro trabajos (motor, navegador multi-PCI, navegador PR 84 y protección).
+- Validación aislada (bloque 4) completada sin incidencias bloqueantes.
+- Decisión explícita sobre las incidencias residuales 1 a 3.
+- Valor de `PCI_RELEASE_ENFORCED` definido y despliegue de `pci-multipci` coordinado con el frontend.
+- Aprobación humana de las equivalencias que vayan a usarse.
+- Autorización expresa para fusionar y desplegar.
