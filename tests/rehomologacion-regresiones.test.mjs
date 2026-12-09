@@ -172,3 +172,68 @@ test('Regresión 5: aplicar, revertir y reaplicar conserva un orden único y la 
   assert.deepEqual(grupo(b.estadoV2).plansBimestrales, grupo(s0).plansBimestrales);
   assert.deepEqual(b.estadoV2.maps[ORI].phase2V28.customContents, []);
 });
+
+
+// Ciclo de vida de propiedad de destinos compartidos.
+const compartido = () => {
+  const items = ['h1', 'h2'];
+  return { s0: estado({ items, planes: [['h1'], ['h2']] }),
+    p: propuesta({ items, origenesContenido: { D: items } }) };
+};
+function aplicarOrigen(s, p, origen) {
+  const rev = prepararRehomologacion({ estado: s, propuesta: p });
+  return aplicarRehomologacion({ estado: s, revision: rev, seleccion: [opDe(rev, origen)], fecha: FECHA }).estadoV2;
+}
+function revertirOrigenes(s, origenes) {
+  const acciones = s.maps[ORI].rehomologacionV1.acciones;
+  const ids = Object.entries(acciones).filter(([, a]) => !a.revertida && origenes.includes(a.origen)).map(([id]) => id);
+  const r = revertirRehomologacion({ estado: s, ids, fecha: FECHA });
+  assert.deepEqual(r.rechazadas, []);
+  assert.equal(r.revertidas.length, ids.length);
+  return r.estadoV2;
+}
+test('Regresión 6: una retención extinguida no elimina una asignación manual posterior', () => {
+  const { s0, p } = compartido();
+  let s = todo(s0, p).r.estadoV2;
+  s = revertirOrigenes(s, ['h1']);
+  s = revertirOrigenes(s, ['h2']);
+  assert.deepEqual(grupo(s), grupo(s0));
+  grupo(s).contents.push('D');
+  const antes = structuredClone(grupo(s));
+  s = aplicarOrigen(s, p, 'h2');
+  s = revertirOrigenes(s, ['h2']);
+  assert.deepEqual(grupo(s), antes, 'la retención anterior no autoriza a quitar D');
+});
+test('Regresión 7: reaplicar al creador de un destino retenido no pierde su propiedad vigente', () => {
+  const { s0, p } = compartido();
+  let s = todo(s0, p).r.estadoV2;
+  s = revertirOrigenes(s, ['h1']);
+  s = aplicarOrigen(s, p, 'h1');
+  s = revertirOrigenes(s, ['h1', 'h2']);
+  assert.deepEqual(grupo(s), grupo(s0), 'sin destino ni clave residual');
+});
+test('Regresión 8: ciclos alternados de propiedad, retención, reaplicación y asignación manual', () => {
+  const { s0, p } = compartido();
+  let s = s0;
+  for (let i = 0; i < 6; i++) {
+    const primero = i % 2 ? 'h2' : 'h1';
+    const segundo = primero === 'h1' ? 'h2' : 'h1';
+    s = aplicarOrigen(s, p, primero);
+    s = aplicarOrigen(s, p, segundo);
+    s = revertirOrigenes(s, [primero]);
+    assert.deepEqual(grupo(s).contents, ['D']);
+    s = aplicarOrigen(s, p, primero);
+    s = revertirOrigenes(s, [segundo]);
+    assert.deepEqual(grupo(s).contents, ['D']);
+    s = revertirOrigenes(s, [primero]);
+    assert.deepEqual(grupo(s), grupo(s0));
+    assert.deepEqual(s.maps[ORI].rehomologacionV1.propiedadActiva, {});
+    assert.ok(Object.values(s.maps[ORI].rehomologacionV1.acciones).every(a => a.revertida));
+  }
+  grupo(s).contents.push('D');
+  const manual = structuredClone(grupo(s));
+  s = aplicarOrigen(s, p, 'h1');
+  s = aplicarOrigen(s, p, 'h2');
+  s = revertirOrigenes(s, ['h1', 'h2']);
+  assert.deepEqual(grupo(s), manual);
+});
