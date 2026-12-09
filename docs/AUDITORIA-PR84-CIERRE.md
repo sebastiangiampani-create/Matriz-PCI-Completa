@@ -122,7 +122,7 @@ Las 5 omitidas son la auditoría cruzada, que necesita `AUDITORIA_RAIZ` y se eje
   - motor: OK;
   - navegador PR 84: OK;
   - navegador multi-PCI: falló solo en `browser-smoke-v2`, que lanzaba Chromium ignorando `CHROME_BIN`. Los tres escenarios del portal, el primer ingreso y PVF Media (8/8) pasaron en CI.
-- Corregido en el commit de cierre; el resultado de CI de ese commit se informa en la entrega.
+- Ejecución 48426044384 (commit `96d5ebc`): **éxito en los tres trabajos**: motor curricular y resguardo, navegador multi-PCI con portal nativo, primer ingreso, PVF Media y smoke, y navegador PR 84. Evidencia: https://github.com/sebastiangiampani-create/Matriz-PCI-Completa/actions/runs/48426044384
 - Hasta `3d25b7b` CI daba verde sin ejecutar las pruebas reescritas del portal, que fallaban.
 
 ## Bloque 3 · Auditoría técnica: conservación, persistencia, concurrencia, permisos y estética
