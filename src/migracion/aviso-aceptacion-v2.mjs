@@ -295,8 +295,9 @@ export function montarAvisoAceptacionV2({ host, getState, applyState,
     if (estado === 'aceptada' || estado === 'ya-aplicada') {
       // El original quedó dentro de grupoOriginal. La recuperación es una
       // acción separada, con selección explícita, y no repite la migración.
-      if (canRecover()) {
-        const propios = revisarPropiosLegado(getState());
+      {
+        const permitted=canRecover();
+        const propios = revisarPropiosLegado(getState(),{slotPermitido:()=>permitted});
         if (propios.available.length || propios.pending.length) {
           const section = element('details');
           section.id = 'v2HistoricalOwnContents';

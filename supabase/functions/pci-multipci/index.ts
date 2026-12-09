@@ -15,8 +15,9 @@ const secret=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
 if(!endpoint||!secret)throw Error('Faltan credenciales de servicio del proyecto.');
 const db=createClient(endpoint,secret,{auth:{persistSession:false,autoRefreshToken:false}});
 const encoder=new TextEncoder(),decoder=new TextDecoder();
-// Opt-in: no activar el bloqueo de altas hasta verificar el panel y el inventario.
-const RELEASE_ENFORCED=Deno.env.get('PCI_RELEASE_ENFORCED')==='1';
+// La liberación general requiere aprobación explícita; configuración ausente falla cerrada.
+// El modo observación sólo se habilita explícitamente en un entorno de prueba.
+const RELEASE_ENFORCED=Deno.env.get('PCI_RELEASE_ENFORCED')!=='0';
 const ALLOWED_MODELS=['comun','tecnica','ba15'];
 const ALLOWED_SHIFTS=['manana','tarde','vespertino','noche'];
 const validSchool=id=>Number.isSafeInteger(Number(id))&&Number(id)>=1001;
@@ -285,7 +286,7 @@ Deno.serve(async req=>{
    // Ante cualquier trabajo previo (incluidas plantillas), exigir otra etapa de
    // homologación. Los pilotos existentes pueden conservar/reanudar sus PCI.
    if(mode==='pilot'&&Number(row.pcis)===0&&
-      ['contents','custom_contents','plans','text_groups'].some(k=>!Number.isFinite(Number(row[k]))||Number(row[k])>0))
+      ['contents','custom_contents','plans','text_groups'].some(k=>row[k]===null||row[k]===''||!Number.isSafeInteger(Number(row[k]))||Number(row[k])!==0))
     return err('Hay trabajo histórico pendiente de validación. No se habilitó la escuela.',409);
    if(row.source_hash!==hash||Number(row.revision)!==revision)
     return err('El origen o la revisión cambió. Actualizá el inventario.',409);
@@ -336,7 +337,20 @@ Deno.serve(async req=>{
    if(!object(status)||Number(status.school_id)!==sid)return err('Estado de actualización no disponible.',503);
    // Sólo controla altas nuevas, nunca la lectura ni el guardado de PCI existentes.
    return json({school_id:sid,enforced:RELEASE_ENFORCED,mode:status.mode,
-      source_changed:status.source_changed===true,can_create:!RELEASE_ENFORCED||status.mode==='pilot'&&status.source_changed===false});
+      source_changed:status.source_changed!==false,can_create:!RELEASE_ENFORCED||status.mode==='pilot'&&status.source_changed===false});
+  }
+  if(action==='get-school-reconciliation-source'){
+   // Mismo alcance de escuela y PCI que el documento histórico congelado.
+   // Exclusivamente lectura: no se altera snapshot, vínculos, claves ni matriz.
+   const p=await authorizedPci(s,body);
+   const [source,saved,pcis]=await Promise.all([schoolLegacySource(sid),fetchLegacyLinks(sid),listPcisForLinks(sid)]);
+   if(saved?.exists&&(saved.document?.schema!==LEGACY_LINK_SCHEMA||Number(saved.document?.school_id)!==sid))
+     return err('Vínculos históricos incompatibles: revisión necesaria.',409);
+   if(!pcis.some(x=>x.pci_id===p.pci_id))return err('No se confirmó el destino de la conciliación.',409);
+   return json({school_id:sid,pci_id:p.pci_id,source_updated_at:String(source.updated_at),
+      legacy_state:{profile:source.data.profile??null,areas:source.data.areas??{}},
+      links:saved?.exists?saved.document:null,links_revision:Number(saved?.revision)||0,
+      pcis:pcis.map(x=>({pci_id:x.pci_id,model:x.model,orientation_id:x.orientation_id,shift_id:x.shift_id,status:x.status}))});
   }
   if(action==='get-school-legacy-links'){
    const [source,saved]=await Promise.all([schoolLegacySource(sid),fetchLegacyLinks(sid)]);

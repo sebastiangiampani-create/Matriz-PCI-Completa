@@ -6,18 +6,20 @@ const list=v=>Array.isArray(v)?v:[];
 const object=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
 const enc=v=>encodeURIComponent(String(v));
 const text=v=>typeof v==='string'?v.trim():'';
-const areaOf=slot=>{
+const areaOf=(slot,areasPorSlot)=>{
+ if(areasPorSlot&&Object.hasOwn(areasPorSlot,slot)&&text(areasPorSlot[slot]))return areasPorSlot[slot];
  const k=String(slot).replace(/-(c|n)\d+$/,'');
+ if(k==='otros'||k.startsWith('otherSpace_'))return 'Otros formatos pedagógicos';
  return ({lengua:'Lengua y Literatura',matematica:'Matemática',adicional:'Lenguas Adicionales',naturales:'Ciencias Naturales',socialA:'Ciencias Sociales',socialB:'Ciencias Sociales',artes:'Artes',tecnologias:'Tecnologías',ef:'Educación Física',foN3:'Formación Orientada',foN4:'Formación Orientada',foLab5:'Formación Orientada',foTaller5:'Formación Orientada',proyecto:'Formación Orientada'})[k]||null;
 };
-export function revisarPropiosLegado(estado,{slotPermitido=()=>true}={}){
+export function revisarPropiosLegado(estado,{slotPermitido=()=>true,areasPorSlot=null}={}){
  const map=estado?.maps?.[estado?.active],phase=map?.phase2V28,groups=phase?.groups;
  const custom=list(phase?.customContents),existing=new Map(custom.map(c=>[String(c?.id),c]));
  const available=[],pending=[],preserved=[];
  if(!object(groups))return {available,pending,preserved};
  for(const [slot,g] of Object.entries(groups)){
   if(g?.origen!=='pci-anterior'||g.legacyGroupId==null)continue;
-  const area=areaOf(slot);
+  const area=areaOf(slot,areasPorSlot);
   const items=list(g.grupoOriginal?.customItems);
   const multiplicity=new Map();
   for(const item of items){const k=String(item?.id??'');multiplicity.set(k,(multiplicity.get(k)||0)+1);}
@@ -51,8 +53,8 @@ export function revisarPropiosLegado(estado,{slotPermitido=()=>true}={}){
  }
  return {available,pending,preserved};
 }
-export function recuperarPropiosLegado(estado,{selectedIds=[],slotPermitido=()=>true}={}){
- const review=revisarPropiosLegado(estado,{slotPermitido});
+export function recuperarPropiosLegado(estado,{selectedIds=[],slotPermitido=()=>true,areasPorSlot=null}={}){
+ const review=revisarPropiosLegado(estado,{slotPermitido,areasPorSlot});
  const selected=new Set(list(selectedIds).map(String));
  const rows=review.available.filter(r=>selected.has(r.id));
  const next=structuredClone(estado);

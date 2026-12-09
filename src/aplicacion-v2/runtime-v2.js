@@ -369,7 +369,14 @@
     }
   }
 
-  window.PCIAplicacionV2 = Object.freeze({ snapshot, guardar: () => persistirEstado(), applyDraft: next => applyState(next),
+  window.PCIAplicacionV2 = Object.freeze({ snapshot, consultarEstado:()=>copy(state), guardar: () => persistirEstado(), applyDraft: next => applyState(next),
+    prepararPropuestaConciliacion: async(source,rows)=>{
+      await window.PCIPhase2V28.loadCurriculum();
+      const subjects=config.modelo==='media'?config.migracion.materiasMotorMedia(DATA):window.__V2_MODAL.subjects;
+      return copy(config.migracion.migrarLegadoFgAV2({legacyState:source,matrixRows:rows,
+        v2FgRows:window.PCIPhase2V28.getFGCatalog(),model:{model:config.modelo,subjects},orientationId:track}));
+    },
+    aplicarConciliacion: next => applyState(next,{confirmarGuardado:true}),
     navigate, prepareMigration, contexto: publicContext });
 
   // «admin» es el permiso interno de edición V2; lo determina exclusivamente
@@ -394,16 +401,15 @@
       // Una consulta histórica no debe reconciliar PVF, materializar casillas,
       // ni provocar cambios del estado. La escritura sigue en applyState().
       host, getState: () => copy(state), canEdit: () => editable,
-      // Recuperación sólo en Media, con permisos completos y un espacio
-      // actualmente disponible. Las consultas no enumeran ni mutan grupos.
-      canRecover: () => config.modelo === 'media' && editable &&
+      // Recuperación sólo de un espacio real y autorizado; la consulta es pura.
+      canRecover: () => config.modelo !== 'ba15' && editable &&
         window.PCIPhase2V28?.getAccessScope()?.role === 'admin',
       canRecoverSlot: slot => {
         const api=window.PCIPhase2V28;
         const group=api?.gb(slot);
         return !!group && api.canEditGroup(group);
       },
-      applyState: next => applyState(next, { invalidate: false, confirmarGuardado: config.modelo === 'media' }),
+      applyState: next => applyState(next, { invalidate: false, confirmarGuardado: true }),
       onEvent: detail => {
         if (detail.estado === 'cancelada' || detail.estado === 'aceptada') migrationSequence++;
         window.dispatchEvent(new CustomEvent('pci-migracion-local', { detail: copy(detail) }));

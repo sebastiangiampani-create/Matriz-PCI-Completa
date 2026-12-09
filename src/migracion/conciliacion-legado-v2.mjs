@@ -4,8 +4,8 @@
  * Toda diferencia, incluso incompatible, ambigua o retirada, es exportable.
  */
 import { aplicarMigracionEnEstadoV2 } from './aplicar-en-v2.mjs';
-import { groupHasWork, filteredHistoricForPci } from '../vinculos-historicos.mjs';
-import { revisarPropiosLegado, recuperarPropiosLegado } from './contenidos-propios-v2.mjs';
+import { groupHasWork } from '../vinculos-historicos.mjs';
+import { revisarPropiosLegado } from './contenidos-propios-v2.mjs';
 const obj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
 const arr=x=>Array.isArray(x)?x:[];
 const clone=x=>structuredClone(x);
@@ -69,11 +69,11 @@ export function fuenteConciliable({base,vigente,links,pci,pcis}){
  const diff=compararHistorico(base,vigente);
  const excluded=new Map(),allowed=new Set(),areas={};
  const single=arr(pcis).length===1&&pcis[0]?.pci_id===pci?.pci_id;
- const compatible=pci?.model!=='ba15'&&(pci?.model==='comun'?vigente?.profile!=='tecnica':false);
+ const compatible=pci?.model==='comun'&&vigente?.profile==='comun';
  const assignments=arr(links?.assignments);
  for(const r of diff.rows){
   const a=assignments.filter(x=>simple(x.area,x.id)===simple(r.area,r.id));
-  const explicit=!!links&&a.length===1&&a[0].kind==='general'&&
+  const explicit=!!links&&a.length===1&&a[0].kind==='general'&&['comun','tecnica'].includes(pci?.model)&&
    (a[0].mode==='all'||arr(a[0].pci_ids).includes(pci?.pci_id));
   let motivo='';
   if(pci?.model==='ba15')motivo='BA +15: equivalencia explícita pendiente';
@@ -115,6 +115,7 @@ export function prepararConciliacion({base,vigente,links,pci,pcis,estado,propues
  if(!nonblank(sourceUpdatedAt))throw Error('Falta revisión del origen histórico');
  const {diff,allowed,excluded}=fuenteConciliable({base,vigente,links,pci,pcis});
  const map=estado.maps[estado.active],phase=map.phase2V28||{},target=phase.groups||{},custom=arr(phase.customContents);
+ if(!obj(target)||(phase.customContents!==undefined&&!Array.isArray(phase.customContents)))throw Error('Desarrollo V2 con estructura desconocida; revisión manual');
  const ledger=map.conciliacionLegadoV1?.acciones||{};
  const rows=[],operations=[];
  let proposedMap=null;
@@ -131,7 +132,7 @@ export function prepararConciliacion({base,vigente,links,pci,pcis,estado,propues
   row.estado='pendiente';
   const old=r.antes[0],live=r.ahora[0];
   if(sourceHasDuplicate(live)){row.motivos.push('Contenidos propios o planes con identidad/estructura dudosa');continue;}
-  const dest=locate(proposedMap?.phase2V28?.groups,r);
+  const dest=locate(proposedMap?.phase2V28?.groups,r).filter(([,g])=>eq(g.grupoOriginal,live));
   if(dest.length!==1){row.motivos.push('No hay una ubicación homologada única');continue;}
   const [slot,proposed]=dest[0],existing=target[slot],currentLocations=locate(target,r);
   row.slot=slot;
@@ -140,7 +141,7 @@ export function prepararConciliacion({base,vigente,links,pci,pcis,estado,propues
    row.motivos.push('La alternativa de Sociales requiere revisión');continue;
   }
   const required=arr(proposedMap.placements[slot]),placed=arr(map.placements?.[slot]);
-  if(required.some(id=>!placed.includes(id))||!placed.length){
+  if(!required.length||required.some(id=>!placed.includes(id))||!placed.length){
    row.motivos.push('Configurá primero las materias compatibles del espacio en el mapa; no se altera la composición');continue;
   }
   if(currentLocations.length>1||currentLocations.length===1&&currentLocations[0][0]!==slot){
@@ -212,7 +213,7 @@ export function prepararConciliacion({base,vigente,links,pci,pcis,estado,propues
    for(const plan of arr(proposed.plansBimestrales)){
     const n=Number(plan.number),src=arr(live.plansBimestrales).find(p=>Number(p.number)===n);
     if(!Number.isSafeInteger(n)||n<1||n>(/-n\d+$/.test(slot)?4:2)||!src){row.motivos.push('Numeración de plan incompatible');continue;}
-    if(eq(oldPlans.get(String(n)),src))continue;
+    if(eq(oldPlans.get(String(n)),src)||planEmpty(src))continue;
     const matches=targetPlans.filter(p=>Number(p?.number)===n);
     if(matches.length>1){row.motivos.push('Planes duplicados en V2: '+n);continue;}
     const prev=matches[0];
@@ -224,6 +225,9 @@ export function prepararConciliacion({base,vigente,links,pci,pcis,estado,propues
    if(row.acciones.length)row.estado='aplicable';
   }
   if(r.removed.length)row.motivos.push('Bajas/movimientos de origen: '+r.removed.join(', ')+'; no se eliminan en V2');
+  const liveOwn=set(arr(live.customItems).map(x=>x?.id));
+  if(arr(old?.customItems).some(x=>!liveOwn.has(String(x?.id))))row.motivos.push('Contenidos propios retirados en origen: revisión sin borrado.');
+  if(arr(old?.plansBimestrales).some(p=>!arr(live.plansBimestrales).some(q=>Number(q?.number)===Number(p?.number))))row.motivos.push('Planes retirados en origen: revisión sin borrado.');
   if(row.estado==='pendiente'&&!row.motivos.length)row.motivos.push('Sin incorporación automática segura; revisar diferencias completas');
  }
  return {schema:'pci-conciliacion-legado/1',sourceUpdatedAt,rows,invalid:diff.invalid,
@@ -238,7 +242,9 @@ export function aplicarConciliacion({estado,revision,selectedIds,sourceUpdatedAt
   throw Error('El origen, los vínculos o el PCI cambiaron. Volvé a revisar; no se aplicó nada.');
  const ids=new Set(arr(selectedIds)),ops=revision.operations.filter(x=>ids.has(x.id));
  if(!ids.size||ops.length!==ids.size)throw Error('Selección de conciliación inválida');
- const next=clone(estado),map=next.maps[next.active],phase=map.phase2V28;
+ const next=clone(estado),map=next.maps[next.active];
+ map.phase2V28??={groups:{}};
+ const phase=map.phase2V28;phase.groups??={};
  map.conciliacionLegadoV1??={version:1,acciones:{}};
  const ledger=map.conciliacionLegadoV1.acciones;
  phase.customContents??=[];

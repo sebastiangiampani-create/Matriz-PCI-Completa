@@ -165,6 +165,19 @@ export function crearClienteEscuela({fetchImpl=globalThis.fetch,storage=globalTh
       throw error('RESPUESTA_INVALIDA','La respuesta histórica contiene un documento sin revisión.',502);
     return {...copy(result),revision,document};
   }
+  async function obtenerFuenteConciliacion(contexto){
+    const identity=identidadPci(contexto),id=scope(identity.schoolId);
+    const result=await request('get-school-reconciliation-source',{school_id:id,pci_id:identity.pciId});
+    if(Number(result.school_id)!==id||result.pci_id!==identity.pciId||
+      typeof result.source_updated_at!=='string'||!Number.isFinite(Date.parse(result.source_updated_at))||
+      !object(result.legacy_state)||!object(result.legacy_state.areas)||
+      !Array.isArray(result.pcis)||!result.pcis.some(p=>p.pci_id===identity.pciId)||
+      result.pcis.some(p=>!object(p)||!UUID.test(p.pci_id)||!['comun','tecnica','ba15'].includes(p.model)))
+      throw error('FUENTE_CONCILIACION_INVALIDA','No se confirmó la procedencia del trabajo anterior.',502);
+    const linksRevision=revisionOf(result.links_revision,result.links!=null);
+    if(result.links==null&&linksRevision!==0)throw error('VINCULOS_INVALIDOS','Revisión de vínculos inconsistente.',502);
+    return {...copy(result),links:result.links==null?null:checkLinks(result.links,id),links_revision:linksRevision};
+  }
   async function obtenerUnidad(contexto){
     const identity=identidadPci(contexto),id=scope(identity.schoolId),contract=contratoV2(identity.model);
     const result=await request('get-school-pci-unit',{school_id:id,pci_id:identity.pciId,
@@ -228,5 +241,5 @@ export function crearClienteEscuela({fetchImpl=globalThis.fetch,storage=globalTh
     return copy(result);
   }
   return Object.freeze({validarSesion,listarEscuelas,listarPcis,obtenerEstadoActualizacion,obtenerPci,obtenerVinculos,
-    obtenerUnidad,guardarUnidad,crearPci,guardarVinculos});
+    obtenerUnidad,guardarUnidad,crearPci,guardarVinculos,obtenerFuenteConciliacion});
 }
