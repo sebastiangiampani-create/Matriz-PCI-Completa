@@ -163,7 +163,9 @@ export function prepararConciliacion({base,vigente,links,pci,pcis,estado,propues
    const unresolved=arr(safe.plansBimestrales).some(p=>arr(p?.contentIds).some(x=>!arr(safe.contents).includes(x)));
    // El original contiene todos los planes, incluso los que requieren homologación.
    if(unresolved){safe.plansBimestrales=[];row.motivos.push('Planes con selecciones no homologadas: conservados en el original, revisar');}
-   operations.push({id:opId,rowKey:r.key,slot,type:'grupo',group:safe});
+   const customRows=arr(proposedMap.phase2V28.customContents).filter(c=>c.groupId===slot&&arr(safe.contents).includes(c.id));
+   if(customRows.some(c=>custom.some(x=>x.id===c.id))){row.motivos.push('Colisión de contenido propio o parcial; no se incorpora el grupo');continue;}
+   operations.push({id:opId,rowKey:r.key,slot,type:'grupo',group:safe,customRows:clone(customRows)});
    row.acciones.push({id:opId,label:'Incorporar agrupamiento en espacio vacío'});
    row.estado='aplicable';
   }else{
@@ -186,6 +188,14 @@ export function prepararConciliacion({base,vigente,links,pci,pcis,estado,propues
      if(existing.contents.includes(v2Id)&&arr(priorMap[v2Id]).includes(origin))continue;
      add('contenido',JSON.stringify([v2Id,origin]),{v2Id,origin},'Incorporar '+origin+' → '+v2Id);
     }
+   }
+   for(const p of arr(proposed.homologacionesParciales).filter(p=>additions.has(String(p.matrixId)))){
+    mapped.add(String(p.matrixId));
+    const c=arr(proposedMap.phase2V28.customContents).find(x=>x.id===p.id&&x.groupId===slot);
+    if(!c||custom.some(x=>x.id===p.id)||existing.contents.includes(p.id)||arr(existing.homologacionesParciales).some(x=>x.key===p.key)){
+      row.motivos.push('Parte histórica ya existente o con identidad dudosa: '+p.matrixId);continue;
+    }
+    add('parcial',p.matrixId,{row:clone(c),parte:clone(p)},'Conservar parte histórica '+p.matrixId+' sin acreditarla completa');
    }
    for(const id of r.added.filter(x=>!mapped.has(x)))row.motivos.push('Sin homologación directa: '+id);
    for(const field of fieldNames){
@@ -251,11 +261,20 @@ export function aplicarConciliacion({estado,revision,selectedIds,sourceUpdatedAt
  for(const op of ops){
   if(Object.hasOwn(ledger,op.id))throw Error('Operación ya aplicada');
   let g=phase.groups[op.slot];
-  if(op.type==='grupo'){phase.groups[op.slot]=clone(op.group);}
+  if(op.type==='grupo'){
+   for(const c of arr(op.customRows)){
+    if(c.groupId!==op.slot||!arr(op.group.contents).includes(c.id)||phase.customContents.some(x=>x.id===c.id))throw Error('Contenido propio/parte de grupo inconsistente');
+    phase.customContents.push(clone(c));
+   }
+   phase.groups[op.slot]=clone(op.group);
+  }
   else if(op.type==='contenido'){
    if(!g.contents.includes(op.v2Id))g.contents.push(op.v2Id);
    g.origenesContenido??={};g.origenesContenido[op.v2Id]??=[];
    if(!g.origenesContenido[op.v2Id].includes(op.origin))g.origenesContenido[op.v2Id].push(op.origin);
+  }else if(op.type==='parcial'){
+   if(op.row.groupId!==op.slot||op.row.id!==op.parte.id||phase.customContents.some(c=>c.id===op.row.id)||g.contents.includes(op.row.id)||arr(g.homologacionesParciales).some(p=>p.key===op.parte.key))throw Error('Parte histórica duplicada o ajena');
+   phase.customContents.push(clone(op.row));g.contents.push(op.row.id);g.homologacionesParciales??=[];g.homologacionesParciales.push(clone(op.parte));
   }else if(op.type==='texto'){g[op.field]=op.value;}
   else if(op.type==='propio'){if(phase.customContents.some(c=>c.id===op.row.id))throw Error('Contenido propio duplicado');phase.customContents.push(clone(op.row));g.contents.push(op.row.id);}
   else if(op.type==='plan'){

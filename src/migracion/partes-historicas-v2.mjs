@@ -36,12 +36,12 @@ export function conjuntosAcreditables({mapa,grupos,universo,contrato}){
  for(const g of grupos){
    const stored=phase?.groups?.[g?.id];
    // No admitir descriptores de otro PCI ni copias de un grupo ajeno.
-   if(!stored||g.data!==stored||!Array.isArray(stored.contents))continue;
+   if(!stored||g.data!==stored||!Array.isArray(stored.contents)||!Array.isArray(g.subjectIds)||!g.subjectIds.length||!g.subjectIds.every(id=>arr(mapa.placements?.[g.id]).includes(id)))continue;
    for(const p of arr(stored.homologacionesParciales)){
      const e=approved[p.key],c=custom.get(p.id);
      if(!e||e.revision?.estado!=='aprobada'||e.matrixId!==p.matrixId||!c||
        c.component!=='CUSTOM'||c.tipoOrigen!=='equivalente-parcial'||c.groupId!==g.id||c.partialOriginKey!==p.key||
-       c.legacyMatrixId!==p.matrixId||c.text!==p.textoOriginal||!stored.contents.includes(p.id)||
+       c.legacyMatrixId!==p.matrixId||c.text!==p.textoOriginal||e.textoOrigenValidado!==p.textoOriginal||!stored.contents.includes(p.id)||
        !Number.isInteger(g.year)||g.year!==Number(e.anioDestino??e.year))continue;
      const rows=byKey.get(p.key)||[];
      rows.push({g,p,e});byKey.set(p.key,rows);

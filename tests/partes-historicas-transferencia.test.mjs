@@ -24,7 +24,7 @@ const args=groups=>({legacyState:{profile:'comun',areas:{[area]:{groups}}},matri
  model:{model:'media',subjects:[{id:'fg-1-biologia',name:subject,year:1,origin:'FG'}]}});
 const g=(id,term,items)=>({id,name:id,level:1,startTerm:term,endTerm:term,items,plansBimestrales:[{number:1,contentIds:[...items],objectives:'Objetivo conservado'}]});
 const apply=p=>aplicarMigracionEnEstadoV2({active:'Comunicación',maps:{}},{...p,fecha:'2026-12-09T17:00:00Z'});
-const groupsOf=m=>Object.entries(m.phase2V28.groups).map(([id,data])=>({id,area,year:1,data}));
+const groupsOf=m=>Object.entries(m.phase2V28.groups).map(([id,data])=>({id,area,year:1,data,subjectIds:[...(m.placements[id]||[])]}));
 const ready=(m,contrato,grupos=groupsOf(m))=>conjuntosAcreditables({mapa:m,grupos,universo:v2FgRows,contrato});
 const prepare=async entries=>prepararContratoEquivalencias({tabla:await table(entries),matrixRows,v2FgRows,adapter:fg});
 test('Parcial aprobada: no entra en approvedMappings, se guarda texto propio y se conserva la selección del plan',async()=>{
@@ -66,6 +66,9 @@ test('Conjunto completo: mismo PCI, mismo año, todas las partes presentes y tex
  assert.deepEqual(ready(m,c),[r.id]);
  assert.deepEqual(ready(m,c,[gs[0]]),[]);
  assert.deepEqual(ready(m,c,[gs[0],{...gs[1],year:2}]),[]);
+ assert.deepEqual(ready(m,c,[gs[0],{...gs[1],subjectIds:[]}]),[]);
+ const changed=structuredClone(c);changed.equivalenciasParciales[k(b)].textoOrigenValidado='Origen curricular revisado';
+ assert.deepEqual(ready(m,changed),[]);
  const other=apply(p).maps['Comunicación'];
  assert.deepEqual(ready(m,c,[gs[0],groupsOf(other)[1]]),[]);
  const slot=m.phase2V28.groups['naturales-c2'];
@@ -101,6 +104,7 @@ test('Banco técnico utilizado en Media: se valida por su propio catálogo sin a
  const c=await prepararContratoAmbito({tabla:t,ambito:'tecnica',historicoRows:[source],destinoRows:v2FgRows,adapter:am});
  const p=migrarLegadoFgAV2({...args([g('tecnico',1,[source.id])]),historicosAmbito:{tecnica:c.historicoRows},decisionesAmbito:c.decisiones});
  assert.deepEqual(p.groups['naturales-c1'].contents,[r2.id]);
+ assert.deepEqual(p.placements['naturales-c1'],['fg-1-biologia']);
  assert.deepEqual(p.groups['naturales-c1'].grupoOriginal.items,[source.id]);
  assert.ok(!matrixRows.some(x=>x.id===source.id));
  assert.throws(()=>migrarLegadoFgAV2({...args([g('tecnico',1,[source.id])]),model:'tecnica',historicosAmbito:{tecnica:c.historicoRows},decisionesAmbito:c.decisiones}),/tablas FG Media/);

@@ -340,6 +340,18 @@ export function migrarLegadoFgAV2({
         const materias = materiasExactas({
           grupo, anio, area, modelo, catalogoHistorico: indiceMatriz, catalogoV2: v2
         });
+        // Las materias de bancos independientes se deducen sólo de sus
+        // referencias aprobadas, presentes en el año y área de este grupo.
+        if(tipo==='media')for(const id of lista(grupo.items).map(String)){
+          const b=ambitos.get(id);if(!b)continue;
+          const e=decisionesAmbito[mappingKey(b.row.area,anio,id)];
+          const r=resolverEquivalenciaAmbito(e,b.row,v2);if(!r||r.year!==anio)continue;
+          for(const ref of r.references){
+            if(normalizar(ref.area)!==normalizar(area))continue;
+            const m=lista(modelo.subjects).filter(s=>Number(s.year)===anio&&claveMotor(s.name)===claveMotor(ref.subject)&&(s.origin===undefined||s.origin==='FG'));
+            if(m.length===1&&!materias.ids.includes(m[0].id))materias.ids.push(m[0].id);
+          }
+        }
         const contenidos = [], origenesContenido = {}, contenidosOtroAnio = [], homologacionesParciales=[];
         for (const matrixId of [...new Set(lista(grupo.items).map(String))]) {
           const clave = JSON.stringify([area, String(grupo.id ?? ''), anio, matrixId]);

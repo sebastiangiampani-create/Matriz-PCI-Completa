@@ -32,3 +32,25 @@ src/homologacion desde esta rama.
 
 Las pruebas de contrato utilizan fixtures sintéticos y un doble del adaptador;
 no representan revisión pedagógica ni certifican la tabla de Claude.
+
+## Actualización integrada del contrato fb064d2
+
+- Las 322 equivalencias parciales de FG Media son propuestas, no aprobaciones.
+- Si se aprueba una parte, se guarda con ID propio determinista y componente CUSTOM;
+  se conserva el texto y la referencia histórica en el plan. No acredita un
+  destino completo salvo destinosCompletos explícitos.
+- Los conjuntos se calculan dinámicamente sólo con el contrato vigente validado,
+  los espacios del PCI activo y partes realmente asignadas, del año y área del
+  destino. No cuentan partes borradas, editadas, ajenas, sin materias ni de otro
+  año. Se agregan en coberturas de agrupamientos y trayectoria; no se atribuye a
+  un plan la cobertura conjunta de otros espacios. Vendor queda intacto.
+- Las tablas de Tutoría y Técnica en Media se cargan y validan con sus bancos
+  originales si el histórico contiene esos IDs. No se inyectan en approvedMappings
+  de FG. No aplicarlas a un PCI técnico nativo ni a BA +15.
+- Los planes y partes de grupos que aún no tienen ubicación válida requieren
+  conciliación/ubicación explícita. Esta integración no completa por sí misma
+  la correspondencia de especialidad técnica nativa ni la transición atómica.
+- Se persiste el inventario de pendientes en el marcador de incorporación para
+  que esté disponible aunque no se pueda consultar de nuevo el catálogo.
+- El diagnóstico de conciliación conserva la colección de partes propias junto
+  con sus grupos; no crea referencias huérfanas a un contenido custom.

@@ -70,7 +70,7 @@ export async function prepararContratoEquivalencias({tabla,matrixRows,v2FgRows,a
      const m={status:'approved',area:entry.area,year:destYear,matrixId:entry.matrixId,referenceIds:ids,referenceVersion:tabla.catalogoV2.version,reason:entry.fundamento,reviewer:entry.revision.equipo};
      const r=matchMatrixToV2Fg({matrixRows,v2FgRows,contentId:entry.matrixId,level:destYear,area:entry.area,approvedMappings:{[targetKey]:m}});
      if(r.status!=='matched'||r.approved!==true)fail('destinos parciales no válidos: '+key);
-     equivalenciasParciales[key]=copy(entry);
+     equivalenciasParciales[key]={...copy(entry),textoOrigenValidado:matrixRows.find(r=>String(r.id)===entry.matrixId).text};
    }else fail('decisión aprobada no reconocida: '+key+' / '+entry.decision);
  }
  for(const key of Object.keys(mapped))if(!Object.hasOwn(approvedMappings,key))
