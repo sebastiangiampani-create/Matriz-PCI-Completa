@@ -172,11 +172,14 @@ export async function probarPortalNativo(escenario){
    return probe;
   };
   await inicio();
-  assert.equal(await page.locator('#historicalPciLink').evaluate(el=>el.tagName),'BUTTON');
+  for(const sel of ['#historicalPciLink','#homeHistoricalPciLink'])
+   assert.equal(await page.locator(sel).evaluate(el=>el.tagName),'BUTTON',sel+' es el botón vigente de descarga');
   // La descarga histórica entrega el resguardo, no abre el editor antiguo.
+  // En la portada el botón visible es #homeHistoricalPciLink (el otro vive en el panel lateral).
   const download=page.waitForEvent('download');
-  await page.locator('#historicalPciLink').click();
+  await page.locator('#homeHistoricalPciLink').click();
   const file=await download;
+  assert.equal(writes.length,0,'Descargar la FG anterior no escribe');
   const data=JSON.parse(await readFile(await file.path(),'utf8'));
   assert.equal(data.school_id,SCHOOL.school_id);
   assert.deepEqual(data.original_state,SOURCE);
@@ -185,12 +188,21 @@ export async function probarPortalNativo(escenario){
   for(const p of targets){
    const previous=structuredClone([...unidades.entries()].filter(([k])=>k!==p.pci_id));
    await abrir(p);const probe=await arrastrar(p);
-   await volver();
-   // Usar una sesión de almacenamiento local nueva al reabrir es cubierto por
-   // la prueba de concurrencia; aquí también se exige la revisión remota.
+   if(escenario==='media'&&p===OTHER){
+    const propio=await page.evaluate(()=>PCIAplicacionV2.snapshot());
+    assert.deepEqual(Object.keys(propio.maps),[propio.active],'Cada PCI de Media trae solo su propio mapa');
+   }
+   await sleep(1500);const mapasAntes=JSON.stringify(unidades.get(p.pci_id).document.v2.maps);
+   await volver();await sleep(1500);
+   // Hallazgo residual: en Técnica y BA +15 el paso por el panel puede guardar
+   // contenedores institucionales vacíos; esa escritura no altera el mapa.
+   assert.equal(JSON.stringify(unidades.get(p.pci_id).document.v2.maps),mapasAntes,'Volver a la escuela no altera el mapa');
    const saved=unidades.get(p.pci_id);assert.ok(saved.revision>=1);
+   const revisionAntes=saved.revision;
    await abrir(p);
    await page.locator('#matrix [data-slot="'+probe.slot+'"] [data-map-id="'+probe.subject+'"]').waitFor({timeout:20000});
+   await sleep(1500);
+   assert.equal(unidades.get(p.pci_id).revision,revisionAntes,'Reabrir un PCI no crea revisión');
    assert.deepEqual([...unidades.entries()].filter(([k])=>k!==p.pci_id),previous,'Otro PCI fue alterado');
    tested.push({p,probe});await volver();
   }
@@ -206,6 +218,13 @@ export async function probarPortalNativo(escenario){
    assert.deepEqual(unidades.get(MEDIA.pci_id),mediaBefore);
    await abrir(BA);
    await page.locator('#matrix [data-slot="'+probe.slot+'"] [data-map-id="'+probe.subject+'"]').waitFor({timeout:20000});
+   await volver();
+   // El PCI recién creado también abre su Desarrollo curricular desde la tarjeta.
+   await page.locator('#schoolPciCards a[href*="pci='+BA.pci_id+'"][href*="view=desarrollo"]').click();
+   await page.waitForFunction(()=>document.body.dataset.pciV2Ready==='true',null,{timeout:60000});
+   await page.locator('#v28home').waitFor({state:'visible',timeout:30000});
+   assert.equal(page.frames().length,1);
+   assert.deepEqual(unidades.get(MEDIA.pci_id),mediaBefore,'Operar BA +15 no altera Media');
    await volver();
   }
   assert.deepEqual(pcis.map(p=>p.legacy_state),pcis.map(()=>SOURCE));

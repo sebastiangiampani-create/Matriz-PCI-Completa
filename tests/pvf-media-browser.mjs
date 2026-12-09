@@ -142,25 +142,37 @@ async function initialEnvelope(page,scenario,pci,{requireSaveEvent=false}={}){
     pci.orientation_id,pci.shift_id,pci.process_id,pci.legacy_sha256]
     .map(value=>encodeURIComponent(String(value))).join('::');
   const saved=await page.evaluate(key=>({raw:localStorage.getItem(key),events:window.__pvfCi.borradores}),key);
-  assert.ok(saved.raw,'El sobre del borrador local existe antes de la primera edición.');
+  assert.ok(saved.raw,'El sobre del borrador local existe tras la primera edición real.');
   const document=JSON.parse(saved.raw);
   assert.equal(document.borradorVersion,'pci-aplicacion-v2-borrador/1');
   assert.equal(document.schema,'v2-original-embedded-v1');
   assert.equal(document.schoolId,school.school_id);assert.equal(document.pciId,pci.pci_id);
   assert.equal(document.orientationId,scenario.id);assert.equal(document.shiftId,pci.shift_id);
   assert.equal(document.model,'comun');assert.equal(document.processId,pci.process_id);
-  assert.equal(document.legacySha256,pci.legacy_sha256);assert.equal(document.revisionRemota,0);
+  assert.equal(document.legacySha256,pci.legacy_sha256);
+  assert.ok(Number.isSafeInteger(document.revisionRemota)&&document.revisionRemota>=0);
   assert.ok(Number.isFinite(Date.parse(document.fecha)));
   const map=document.v2.maps[scenario.name];
   assert.deepEqual(map.placements[SLOT],[scenario.A.subjectId],'El sobre inicial contiene el PVF prearmado.');
   for(const field of ['subjectId','name','hours'])assert.equal(map.pvfMedia[field],scenario.A[field]);
   assert.equal(map.pvfMedia.alternative,'A');
   if(requireSaveEvent){
-    assert.equal(await page.locator('#pciV2DraftStatus').innerText(),'Borrador guardado en este navegador');
+    assert.match(await page.locator('#pciV2DraftStatus').innerText(),/guardado/i);
     assert.ok(saved.events.some(event=>event.pciId===pci.pci_id&&event.guardado===true),
       'La aplicación confirma un guardado real del borrador inicial.');
   }
   return {fecha:document.fecha,prescripcion:map.pvfMedia,guardadosConfirmados:saved.events.length};
+}
+
+async function sinEscrituraAlAbrir(page,pci){
+  const key='pci-aplicacion-v2-borrador/1::'+[school.school_id,pci.pci_id,pci.model,
+    pci.orientation_id,pci.shift_id,pci.process_id,pci.legacy_sha256]
+    .map(value=>encodeURIComponent(String(value))).join('::');
+  await page.waitForTimeout(1200);
+  const local=await page.evaluate(key=>localStorage.getItem(key),key);
+  const remotos=(report.acciones||[]).filter?.(a=>a.action==='save-school-pci-unit'&&a.pci_id===pci.pci_id).length??0;
+  assert.equal(local,null,'Abrir el PCI no crea un borrador local.');
+  return {borradorLocal:false,guardadosRemotosPrevios:remotos};
 }
 
 async function ready(page){
@@ -401,7 +413,11 @@ async function verifyCierreMedia(page,record,scenario,expected) {
   assert.deepEqual(audit.pendientes,[],'Cargas horarias resueltas: '+JSON.stringify(audit));
   assert.equal(audit.valido,true);
   await assertDevelopment(page,expected);
-  await page.locator('#pciMediaCierre').scrollIntoViewIfNeeded();
+  // Sin incidencias el panel de cierre no se muestra (regla vigente de media-cierre-runtime).
+  const panelCierre=page.locator('#pciMediaCierre');
+  if(await panelCierre.isVisible())await panelCierre.scrollIntoViewIfNeeded();
+  else assert.deepEqual([audit.errores.length,audit.pendientes.length],[0,0],'Panel oculto solo sin incidencias.');
+  assert.equal(await page.locator('#pciMediaCierre input[data-pvf-articulacion]').count(),0,'La articulación no se marca a mano.');
   await capture(page,record,'cierre-media-articulaciones');
   if(scenario.id==='ciencias_naturales') {
     assert.equal(await page.locator('#matrix [data-slot="naturales-c9"],#matrix [data-slot="naturales-c10"]').count(),0);
@@ -448,24 +464,26 @@ async function verifyCierreMedia(page,record,scenario,expected) {
     record.cierreMedia={naturalesC9C10NoDisponibles:true,
       laboratorioFo12Horas:true,resguardoHistoricoSinPerdida:true};
   } else {
-    await page.locator('#pciMediaCierre input[data-pvf-articulacion="foLab5-c9"]').check();
+    // La articulación es consecuencia de la composición validada (media-cierre.mjs).
+    assert.ok(audit.articulaciones.includes('foLab5-c9'),'La articulación de 5.º se deriva de la composición: '+JSON.stringify(audit.articulaciones));
     const changed=await activeMap(page);
     assert.deepEqual(changed.placements,seeded.maps[seeded.active].placements);
     assert.deepEqual(changed.phase2V28.groups['proyecto-n5'],expected.group);
-    assert.deepEqual(changed.pvfArticulaciones.espacios,['foLab5-c9']);
     await page.reload({waitUntil:'domcontentloaded'});await ready(page);await offer(page);
-    assert.deepEqual((await activeMap(page)).pvfArticulaciones.espacios,['foLab5-c9']);
+    assert.deepEqual((await page.evaluate(()=>PCIMediaCierre.auditar())).articulaciones,audit.articulaciones);
     await assertDevelopment(page,expected);
-    record.cierreMedia={articulacionIndependiente:true,cuatroPlanesPreservados:true};
+    record.cierreMedia={articulacionDerivada:audit.articulaciones,cuatroPlanesPreservados:true};
   }
 }
 
 async function exercise(page,record,scenario,pci){
   await login(page,pci);
-  record.guardadoInicial=await initialEnvelope(page,scenario,pci,{requireSaveEvent:true});
+  // Desde 8a233b3: abrir un PCI no escribe. El prearmado PVF queda en memoria
+  // y viaja con el primer cambio real (local y remoto).
+  record.aperturaSinEscritura=await sinEscrituraAlAbrir(page,pci);
   await page.reload({waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>document.body.dataset.pciV2Ready==='true',null,{timeout:45000});
-  record.guardadoInicialTrasRecarga=await initialEnvelope(page,scenario,pci);
+  record.recargaSinEscritura=await sinEscrituraAlAbrir(page,pci);
   await ready(page);await offer(page);
   assert.equal((await snapshot(page)).active,scenario.name);
   record.inicial=await assertPrescription(page,scenario,'A');
@@ -475,6 +493,8 @@ async function exercise(page,record,scenario,pci){
   await selectAlternative(page,'B');record.alternativaB=await assertPrescription(page,scenario,'B');
   await page.locator(cellSelector).scrollIntoViewIfNeeded();await capture(page,record,'detalle-pvf-b',page.locator(cellSelector));
   await selectAlternative(page,'A');await assertPrescription(page,scenario,'A');
+  // Primer cambio real: el sobre local conserva el PVF prearmado y la alternativa.
+  record.guardadoInicial=await initialEnvelope(page,scenario,pci,{requireSaveEvent:true});
   const saved=await editFourPlans(page,record);
   await page.reload({waitUntil:'domcontentloaded'});await ready(page);
   await assertDevelopment(page,saved);await offer(page);await assertPrescription(page,scenario,'A');

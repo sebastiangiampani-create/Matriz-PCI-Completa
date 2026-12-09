@@ -44,3 +44,38 @@ Después de cada paso se verifica:
 - La prueba nueva quedó incorporada al paso de regresiones de CI.
 
 **Impacto en producción: nulo.** El formato 44f8918 solo existió en esta rama y ninguna escuela tiene la versión nueva habilitada.
+
+## Bloque 2 · Pruebas de navegador: ejecución, corrección y cobertura
+
+Ejecución sobre `d5bedd5`, en serie, con Chrome local, sin red externa y con Supabase simulado. Antes de corregir, 7 de las 20 pruebas fallaban:
+
+| Prueba | Causa | Corrección |
+|---|---|---|
+| multipci-portal, v2-integrado-portal, v2-familia-portal (`portal-nativo-e2e.mjs`) | Hacían clic en `#historicalPciLink`, que en la portada está oculto (pertenece al panel lateral). El botón visible es `#homeHistoricalPciLink`. Nunca se habían ejecutado en CI después de 18c7b2f. | Clic sobre el botón visible; se verifica que ambos sean botones. |
+| browser-smoke-v2 | La simulación de Google Fonts se aplicaba solo al contexto de escritorio; el móvil fallaba. | Simulación en ambos contextos. |
+| pvf-media | Esperaba un borrador local antes de la primera edición. Desde 8a233b3 (ya en `main`), abrir un PCI no escribe. Esperaba además casillas manuales de articulación, retiradas: la articulación se deriva de la composición validada (`media-cierre.mjs`). | Se verifica que abrir y recargar no escriben, que el sobre local completo existe tras el primer cambio real (con el PVF prearmado) y que la articulación se deriva y se conserva al recargar. |
+| browser-smoke, preview-pr47 | Obsoletas (editor y vista previa del portal anterior). | Se retiran del conjunto activo con una guardia: informan "NO EJECUTADA" salvo con `PCI_EJECUTAR_HISTORICAS=1`. No se borran: la protección de archivos históricos rechaza borrados. |
+
+**Comprobaciones recuperadas en `portal-nativo-e2e.mjs`.** Se comparó con las pruebas anteriores y se recuperaron estas:
+
+- Reabrir un PCI no crea revisión.
+- Volver a la escuela no altera el mapa curricular.
+- Cada PCI de Media trae solo su propio mapa.
+- Descargar la FG anterior no escribe.
+- El PCI de BA +15 recién creado abre su Desarrollo curricular y no altera Media.
+
+**Cobertura de la creación de PCI.** Queda cubierta por `pci-nueva-escuela-browser.mjs`, `portal-nativo-e2e.mjs` y `hallazgos-pr84-browser.mjs` (N3):
+
+- **Clave PCI:** con `?nuevo=1` no abre el formulario y el botón de alta queda deshabilitado. Puede editar.
+- **DIR con la escuela retenida:** no puede crear.
+- **DIR con la escuela habilitada:** `?nuevo=1` abre el formulario automáticamente, y no lo abre si ya existe un PCI. DIR no guarda el desarrollo.
+- **Varias combinaciones en una misma escuela:** cuatro PCI (dos turnos, dos orientaciones y tres modalidades) conservan documentos independientes.
+
+**CI.** Al trabajo `navegador-multi-pci` se agregaron:
+
+- los tres escenarios del portal nativo;
+- el primer ingreso (`pci-nueva-escuela-browser.mjs`);
+- PVF Media (8 escenarios);
+- el smoke v2.
+
+Las capturas se conservan como artefacto. La regla de protección sigue pasando: se agregaron a la lista blanca solo las dos pruebas retiradas.

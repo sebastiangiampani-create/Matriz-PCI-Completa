@@ -58,10 +58,13 @@ try {
   browser = await chromium.launch({ headless: true });
 
   const context = await browser.newContext({ viewport: { width: 1440, height: 1050 } });
-  // El smoke local no depende de la red de Google Fonts.
-  for (const host of ['fonts.googleapis.com', 'fonts.gstatic.com']) {
-    await context.route(url => url.hostname === host, route => route.fulfill({ status: 200, contentType: 'text/css', body: '' }));
-  }
+  // El smoke local no depende de la red de Google Fonts (escritorio y móvil).
+  const simularFuentes = async ctx => {
+    for (const host of ['fonts.googleapis.com', 'fonts.gstatic.com']) {
+      await ctx.route(url => url.hostname === host, route => route.fulfill({ status: 200, contentType: 'text/css', body: '' }));
+    }
+  };
+  await simularFuentes(context);
   const page = await context.newPage();
   const browserErrors = collectBrowserErrors(page);
 
@@ -157,6 +160,7 @@ try {
     isMobile: true,
     hasTouch: true,
   });
+  await simularFuentes(mobileContext);
   const mobile = await mobileContext.newPage();
   const mobileErrors = collectBrowserErrors(mobile);
   await waitForApp(mobile, mobileErrors, '07-error-carga-mobile.png');

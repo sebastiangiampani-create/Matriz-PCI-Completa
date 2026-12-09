@@ -50,6 +50,8 @@ jobs:
                           $2 == "tests/v2-original-embebido-browser.mjs" ||
                           $2 == "tests/v2-familia-portal-browser.mjs" ||
                           $2 == "tests/v2-integrado-portal-browser.mjs" ||
+                          $2 == "tests/browser-smoke.mjs" ||
+                          $2 == "tests/preview-pr47-browser.mjs" ||
                           $2 == "src/vinculos-historicos.mjs" ||
                           $2 == "tests/vinculos-historicos.test.mjs" ||
                           $2 == "tests/aplicacion-v2-documentos.test.mjs" ||
@@ -195,7 +197,7 @@ jobs:
   navegador-multi-pci:
     runs-on: ubuntu-24.04
     needs: motor-curricular-y-resguardo
-    timeout-minutes: 18
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -216,12 +218,23 @@ jobs:
           node tests/aplicacion-v2-admin-browser.mjs
           node tests/vinculos-historicos-browser.mjs
           node tests/c1-dos-equipos-browser.mjs
+      - name: Portal nativo (tres escenarios), primer ingreso con permisos PCI/DIR, PVF Media y smoke
+        run: |
+          node tests/multipci-portal-browser.mjs
+          node tests/v2-integrado-portal-browser.mjs
+          node tests/v2-familia-portal-browser.mjs
+          node tests/pci-nueva-escuela-browser.mjs
+          node tests/pvf-media-browser.mjs
+          node tests/browser-smoke-v2.mjs
       - name: Conservar captura del recorrido
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: vista-real-pci-multipci
-          path: test-artifacts/multipci-portal/
+          path: |
+            test-artifacts/multipci-portal/
+            test-artifacts/portal-nativo-*/
+            test-artifacts/aplicacion-v2-integrada/pvf/
           if-no-files-found: ignore
           retention-days: 7
   navegador-homologacion-pr84:
