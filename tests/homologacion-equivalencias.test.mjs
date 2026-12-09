@@ -128,3 +128,42 @@ test('Integración con el componente de transferencia (rama de continuidad), si 
   assert.deepEqual(Object.keys(r.approvedMappings), [clave]);
   assert.deepEqual(Object.keys(r.decisionesNoTransferibles), [mappingKey(original.area, 2, original.id)]);
 });
+
+test('equivalente-parcial nunca acredita cobertura completa y se expone aparte', async () => {
+  const base = Object.values(TABLA.entradas).find(e => e.decision === 'equivalente-parcial' && !e.anioDestino);
+  const k = mappingKey(base.area, base.year, base.matrixId);
+  const e = { ...copia(base), fuente: { documento: 'Diseño curricular' }, fundamento: 'Destino más amplio que el contenido histórico.',
+    revision: { estado: 'aprobada', equipo: 'Equipo de área', fecha: '2026-12-15' } };
+  const t = con({ [k]: e });
+  await eq.validarTabla(t, ctx);
+  assert.deepEqual(eq.aEquivalenciasAprobadas(t), {});
+  assert.equal(eq.equivalenciasParciales(t).length, 1);
+  await assert.rejects(eq.validarTabla(con({ [k]: { ...e, destinosCompletos: [...e.referenceIds] } }), ctx), /subconjunto propio/);
+});
+
+test('Conjunto de cobertura: el destino se completa solo con todos sus componentes aprobados', async () => {
+  const destino = v2FgRows.find(r => r.text === 'Texturas visuales/ópticas. Texturas táctiles.');
+  const partes = ['c1', 'c2'].map(id => {
+    const clave = mappingKey('Artes', 1, id);
+    return [clave, { ...copia(TABLA.entradas[clave]), fuente: { documento: 'Diseño curricular' },
+      revision: { estado: 'aprobada', equipo: 'Equipo de Artes', fecha: '2026-12-15' } }];
+  });
+  assert.ok(partes.every(([, e]) => e.decision === 'equivalente-parcial' && e.referenceIds[0] === destino.id));
+  const solo = con(Object.fromEntries(partes.slice(0, 1)));
+  assert.deepEqual(eq.conjuntosDeCobertura(solo, ctx), []);
+  const ambos = con(Object.fromEntries(partes));
+  const conjuntos = eq.conjuntosDeCobertura(ambos, ctx);
+  assert.equal(conjuntos.length, 1);
+  assert.equal(conjuntos[0].destino, destino.id);
+  assert.deepEqual(conjuntos[0].componentes, partes.map(([k]) => k).sort());
+});
+
+test('Las propuestas del análisis no se apoyan en encabezados de enumeración ni en similitud', () => {
+  for (const e of Object.values(TABLA.entradas)) {
+    if (e.revision.estado !== 'propuesta' || !e.historico) continue;
+    assert.ok(e.fundamento.length >= 10, 'propuesta sin fundamento: ' + e.matrixId);
+    assert.ok(/^Claude · /.test(e.revision.autor), 'autoría técnica explícita');
+  }
+  const encabezados = Object.values(TABLA.entradas).filter(e => e.analisis?.tipo === 'solo-encabezado');
+  assert.ok(encabezados.every(e => e.decision === 'pendiente'));
+});

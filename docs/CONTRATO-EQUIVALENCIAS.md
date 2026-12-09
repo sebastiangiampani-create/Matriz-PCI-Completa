@@ -19,7 +19,13 @@ Ninguna rama modifica `main`, escribe en producción, cambia identificadores ni 
 | `data/homologacion/inventario-uso-20261209.json` | Uso de cada contenido histórico por área del agrupamiento y año (cantidad de escuelas) |
 | `data/homologacion/fuera-de-ambito-fg-media.json` | IDs de los catálogos de Técnica y Tutoría ubicados en matrices de Media |
 | `src/homologacion/equivalencias.mjs` | Validador y adaptador |
-| `src/homologacion/generar-tabla.mjs` | Generación y actualización de la tabla; nunca aprueba ni pisa entradas existentes |
+| `src/homologacion/analisis.mjs` | Análisis estructural por identidad de oraciones y conjuntos de cobertura |
+| `src/homologacion/propuestas-revisadas.mjs` | Propuestas de revisión curricular caso por caso |
+| `src/homologacion/generar-tabla.mjs` | Generación de la tabla FG Media; nunca aprueba ni pisa entradas con intervención humana |
+| `data/homologacion/equivalencias-tutoria-v1.json` | Tabla independiente de Tutoría (`pci-equivalencias-ambito/1`) |
+| `data/homologacion/equivalencias-tecnica-v1.json` | Tabla independiente del banco técnico (`pci-equivalencias-ambito/1`) |
+| `src/homologacion/equivalencias-ambitos.mjs` | Validador y adaptador de las tablas de Tutoría y Técnica |
+| `src/homologacion/generar-tablas-ambito.mjs` | Generación de las tablas de Tutoría y Técnica |
 
 ## Estructura
 
@@ -65,10 +71,19 @@ Ninguna rama modifica `main`, escribe en producción, cambia identificadores ni 
 | `equivalente` | exactamente 1 | transfiere |
 | `desagregado` | 2 o más | transfiere a todos |
 | `equivalente-otro-anio` | 1 o más, con `anioDestino` | no entra en `approvedMappings`; se expone por separado |
+| `equivalente-parcial` | 1 o más; `anioDestino` si es otro año; `destinosCompletos` opcional | **no acredita cobertura completa**; se expone por `equivalenciasParciales` |
 | `sin-correspondencia` | ninguno | recuperable, con el original íntegro |
 | `incompatible-estructural` | ninguno | recuperable, con el motivo |
 | `dato-corrupto` | ninguno | se conserva el valor original para revisión |
 | `pendiente` | ninguno | sin decisión |
+
+### Cobertura parcial y conjuntos
+
+`equivalente-parcial` se usa cuando el contenido V2 es más amplio que el histórico: todas las oraciones del histórico figuran en el destino, pero el destino agrega otras. Una escuela que trabajó ese contenido histórico no cubre por eso el destino completo.
+
+- El motor no debe acreditar cobertura completa de esos destinos.
+- Si `destinosCompletos` está presente, solo esos destinos se acreditan completos.
+- `conjuntosDeCobertura(tabla, { matrixRows, v2FgRows })` devuelve los destinos que quedan completos cuando el **mismo PCI** tiene ubicados todos sus componentes históricos aprobados: `{ destino, anio, componentes: [claves], regla: "todos-los-componentes-en-el-mismo-pci" }`. Se calcula solo con entradas aprobadas.
 
 ### Estados de revisión
 
@@ -99,26 +114,58 @@ await validarTabla(tabla, { matrixRows, v2FgRows });   // lanza error si es inv�
 const approvedMappings = aEquivalenciasAprobadas(tabla);
 const recuperables = contenidosNoTransferibles(tabla);
 const otroAnio = equivalenciasOtroAnio(tabla);
+const parciales = equivalenciasParciales(tabla);                 // nunca cobertura completa
+const conjuntos = conjuntosDeCobertura(tabla, { matrixRows, v2FgRows });
 ```
+
+Una decisión aprobada que el motor no reconozca debe bloquear la transferencia, nunca ignorarse en silencio.
 
 `prepararContratoEquivalencias` (rama de transferencia) acepta este módulo como `adapter` sin cambios. Comprobado en `tests/homologacion-equivalencias.test.mjs` con la variable `CONTRATO_TRANSFERENCIA` apuntando al componente de esa rama.
 
-## Estado de la tabla al 09/12/2026
+## Análisis aplicado
 
-| Concepto | Cantidad |
-|---|---|
-| Entradas (área real · año · contenido) | 678 |
-| Contenidos históricos distintos | 366 |
-| Propuestas técnicas sin aprobar | 221 (194 `equivalente` por inclusión literal, 21 `incompatible-estructural`, 6 `dato-corrupto`) |
-| Pendientes de análisis | 457 |
-| Aprobadas | 0 |
-| Fuera de ámbito (Técnica 82, Tutoría 43) | 125 |
+Las propuestas surgen de **identidad de oraciones**, no de similitud. Una oración histórica se vincula con un destino solo si el destino contiene exactamente la misma oración (sin distinguir tildes, mayúsculas, puntuación ni espacios), en la misma área y materia, y en un único contenido de ese año.
 
-Las 194 propuestas por inclusión literal corresponden a contenidos históricos que el diseño nuevo integró en un contenido más amplio (por ejemplo, "Texturas táctiles." dentro de "Texturas visuales/ópticas. Texturas táctiles."). Cada una indica `alcance: "destino-mas-amplio"`. El equipo de área define si el contenido histórico basta para dar por trabajado el destino o si la cobertura es parcial.
+- Se prefiere el año de ubicación histórica. Si no, debe existir un único año posible; si hay varios, la entrada queda pendiente.
+- Las oraciones que terminan en «:» encabezan enumeraciones y no cuentan como contenido.
+- La extracción del documento V2 a veces pegó al texto, sin punto, el encabezado del subeje o dos contenidos consecutivos. Se reconoce solo si el texto V2 se segmenta **exactamente** en oraciones y encabezados de la Matriz histórica de la misma materia.
+- Los casos que este análisis no resuelve se revisan uno a uno en `src/homologacion/propuestas-revisadas.mjs`.
+- Toda propuesta lleva `revision.estado: "propuesta"` y `revision.autor` que comienza con «Claude ·». No tiene efecto en el motor hasta la aprobación de un equipo humano.
+- Cada una de las 568 propuestas de FG Media pasa la validación del motor si se aprueba tal como está.
+
+## Estado de la tabla FG Media al 09/12/2026
+
+| Área | equivalente | desagregado | otro año | parcial | incompatible | dato corrupto | pendiente | Total |
+|---|---|---|---|---|---|---|---|---|
+| Artes | 5 | 2 | 1 | 20 | 21 | 0 | 8 | 57 |
+| Ciencias Naturales | 16 | 8 | 18 | 153 | 0 | 4 | 6 | 205 |
+| Ciencias Sociales | 0 | 27 | 40 | 13 | 0 | 1 | 19 | 100 |
+| Educación Física | 4 | 0 | 2 | 58 | 0 | 0 | 31 | 95 |
+| Lengua y Literatura | 0 | 6 | 13 | 24 | 0 | 1 | 16 | 60 |
+| Lenguas Adicionales | 3 | 19 | 20 | 19 | 0 | 0 | 26 | 87 |
+| Matemática | 0 | 10 | 18 | 11 | 0 | 0 | 4 | 43 |
+| Tecnologías | 7 | 0 | 0 | 24 | 0 | 0 | 0 | 31 |
+| **Total** | **35** | **72** | **112** | **322** | **21** | **6** | **110** | **678** |
+
+Ninguna entrada está aprobada. Las 322 parciales (150 hacia otro año) suman 1.013 asignaciones en las escuelas. Si se aprobaran todas, 80 destinos V2 podrían completarse por conjunto de componentes.
+
+## Tablas independientes de Tutoría y Técnica
+
+Esquema `pci-equivalencias-ambito/1`: mismas decisiones, estados y reglas de aprobación humana. Cada tabla declara `catalogoHistorico` (propio del ámbito) y `catalogoDestino` (FG V2 completo), con sus huellas.
+
+| Tabla | Entradas | Propuestas | Pendientes | Alcance |
+|---|---|---|---|---|
+| Tutoría | 43 | 22 (11 equivalentes, 10 a otro año, 1 parcial) | 21 | Tutoría de matrices de Media hacia Tutoría del catálogo FG V2 |
+| Técnica | 82 | 2 parciales | 80 | Banco técnico ubicado en matrices de Media hacia FG V2 de Media |
+
+- En Tutoría se marcan las ubicaciones fuera de los años que habilitaba el catálogo histórico (1.º y 2.º).
+- En PCI de Técnica el motor conserva cada contenido por identidad de fila fuente (`tec-atom:<especialidad>:<id>:<año>`) y no usa esta tabla. Los 80 pendientes no tienen ninguna oración igual en FG Media: la ausencia de texto igual no prueba falta de correspondencia, y cada equipo decide.
+- BA +15 no traslada históricos (regla vigente) y no tiene tabla.
 
 ## Regeneración
 
 ```bash
 node src/homologacion/generar-tabla.mjs
-node --test tests/homologacion-equivalencias.test.mjs
+node src/homologacion/generar-tablas-ambito.mjs
+node --test tests/homologacion-equivalencias.test.mjs tests/homologacion-ambitos.test.mjs
 ```

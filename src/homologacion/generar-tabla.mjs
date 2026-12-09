@@ -1,8 +1,8 @@
 /**
  * Genera o actualiza data/homologacion/equivalencias-fg-v1.json a partir del
- * inventario de uso. Conserva sin cambios toda entrada ya existente (decisiones,
- * propuestas y aprobaciones). Solo agrega entradas nuevas como pendientes o
- * con propuestas técnicas sin aprobar. Nunca aprueba.
+ * inventario de uso. Conserva sin cambios toda entrada con intervención humana (aprobada,
+ * rechazada o propuesta sin autoría automática). Recalcula las propuestas
+ * técnicas de Claude. Nunca aprueba.
  *
  * Uso: node src/homologacion/generar-tabla.mjs
  */
@@ -14,6 +14,8 @@ import {
   ESQUEMA, AMBITO, VERSION_CATALOGO_HISTORICO, VERSION_CATALOGO_V2,
   huellaCatalogo, claveEquivalencia, validarTabla, resumenTabla
 } from './equivalencias.mjs';
+import { analizarPorOraciones, propuestaPorOraciones, oracionesDeContenido } from './analisis.mjs';
+import { PROPUESTAS_REVISADAS } from './propuestas-revisadas.mjs';
 
 const RAIZ = fileURLToPath(new URL('../../', import.meta.url));
 const TABLA = RAIZ + 'data/homologacion/equivalencias-fg-v1.json';
@@ -35,15 +37,6 @@ const historico = new Map(matrixRows.map(r => [r.id, r]));
 const v2 = new Map(v2FgRows.map(r => [r.id, r]));
 const inventario = JSON.parse(readFileSync(INVENTARIO, 'utf8'));
 const previa = existsSync(TABLA) ? JSON.parse(readFileSync(TABLA, 'utf8')) : null;
-
-/** Destinos V2 del mismo año, área y materia que contienen literalmente el texto histórico. */
-function inclusionLiteral(original, year) {
-  const t = norm(original.text);
-  if (t.split(' ').length < 2) return [];
-  return v2FgRows.filter(r => r.year === year && norm(r.area) === norm(original.area) &&
-    materia(r.subject) === materia(original.subject) && norm(r.text) !== t &&
-    (' ' + norm(r.text) + ' ').includes(' ' + t + ' ')).map(r => r.id);
-}
 
 const grupos = new Map();
 for (const f of inventario.filas) {
@@ -98,23 +91,37 @@ for (const filas of grupos.values()) {
       e.fundamento = 'El diseño de Media no tiene un espacio de ' + areaAgrupamiento + ' en ' + year + '.º año (' + bloqueo.motivo + '). El contenido se conserva como recuperable.';
       e.revision = { estado: 'propuesta', autor: 'Claude · análisis técnico; requiere aprobación del equipo' };
     } else {
-      const incluidos = inclusionLiteral(original, year);
-      for (const id of incluidos) if (!e.candidatos.some(c => c.id === id))
-        e.candidatos.push({ id, origen: 'inclusion-literal', texto: v2.get(id).text });
-      if (incluidos.length === 1) {
-        e.decision = 'equivalente';
-        e.referenceIds = [incluidos[0]];
-        e.fundamento = 'El texto histórico figura completo dentro del contenido V2 del mismo año, área y materia, que lo integra con otro saber afín. El destino es más amplio: requiere confirmar si basta para dar por trabajado el contenido V2 o si corresponde cobertura parcial.';
-        e.alcance = 'destino-mas-amplio';
-        e.revision = { estado: 'propuesta', autor: 'Claude · análisis técnico; requiere aprobación del equipo' };
+      if (!oracionesDeContenido(original.text).length)
+        e.analisis = { tipo: 'solo-encabezado', nota: 'El contenido histórico es solo el encabezado de una enumeración; su alcance depende de los contenidos que la escuela ubicó debajo. Requiere decisión del equipo.' };
+      const analisis = analizarPorOraciones(original, v2FgRows, year, matrixRows);
+      if (analisis?.ambiguo) e.analisis = { tipo: 'oraciones-en-varios-anios', anios: analisis.anios };
+      const propuesta = propuestaPorOraciones(original, analisis, year, v2);
+      if (propuesta) {
+        for (const id of propuesta.referenceIds) if (!e.candidatos.some(c => c.id === id))
+          e.candidatos.push({ id, origen: 'identidad-de-oraciones', texto: v2.get(id).text });
+        Object.assign(e, propuesta);
+        e.revision = { estado: 'propuesta', autor: 'Claude · análisis estructural; requiere aprobación del equipo' };
       }
+    }
+    const revisada = PROPUESTAS_REVISADAS[clave];
+    if (revisada?.decision === 'pendiente' && e.revision.estado === 'pendiente') {
+      e.analisis = { ...(e.analisis || {}), nota: revisada.nota };
+    } else if (revisada && e.revision.estado === 'pendiente') {
+      for (const id of revisada.referenceIds || []) if (!e.candidatos.some(c => c.id === id))
+        e.candidatos.push({ id, origen: 'revision-curricular', texto: v2.get(id)?.text || '' });
+      Object.assign(e, revisada);
+      e.revision = { estado: 'propuesta', autor: 'Claude · revisión curricular; requiere aprobación del equipo' };
     }
     entradas[clave] = e;
   }
 }
 
-// Las entradas existentes prevalecen siempre: nunca se pisan decisiones.
-const finales = { ...entradas, ...(previa?.entradas || {}) };
+// Prevalecen las entradas con intervención humana (aprobadas, rechazadas o
+// propuestas sin autoría automática). Las propuestas técnicas se recalculan.
+const humana = e => ['aprobada', 'rechazada'].includes(e?.revision?.estado) ||
+  (e?.revision?.estado === 'propuesta' && !/^Claude\b/.test(String(e.revision.autor || '')));
+const conservadas = Object.fromEntries(Object.entries(previa?.entradas || {}).filter(([, e]) => humana(e)));
+const finales = { ...entradas, ...conservadas };
 const ordenadas = Object.fromEntries(Object.entries(finales).sort(([, a], [, b]) =>
   a.area.localeCompare(b.area, 'es') || a.year - b.year || String(a.matrixId).localeCompare(String(b.matrixId), 'es', { numeric: true })));
 const tabla = {
