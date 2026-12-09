@@ -8,6 +8,7 @@ import { loadV2ModalProfile } from '../v2-familia/catalogos-modalidad.mjs';
 import { montarAvisoAceptacionV2 } from '../migracion/aviso-aceptacion-v2.mjs';
 import { migrarLegadoFgAV2, materiasMotorMedia } from '../migracion/legado-fg-a-v2.mjs';
 import { cargarContratoEquivalenciasFg, filtrarContratoPorMotor } from '../migracion/contrato-equivalencias-v2.mjs';
+import { conjuntosAcreditables } from '../migracion/partes-historicas-v2.mjs';
 import { localizarRecursos } from './recursos.mjs';
 import * as pvfMedia from './pvf-media.mjs';
 import * as mediaCierre from './media-cierre.mjs';
@@ -213,7 +214,7 @@ export async function cargarAplicacionV2({ contexto, estadoInicial = null, vista
       fuenteLegado: fuenteLegado === null ? null : copiar(fuenteLegado),
       matrixRows: copiar(matrixRows), vista, volver: volver.href, alGuardarBorrador,
       incorporarFgAsignada: media && contexto.incorporarFgAsignada === true,
-      migracion: { montarAvisoAceptacionV2, migrarLegadoFgAV2, materiasMotorMedia, cargarContratoEquivalenciasFg, filtrarContratoPorMotor },
+      migracion: { montarAvisoAceptacionV2, migrarLegadoFgAV2, materiasMotorMedia, cargarContratoEquivalenciasFg, filtrarContratoPorMotor, conjuntosAcreditables },
       pvfMedia: media ? pvfMedia : null,
       mediaCierre: media ? mediaCierre : null,
       mediaIntegracion: media ? mediaIntegracion : null,
@@ -240,7 +241,18 @@ export async function cargarAplicacionV2({ contexto, estadoInicial = null, vista
           'row.insertBefore(b,print?.parentElement===row?print:null);',
           'la navegación de carga docente V31');
       }
+      if(media && modules[index].modulo==='v91-coverage-core'){
+        // No cambiar vendor: extender únicamente la vista de Media. Los
+        // conjuntos cuentan en agregaciones de grupos, nunca en un plan por
+        // contenidos ubicados fuera del plan ni en un año diferente.
+        scriptSource=reemplazarUnaVez(scriptSource,'if(direct&&(!year||direct.year===Number(year)))return[direct];','if(direct)return(!year||direct.year===Number(year))?[direct]:[];','la procedencia anual del ID oficial');
+        scriptSource=reemplazarUnaVez(scriptSource,'function fgCoverageAgainstUniverse(group,ids=[],universe=[]){','function fgCoverageAgainstUniverse(group,ids=[],universe=[],scopeGroups=null){','la cobertura conjunta por ámbito');
+        scriptSource=reemplazarUnaVez(scriptSource,'      if(other.length)offLevel.add(id);else unmatched.add(id);\n    }\n\n    const bySubject={};','      if(other.length)offLevel.add(id);else unmatched.add(id);\n    }\n    if(scopeGroups)for(const id of window.PCIHomologacionCobertura?.ids(scopeGroups,universe)||[]){const row=universe.find(x=>x.id===id);if(row)used.set(id,row);}\n\n    const bySubject={};','la cobertura conjunta de agrupamientos');
+        scriptSource=reemplazarUnaVez(scriptSource,'return fgCoverageAgainstUniverse(group,unionIds(groups),universeForGroups(groups));','return fgCoverageAgainstUniverse(group,unionIds(groups),universeForGroups(groups),groups);','la unión de partes del mismo ámbito');
+        scriptSource=reemplazarUnaVez(scriptSource,'    const universe=(rows||[]).filter(x=>x._area===areaKey(area));\n    const used=new Map();','    const universe=(rows||[]).filter(x=>x._area===areaKey(area));\n    const used=new Map();\n    for(const id of window.PCIHomologacionCobertura?.ids(relevant,universe)||[]){const row=universe.find(x=>x.id===id);if(row)used.set(id,row);}','la cobertura conjunta de trayectoria');
+      }
       if (media && modules[index].modulo === manifest.fase2) {
+        scriptSource=reemplazarUnaVez(scriptSource,'    const metric=core.trajectoryCoverage(a,gs);','    for(const id of window.PCIHomologacionCobertura?.ids(gs,official)||[])if(officialIds.has(id))used.add(id);\n    const metric=core.trajectoryCoverage(a,gs);','la cobertura conjunta en el encabezado FG');
         scriptSource = reemplazarUnaVez(scriptSource,
           "function toggleElective(id){const g=gb(id);if(!g||!['laboratorio','taller'].includes(g.type))return;if(!canEditGroup(g))return toast('Este espacio está en modo consulta.',true);if(g.data.elective){if(g.data.twin&&Object.values(g.data.twin).some(v=>String(v||'').trim())&&!confirm('Quitar la electividad eliminará el desarrollo propio de la opción B. ¿Continuar?'))return;g.data.elective=false;delete g.data.twin;toast('El espacio volvió a ser una propuesta única.')}else{g.data.elective=true;g.data.twin={name:`${g.data.name||g.name} · Opción B`,context:'',practice:'',synopsis:'',door:'',plans:''};toast('Se creó el mellizo electivo. Comparte objetivos y contenidos con la opción A.')}save();renderGroups()}",
           "function toggleElective(id){const g=gb(id);if(!g||!['laboratorio','taller'].includes(g.type))return;if(!canEditGroup(g))return toast('Este espacio está en modo consulta.',true);if(!window.PCIMediaIntegracion?.setElectivity(id,!g.data.elective))return;toast(g.data.elective?'Opción B disponible; se conserva su desarrollo anterior.':'Espacio obligatorio; la opción B queda resguardada.');save();renderGroups()}",

@@ -8,6 +8,8 @@
  * v38-phase2-workspace lee plansBimestrales en ese mismo objeto persistido.
  */
 
+import { materializarPartesHistoricas } from './partes-historicas-v2.mjs';
+
 const VERSION = 'legado-fg-v2/1';
 const SOCIALES_TERCERO = new Set(['socialA-c5', 'socialA-c6', 'socialB-c5', 'socialB-c6']);
 const objeto = valor => valor !== null && typeof valor === 'object' && !Array.isArray(valor);
@@ -125,6 +127,12 @@ function adaptarContenidosDePlanes(grupo) {
       equivalencias.get(clave).add(idV2);
     }
   }
+  for(const parte of (grupo.homologacionesParciales||[])){
+    if(!idsV2.has(parte.id))continue;
+    const clave=String(parte.matrixId);
+    if(!equivalencias.has(clave))equivalencias.set(clave,new Set());
+    equivalencias.get(clave).add(parte.id);
+  }
   return { ...grupo, plansBimestrales: grupo.plansBimestrales.map(plan => {
     if (!objeto(plan) || !Array.isArray(plan.contentIds)) return plan;
     const seleccionados = new Set();
@@ -207,10 +215,12 @@ export function aplicarMigracionEnEstadoV2(estadoV2, resultadoMigracion) {
     mapa.placements[slot] = resultado.placements[slot];
     if (resultado.placements[slot].length) cambioComposicion = true;
     // No añadir { data: grupo }: V2 construye ese descriptor al leer el estado.
+    materializarPartesHistoricas(grupo,slot,mapa.phase2V28.customContents);
     mapa.phase2V28.groups[slot] = adaptarContenidosDePlanes(grupo);
   }
 
   if (cambioComposicion) mapa.valid = false;
-  mapa.migracionLegado = { version: VERSION, fecha: resultado.fecha, resumen: resultado.resumen };
+  mapa.migracionLegado = { version: VERSION, fecha: resultado.fecha, resumen: resultado.resumen,
+    ...(resultado.registroHomologacion?{registroHomologacion:resultado.registroHomologacion}:{}) };
   return nuevoEstado;
 }

@@ -14,10 +14,11 @@ export function recuperarDiagnosticoHistorico(estado, propuesta, revision) {
   const marcador = mapa.migracionLegado?.resumen || {};
   const lista = v => Array.isArray(v) ? v : [];
   const num = v => Number.isFinite(Number(v)) && Number(v) >= 0 ? Number(v) : 0;
-  const pendientes = lista(propuesta?.pendientes);
-  const sinUbicar = lista(propuesta?.sinUbicar);
+  const registro=mapa.migracionLegado?.registroHomologacion;
+  const pendientes = lista(registro?.pendientes??propuesta?.pendientes);
+  const sinUbicar = lista(registro?.sinUbicar??propuesta?.sinUbicar);
   const conflictos = lista(mapa.conflictos);
-  const omitidosVacios = lista(propuesta?.omitidosVacios);
+  const omitidosVacios = lista(registro?.omitidosVacios??propuesta?.omitidosVacios);
   const grupos = Object.entries(mapa.phase2V28?.groups || {})
     .filter(([, g]) => g?.origen === 'pci-anterior' && g?.legacyGroupId != null)
     .map(([slot, g]) => ({
@@ -26,8 +27,8 @@ export function recuperarDiagnosticoHistorico(estado, propuesta, revision) {
       asignacionesContenidos: lista(g.contents).length,
       ids: lista(g.contents)
     }));
-  const fuenteDisponible = !!propuesta && typeof propuesta === 'object';
-  const r = propuesta?.resumen || marcador;
+  const fuenteDisponible = !!registro || !!propuesta && typeof propuesta === 'object';
+  const r = registro ? marcador : propuesta?.resumen || marcador;
   return {
     ...revision,
     puedeAceptar: false,
@@ -256,7 +257,7 @@ export function montarAvisoAceptacionV2({ host, getState, applyState,
         : item.grupo?.name || 'Espacio con trabajo previo', reason: item.motivo }));
     const describe = item => ({
       name: [item.area, item.anio ? 'Año '+item.anio : '', item.slot,
-        item.matrixId ? 'ID '+item.matrixId : '',
+        item.matrixId ? 'ID '+item.matrixId : '', item.estado==='parcial'?'Cobertura parcial (contenido histórico)':item.estado==='recuperable'?'Recuperable':'',
         item.grupoOriginal?.name || item.textoOriginal || item.materia || 'Elemento anterior']
         .filter(Boolean).join(' · '),
       reason: [item.motivo, ...(Array.isArray(item.referenciasSugeridas) ? item.referenciasSugeridas.map(r =>

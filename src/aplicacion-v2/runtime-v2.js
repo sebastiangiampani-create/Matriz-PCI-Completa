@@ -233,14 +233,18 @@
     return snapshot();
   }
 
+  let contratoCobertura=null;
+  window.PCIHomologacionCobertura=Object.freeze({ids:(grupos,universo)=>config.modelo==='media'&&contratoCobertura
+    ?config.migracion.conjuntosAcreditables({mapa:state.maps[state.active],grupos,universo,contrato:contratoCobertura}):[]});
   async function propuestaConContrato(source,rows){
     await window.PCIPhase2V28.loadCurriculum();
     const effective=window.PCIPhase2V28.getFGCatalog();
     const subjects=config.modelo==='media'?config.migracion.materiasMotorMedia(DATA):window.__V2_MODAL.subjects;
     // Sólo la tabla FG Media revisada. Técnica y BA +15 NO consumen esta tabla.
     const mappings=config.modelo==='media'
-      ? config.migracion.filtrarContratoPorMotor(await config.migracion.cargarContratoEquivalenciasFg({matrixRows:rows}),effective)
+      ? config.migracion.filtrarContratoPorMotor(await config.migracion.cargarContratoEquivalenciasFg({matrixRows:rows,legacyState:source}),effective)
       : {};
+    contratoCobertura=config.modelo==='media'?mappings:null;
     return config.migracion.migrarLegadoFgAV2({legacyState:source,matrixRows:rows,v2FgRows:effective,
       model:{model:config.modelo,subjects},orientationId:track,...mappings});
   }
@@ -260,6 +264,7 @@
       notice.preparar(proposal);
       return copy(proposal);
     } catch (error) {
+      contratoCobertura=null;
       if (seq === migrationSequence) notice.error(String(error.message || error));
       return null;
     }

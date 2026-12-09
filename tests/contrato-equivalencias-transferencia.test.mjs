@@ -21,7 +21,8 @@ const tabla=entries=>({schema:'pci-equivalencias-fg/1',ambito:'fg-media',catalog
 const adapter={validarTabla:async()=>true,aEquivalenciasAprobadas:t=>Object.fromEntries(Object.entries(t.entradas)
  .filter(([,e])=>['equivalente','desagregado'].includes(e.decision)&&e.revision.estado==='aprobada').map(([k,e])=>[k,mapping(e)])),
  contenidosNoTransferibles:t=>Object.values(t.entradas).filter(e=>['sin-correspondencia','incompatible-estructural','dato-corrupto'].includes(e.decision)),
- equivalenciasOtroAnio:t=>Object.values(t.entradas).filter(e=>e.decision==='equivalente-otro-anio'&&e.revision.estado==='aprobada')};
+ equivalenciasOtroAnio:t=>Object.values(t.entradas).filter(e=>e.decision==='equivalente-otro-anio'&&e.revision.estado==='aprobada'),
+ equivalenciasParciales:t=>Object.values(t.entradas).filter(e=>e.decision==='equivalente-parcial'&&e.revision.estado==='aprobada'),conjuntosDeCobertura:()=>[]};
 const prepare=(entries,a=adapter)=>prepararContratoEquivalencias({tabla:tabla(entries),matrixRows,v2FgRows,adapter:a});
 const args=(extra={})=>({legacyState:{areas:{[area]:{groups:[{id:'g1',level:1,name:'Troncal',items:[matrixId]}]}}},
  matrixRows,v2FgRows,model:{model:'media',subjects:[{id:'fg-1-matematica',name:subject,year:1,origin:'FG'}]},orientationId:'Comunicación',...extra});

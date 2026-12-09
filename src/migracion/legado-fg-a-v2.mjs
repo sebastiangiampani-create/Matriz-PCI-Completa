@@ -21,6 +21,8 @@
 import { analyzeAutomaticFgMatches } from '../integracion-curricular/auto-homologacion-fg.js';
 import { mappingKey } from '../integracion-curricular/homologaciones.js';
 import { matchMatrixToV2Fg } from '../integracion-curricular/catalogos.js';
+import { resolverEquivalenciaAmbito } from './contrato-equivalencias-v2.mjs';
+import { idParcialHistorico } from './partes-historicas-v2.mjs';
 
 const copiar = valor => valor === undefined ? null : JSON.parse(JSON.stringify(valor));
 const lista = valor => Array.isArray(valor) ? valor : [];
@@ -215,12 +217,12 @@ function distribuir({ tipo, fila, anio, grupos }) {
  * @returns {{placements:object,groups:object,pendientes:Array,sinUbicar:Array,omitidosVacios:Array,socialOption:string|null,resumen:object}}
  */
 export function migrarLegadoFgAV2({
-  legacyState, matrixRows, v2FgRows, approvedMappings = {}, decisionesNoTransferibles = {}, equivalenciasOtroAnio = {}, model, orientationId
+  legacyState, matrixRows, v2FgRows, approvedMappings = {}, decisionesNoTransferibles = {}, equivalenciasOtroAnio = {}, equivalenciasParciales = {}, conjuntosDeCobertura = [], historicosAmbito = {}, decisionesAmbito = {}, model, orientationId
 }) {
   if (!objeto(legacyState?.areas) || !Array.isArray(matrixRows) || !Array.isArray(v2FgRows)) {
     throw new TypeError('Se requieren áreas históricas y ambos catálogos completos.');
   }
-  if (!objeto(approvedMappings)||!objeto(decisionesNoTransferibles)||!objeto(equivalenciasOtroAnio)) throw new TypeError('Homologaciones inválidas.');
+  if (![approvedMappings,decisionesNoTransferibles,equivalenciasOtroAnio,equivalenciasParciales,historicosAmbito,decisionesAmbito].every(objeto)||!Array.isArray(conjuntosDeCobertura)) throw new TypeError('Homologaciones inválidas.');
   for(const key of Object.keys(decisionesNoTransferibles)){
     const d=decisionesNoTransferibles[key];
     if(!objeto(d)||d.revision?.estado!=='aprobada'||!['sin-correspondencia','incompatible-estructural','dato-corrupto'].includes(d.decision)||mappingKey(d.area,d.year,d.matrixId)!==key||Object.hasOwn(approvedMappings,key))
@@ -230,9 +232,18 @@ export function migrarLegadoFgAV2({
     if(!objeto(e)||e.revision?.estado!=='aprobada'||e.decision!=='equivalente-otro-anio'||mappingKey(e.area,e.year,e.matrixId)!==key||Object.hasOwn(approvedMappings,key)||Object.hasOwn(decisionesNoTransferibles,key)||!Number.isInteger(e.anioDestino)||e.anioDestino<1||e.anioDestino>5||e.anioDestino===e.year)
       throw new TypeError('Equivalencia de otro año incompatible: '+key);
   }
+  for(const [key,e] of Object.entries(equivalenciasParciales)){
+    if(!objeto(e)||e.revision?.estado!=='aprobada'||e.decision!=='equivalente-parcial'||mappingKey(e.area,e.year,e.matrixId)!==key||Object.hasOwn(approvedMappings,key)||Object.hasOwn(decisionesNoTransferibles,key)||Object.hasOwn(equivalenciasOtroAnio,key))
+      throw new TypeError('Equivalencia parcial incompatible: '+key);
+  }
+  for(const [key,e] of Object.entries(decisionesAmbito)){
+    if(!objeto(e)||e.revision?.estado!=='aprobada'||mappingKey(e.area,e.year,e.matrixId)!==key||!['tutoria','tecnica'].includes(e.ambito)||!['equivalente','desagregado','equivalente-otro-anio','equivalente-parcial','sin-correspondencia','incompatible-estructural','dato-corrupto'].includes(e.decision)||Object.hasOwn(approvedMappings,key)||Object.hasOwn(decisionesNoTransferibles,key)||Object.hasOwn(equivalenciasOtroAnio,key)||Object.hasOwn(equivalenciasParciales,key))
+      throw new TypeError('Decisión de ámbito incompatible: '+key);
+  }
   if (!String(orientationId ?? '').trim()) throw new TypeError('Falta la orientación del PCI.');
   const tipo = typeof model === 'string' ? model : (model?.model ?? model?.type);
   if (!['media', 'tecnica', 'ba15'].includes(tipo)) throw new TypeError('Modelo V2 no reconocido.');
+  if(tipo!=='media'&&[approvedMappings,decisionesNoTransferibles,equivalenciasOtroAnio,equivalenciasParciales,decisionesAmbito,historicosAmbito].some(x=>Object.keys(x).length))throw new TypeError('Las tablas FG Media y sus ámbitos no se usan para Técnica ni BA +15');
   const modelo = { tipo, subjects: copiar(lista(objeto(model) ? model.subjects : null)) };
   const origen = copiar(legacyState);
   const matriz = copiar(matrixRows);
@@ -241,6 +252,7 @@ export function migrarLegadoFgAV2({
   const placements = {}, groups = {}, pendientes = [], sinUbicar = [], omitidosVacios = [];
   let socialOption = null;
   const indiceMatriz = new Map(matriz.map(x => [String(x.id), x]));
+  const ambitos=new Map(Object.entries(historicosAmbito).flatMap(([ambito,rows])=>lista(rows).map(r=>[String(r.id),{ambito,row:r}])));
   const areasAnalisis = {};
   for (const [area, bloque] of Object.entries(origen.areas)) {
     areasAnalisis[area] = { groups: lista(bloque?.groups).filter(objeto) };
@@ -328,20 +340,70 @@ export function migrarLegadoFgAV2({
         const materias = materiasExactas({
           grupo, anio, area, modelo, catalogoHistorico: indiceMatriz, catalogoV2: v2
         });
-        const contenidos = [], origenesContenido = {}, contenidosOtroAnio = [];
+        const contenidos = [], origenesContenido = {}, contenidosOtroAnio = [], homologacionesParciales=[];
         for (const matrixId of [...new Set(lista(grupo.items).map(String))]) {
           const clave = JSON.stringify([area, String(grupo.id ?? ''), anio, matrixId]);
           const hallazgo = coincidencias.get(clave);
-          const original = indiceMatriz.get(matrixId) || null;
+          const banco=ambitos.get(matrixId),esAmbito=/^(tutoria-|tec-)/.test(matrixId);
+          const original = esAmbito ? banco?.row??null : indiceMatriz.get(matrixId) || null;
           const keyOrigen=mappingKey(original?.area||area,anio,matrixId);
           const keyContenedor=mappingKey(area,anio,matrixId);
-          const noTransferible=decisionesNoTransferibles[keyOrigen]||decisionesNoTransferibles[keyContenedor];
+          const ambitoDecision=esAmbito&&banco&&decisionesAmbito[keyOrigen];
+          const noTransferible=esAmbito
+            ? ambitoDecision&&['sin-correspondencia','incompatible-estructural','dato-corrupto'].includes(ambitoDecision.decision)?ambitoDecision:null
+            : decisionesNoTransferibles[keyOrigen]||decisionesNoTransferibles[keyContenedor];
           if(noTransferible){
             pendientes.push({tipo:'contenido',area,anio,slot,grupoId:String(grupo.id??''),
               matrixId,textoOriginal:original?.text??null,contenidoOriginal:original?copiar(original):null,
               estado:'recuperable',motivo:noTransferible.fundamento||noTransferible.decision,
               decision:noTransferible.decision,revision:copiar(noTransferible.revision),
               referenciasSugeridas:[],valorOriginal:matrixId});
+            continue;
+          }
+          // Resolver los bancos ajenos exclusivamente mediante su adaptador.
+          // Una parte aprobada nunca cae al cruce directo/exacto ni al de otro año.
+          const parcial=esAmbito?(ambitoDecision?.decision==='equivalente-parcial'?ambitoDecision:null):equivalenciasParciales[keyOrigen];
+          let fromAmbito=null;
+          if(ambitoDecision&&ambitoDecision.ambito===banco?.ambito)
+            fromAmbito=resolverEquivalenciaAmbito(ambitoDecision,original,v2);
+          if(parcial){
+            let resolved=fromAmbito;
+            if(!esAmbito){
+              const year=parcial.anioDestino??parcial.year,ids=lista(parcial.referenceIds),full=lista(parcial.destinosCompletos);
+              const targetKey=mappingKey(parcial.area,year,matrixId);
+              const m={status:'approved',area:parcial.area,year,matrixId,referenceIds:ids,referenceVersion:'fg-sec-aprende-v2/1',reason:parcial.fundamento,reviewer:parcial.revision.equipo};
+              const r=matchMatrixToV2Fg({matrixRows:matriz,v2FgRows:v2,contentId:matrixId,level:year,area:parcial.area,approvedMappings:{[targetKey]:m}});
+              if(r.status==='matched'&&r.approved===true&&full.length<ids.length&&new Set(full).size===full.length&&full.every(id=>ids.includes(id)))
+                resolved={year,references:r.references,completos:r.references.filter(x=>full.includes(x.id))};
+            }
+            const complete=resolved?.completos||[],refs=resolved?.references||[],partialIds=refs.map(x=>x.id).filter(id=>!complete.some(r=>r.id===id));
+            const canKeep=!!resolved&&!!texto(original?.text)&&partialIds.length>0&&!!String(grupo.id??'').trim();
+            if(canKeep){
+              for(const r of complete){if(!contenidos.includes(r.id))contenidos.push(r.id);(origenesContenido[r.id]||=[]).push(matrixId);}
+              if(resolved.year!==anio&&complete.length)contenidosOtroAnio.push({matrixId,anioContenido:resolved.year,ids:complete.map(x=>x.id)});
+              homologacionesParciales.push({id:idParcialHistorico(slot,grupo.id,matrixId),key:keyOrigen,matrixId,areaAgrupamiento:area,
+                anioOrigen:anio,anioDestino:resolved.year,textoOriginal:original.text,contenidoOriginal:copiar(original),referenciasParciales:partialIds,
+                destinosCompletos:complete.map(x=>x.id),decision:copiar(parcial)});
+            }
+            pendientes.push({tipo:'contenido',area,anio,slot,grupoId:String(grupo.id??''),matrixId,
+              textoOriginal:original?.text??null,contenidoOriginal:original?copiar(original):null,
+              estado:canKeep?'parcial':'recuperable',decision:'equivalente-parcial',revision:copiar(parcial.revision),
+              motivo:canKeep?'Se conserva el texto histórico como parte propia; sólo los destinos completos explícitos acreditan cobertura.':'La parte no tiene destino u origen íntegro en este motor; se conserva para revisión.',
+              referenciasSugeridas:copiar(parcial.referenceIds),destinosCompletos:complete.map(x=>x.id),anioDestino:parcial.anioDestino??anio});
+            continue;
+          }
+          if(esAmbito){
+            // Las tablas de Técnica aquí son para banco técnico usado en Media.
+            // No se convierten en equivalencias de una especialidad técnica V2.
+            if(fromAmbito&&tipo==='media'){
+              for(const r of fromAmbito.references){if(!contenidos.includes(r.id))contenidos.push(r.id);(origenesContenido[r.id]||=[]).push(matrixId);}
+              if(fromAmbito.year!==anio)contenidosOtroAnio.push({matrixId,anioContenido:fromAmbito.year,ids:fromAmbito.references.map(x=>x.id)});
+            }else{
+              pendientes.push({tipo:'contenido',area,anio,slot,grupoId:String(grupo.id??''),matrixId,
+                textoOriginal:original?.text??null,contenidoOriginal:original?copiar(original):null,
+                estado:'recuperable',motivo:'El contenido pertenece a otro banco curricular. Requiere decisión del ámbito o correspondencia nativa de la especialidad.',
+                referenciasSugeridas:[],valorOriginal:matrixId,ambito:banco?.ambito??(matrixId.startsWith('tec-')?'tecnica':'tutoria')});
+            }
             continue;
           }
           const cross=equivalenciasOtroAnio[keyOrigen];
@@ -401,7 +463,8 @@ export function migrarLegadoFgAV2({
           // No cuentan en este nivel; solo cuentan si también se ubican en su nivel.
           contenidosOtroAnio,
           materiasOtroAnio: copiar(materias.otrosAnios),
-          grupoOriginal: copiar(grupo)
+          grupoOriginal: copiar(grupo),
+          ...(homologacionesParciales.length?{homologacionesParciales}:{})
         };
         ubicadosOk.push(slot);
       }
@@ -422,7 +485,8 @@ export function migrarLegadoFgAV2({
     agrupamientosVaciosOmitidos: omitidosVacios.length,
     planesPlantillaOmitidos: omitidosVacios.reduce((s, x) => s + x.planesPlantilla, 0),
     contenidosDirectos: Object.values(groups).reduce((s, g) =>
-      s + new Set(Object.values(g.origenesContenido).flat()).size, 0),
+      s + new Set(Object.values(g.origenesContenido).flat().filter(id=>!lista(g.homologacionesParciales).some(p=>p.matrixId===id))).size, 0),
+    contenidosParciales: Object.values(groups).reduce((s,g)=>s+lista(g.homologacionesParciales).length,0),
     contenidosV2: Object.values(groups).reduce((s, g) => s + g.contents.length, 0),
     contenidosDeOtroAnio: Object.values(groups).reduce((s, g) => s + g.contenidosOtroAnio.length, 0),
     contenidosPendientes: pendientes.filter(x => x.tipo === 'contenido').length + contenidosPendientesDeGrupos,
@@ -433,5 +497,6 @@ export function migrarLegadoFgAV2({
     socialOption,
     aprobacionesAutomaticasNuevas: 0
   };
-  return { placements, groups, pendientes, sinUbicar, omitidosVacios, socialOption, resumen };
+  const registroHomologacion={schema:'pci-registro-homologacion/1',conjuntosDeCobertura:copiar(conjuntosDeCobertura),pendientes:copiar(pendientes),sinUbicar:copiar(sinUbicar),omitidosVacios:copiar(omitidosVacios)};
+  return { placements, groups, pendientes, sinUbicar, omitidosVacios, socialOption, resumen, registroHomologacion };
 }
