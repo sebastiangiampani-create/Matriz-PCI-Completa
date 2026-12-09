@@ -164,7 +164,7 @@ test('Rehomologación: reversión solo si lo agregado sigue intacto', async () =
   Object.values(editado.maps[ORI].phase2V28.groups)[0].plansBimestrales[1].contentIds = [];
   const tras = revertirRehomologacion({ estado: editado, ids: [op2], fecha: FECHA });
   assert.deepEqual(tras.revertidas, []);
-  assert.match(tras.rechazadas[0].motivo, /modificó después/);
+  assert.match(tras.rechazadas[0].motivo, /cambió después/);
   const total = revertirRehomologacion({ estado: r.estadoV2, ids: [op1, op2], fecha: FECHA });
   const g0 = Object.values(s0.maps[ORI].phase2V28.groups)[0], g1 = Object.values(total.estadoV2.maps[ORI].phase2V28.groups)[0];
   assert.deepEqual(g1.contents, g0.contents);
@@ -196,9 +196,10 @@ test('Rehomologación: respeta cambios de la escuela y otros mapas', async () =>
   const gr = Object.values(retiro.maps[ORI].phase2V28.groups)[0];
   gr.contents = gr.contents.filter(x => x !== e.referenceIds[0]);
   gr.origenesContenido = { [e.referenceIds[0]]: ['otro-origen'] };
+  // Sin sustituto disponible no hay operación: el ID histórico sigue pendiente (regresión 2).
   const rev2 = prepararRehomologacion({ estado: retiro, propuesta });
-  assert.deepEqual(rev2.operaciones[0].agregar, []);
-  assert.deepEqual(rev2.operaciones[0].retirados, [e.referenceIds[0]]);
+  assert.equal(rev2.operaciones.length, 0);
+  assert.match(rev2.observaciones.find(o => o.origen === e.matrixId).motivo, /retirado por la escuela/);
 });
 
 test('Rehomologación: Técnica y BA +15 no consumen la tabla FG de Media', async () => {

@@ -9,9 +9,12 @@
  *   del ID histórico en los planes que todavía lo seleccionan.
  * - Respeta lo que la escuela cambió después: un destino retirado no se
  *   repone, un destino ya presente no se duplica, un plan que no selecciona el
- *   ID histórico no se toca.
+ *   ID histórico no se toca. Si la escuela retiró algún destino, el ID
+ *   histórico se conserva en el plan como pendiente; si no queda ningún
+ *   sustituto disponible, no se propone la operación.
  * - Vista previa → aplicación atómica con control de concurrencia → registro
- *   de operaciones → reversión por operación si nada cambió después.
+ *   de las incorporaciones efectivas y de la huella completa de cada parte →
+ *   reversión por operación solo si nada que dependa de ella cambió después.
  */
 import { materializarPartesHistoricas } from './partes-historicas-v2.mjs';
 
@@ -49,6 +52,10 @@ function origenesRepresentados(grupo) {
 }
 
 const huella = x => canon(x);
+
+/** Reemplaza el origen por sus destinos; si `conservar`, el ID histórico sigue como pendiente. */
+const reemplazar = (antes, origen, nuevos, conservar) =>
+  unicos(antes.flatMap(x => x === origen ? [...(conservar ? [origen] : []), ...nuevos] : [x]));
 
 /**
  * Vista previa. `propuesta` es el resultado de migrarLegadoFgAV2 con la tabla
@@ -98,14 +105,21 @@ export function prepararRehomologacion({ estado, propuesta, slotPermitido = () =
         fila = candidata;
       }
       const nuevosIds = [...agregar, ...destinosCompletos.filter(d => grupo.contents.includes(d)), ...(parte ? [parte.id] : [])];
+      if (!nuevosIds.length) {
+        // La escuela retiró el destino y no hay sustituto: el ID histórico queda pendiente.
+        observaciones.push({ slot, origen, motivo: 'El destino fue retirado por la escuela y no hay sustituto disponible; el contenido histórico sigue pendiente' });
+        continue;
+      }
+      const conservaOrigen = retirados.length > 0;
       const planes = arr(grupo.plansBimestrales).map((plan, indice) => {
         const antes = arr(plan?.contentIds).map(String);
         if (!antes.includes(origen)) return null;
-        const despues = unicos(antes.flatMap(x => x === origen ? nuevosIds : [x]));
+        const despues = reemplazar(antes, origen, nuevosIds, conservaOrigen);
         return { indice, numero: plan?.number ?? indice + 1, antes, despues };
       }).filter(Boolean);
-      operaciones.push({ id, slot, origen, destinosCompletos, agregar, retirados, nuevos: nuevosIds, parte: parte ? clone(parte) : null, fila: fila ? clone(fila) : null, planes,
-        etiqueta: (parte ? 'Conservar parte histórica ' : 'Incorporar ') + origen + ' → ' + [...agregar, ...(parte ? [parte.id] : [])].join(', ') });
+      operaciones.push({ id, slot, origen, destinosCompletos, agregar, retirados, conservaOrigen, nuevos: nuevosIds, parte: parte ? clone(parte) : null, fila: fila ? clone(fila) : null, planes,
+        etiqueta: (parte ? 'Conservar parte histórica ' : 'Incorporar ') + origen + ' → ' + [...agregar, ...(parte ? [parte.id] : [])].join(', ') +
+          (conservaOrigen ? ' (se conserva el ID histórico como pendiente: la escuela retiró ' + retirados.join(', ') + ')' : '') });
     }
   }
   return { schema: ESQUEMA_REHOMOLOGACION, operaciones, observaciones, snapshot: canon(estado),
@@ -131,11 +145,15 @@ export function aplicarRehomologacion({ estado, revision, seleccion, fecha }) {
     const g = mapa.phase2V28.groups[op.slot];
     if (!g || !Array.isArray(g.contents)) throw Error('El espacio ' + op.slot + ' cambió; no se aplicó nada.');
     if (ledger[op.id] && !ledger[op.id].revertida) throw Error('Operación ya aplicada; no se aplicó nada.');
-    for (const d of op.agregar) if (!g.contents.includes(d)) g.contents.push(d);
+    if (!arr(op.nuevos).length) throw Error('Operación sin destino disponible para ' + op.origen + '; no se aplicó nada.');
+    // Solo se registra lo que esta operación incorporó de verdad: si otra
+    // operación ya agregó el mismo destino, la dependencia queda compartida.
+    const incorporados = [], clavesCreadas = [];
+    for (const d of op.agregar) if (!g.contents.includes(d)) { g.contents.push(d); incorporados.push(d); }
     g.origenesContenido ??= {};
     for (const d of op.destinosCompletos) {
       if (op.retirados.includes(d)) continue;
-      g.origenesContenido[d] ??= [];
+      if (!Object.hasOwn(g.origenesContenido, d)) { g.origenesContenido[d] = []; clavesCreadas.push(d); }
       if (!g.origenesContenido[d].includes(op.origen)) g.origenesContenido[d].push(op.origen);
     }
     if (op.parte) {
@@ -154,46 +172,118 @@ export function aplicarRehomologacion({ estado, revision, seleccion, fecha }) {
       const plan = g.plansBimestrales?.[pl.indice];
       const antes = arr(plan?.contentIds).map(String);
       if (!plan || !antes.includes(op.origen)) throw Error('Un plan de ' + op.slot + ' cambió; no se aplicó nada.');
-      const despues = unicos(antes.flatMap(x => x === op.origen ? op.nuevos : [x]));
+      const despues = reemplazar(antes, op.origen, op.nuevos, !!op.conservaOrigen);
       plan.contentIds = despues;
       planes.push({ indice: pl.indice, numero: pl.numero, antes, despues });
     }
-    ledger[op.id] = { fecha, orden: Object.keys(ledger).length, slot: op.slot, origen: op.origen, agregados: [...op.agregar],
-      destinos: [...op.destinosCompletos], parte: op.parte ? op.parte.id : null, planes, revertida: false };
+    // Orden único y creciente: una operación revertida y reaplicada no comparte
+    // su número con otra, y la reversión inversa sigue siendo exacta.
+    const orden = Math.max(-1, ...Object.values(ledger).map(e => Number(e.orden) || 0)) + 1;
+    const anterior = ledger[op.id] ? (({ historial, ...e }) => e)(ledger[op.id]) : null;
+    ledger[op.id] = { fecha, orden, slot: op.slot, origen: op.origen, agregados: [...op.agregar],
+      incorporados, clavesCreadas, destinos: op.destinosCompletos.filter(d => !op.retirados.includes(d)),
+      conservaOrigen: !!op.conservaOrigen, parte: op.parte ? op.parte.id : null,
+      huellaFila: op.parte ? huella(op.fila) : null, huellaParte: op.parte ? huella(op.parte) : null,
+      planes, retenidos: { contenidos: [], claves: [] }, revertida: false,
+      ...(anterior ? { historial: [...arr(ledger[op.id].historial), anterior] } : {}) };
   }
   return { estadoV2: siguiente, aplicadas: ops.length };
 }
 
+/** IDs usados por todos los planes vigentes de un grupo (con planes simulados opcionales). */
+function idsEnPlanes(g, reemplazos = new Map()) {
+  const s = new Set();
+  arr(g?.plansBimestrales).forEach((plan, i) => {
+    for (const id of reemplazos.has(i) ? reemplazos.get(i) : arr(plan?.contentIds)) s.add(String(id));
+  });
+  return s;
+}
+
 /**
- * Reversión de operaciones registradas. Solo se revierte si lo agregado sigue
- * intacto (la escuela no lo usó ni lo editó); si no, se informa y no se toca.
+ * ¿Lo incorporó la rehomologación? Una operación vigente que lo incorporó, o
+ * una ya revertida que lo dejó retenido porque otra homologación lo usaba.
+ */
+function propioDeRehomologacion(ledger, slot, d, tipo) {
+  return Object.values(ledger).some(e => e.slot === slot && (
+    (!e.revertida && arr(tipo === 'contenidos' ? e.incorporados : e.clavesCreadas).includes(d)) ||
+    (e.revertida && arr(e.retenidos?.[tipo]).includes(d))));
+}
+
+/**
+ * Reversión de operaciones registradas. Se revierte solo si:
+ * - los planes registrados siguen como los dejó la operación;
+ * - lo incorporado sigue presente y cada parte conserva su huella completa;
+ * - ningún plan vigente (de cualquier espacio) usa lo que se retiraría.
+ * Un destino que otra homologación vigente también usa se conserva.
+ * Cada operación se evalúa entera antes de tocar nada.
  */
 export function revertirRehomologacion({ estado, ids, fecha }) {
   const siguiente = clone(estado), mapa = mapaActivo(siguiente);
   const ledger = mapa.rehomologacionV1?.acciones || {};
+  const grupos = mapa.phase2V28.groups;
   const revertidas = [], rechazadas = [];
   // Se revierte en orden inverso a la aplicación: cada plan vuelve paso a paso.
-  const ordenados = arr(ids).map(String).sort((a, b) => (ledger[b]?.orden ?? -1) - (ledger[a]?.orden ?? -1));
+  const ordenados = [...new Set(arr(ids).map(String))].sort((a, b) => (ledger[b]?.orden ?? -1) - (ledger[a]?.orden ?? -1));
   for (const id of ordenados) {
-    const op = ledger[id], g = op && mapa.phase2V28.groups[op.slot];
-    if (!op || op.revertida || !g) { rechazadas.push({ id, motivo: 'Operación inexistente o ya revertida' }); continue; }
-    const planesIntactos = op.planes.every(pl => canon(arr(g.plansBimestrales?.[pl.indice]?.contentIds).map(String)) === canon(pl.despues));
-    const fila = op.parte ? arr(mapa.phase2V28.customContents).find(c => c.id === op.parte) : null;
-    const parteIntacta = !op.parte || (fila && g.contents.includes(op.parte));
-    if (!planesIntactos || !parteIntacta || op.agregados.some(d => !g.contents.includes(d))) {
-      rechazadas.push({ id, motivo: 'El PCI se modificó después; revertir requiere revisión manual' }); continue;
+    const op = ledger[id], g = op && grupos[op.slot];
+    if (!op || op.revertida || !g || !Array.isArray(g.contents)) { rechazadas.push({ id, motivo: 'Operación inexistente o ya revertida' }); continue; }
+    const rechazar = motivo => rechazadas.push({ id, motivo });
+    const incorporados = arr(op.incorporados ?? op.agregados);
+    // 1. Planes registrados intactos.
+    if (!op.planes.every(pl => canon(arr(g.plansBimestrales?.[pl.indice]?.contentIds).map(String)) === canon(pl.despues))) {
+      rechazar('Un plan registrado cambió después; revertir requiere revisión manual'); continue;
     }
-    for (const pl of op.planes) g.plansBimestrales[pl.indice].contentIds = [...pl.antes];
-    g.contents = g.contents.filter(d => !op.agregados.includes(d) && d !== op.parte);
+    // 2. Lo incorporado sigue presente.
+    if (incorporados.some(d => !g.contents.includes(d))) { rechazar('La escuela retiró un contenido incorporado; revertir requiere revisión manual'); continue; }
+    // 3. Huella completa de la parte histórica (texto, metadatos y procedencia).
+    let fila = null;
+    if (op.parte) {
+      fila = arr(mapa.phase2V28.customContents).find(c => c.id === op.parte) || null;
+      const entrada = arr(g.homologacionesParciales).find(p => p.id === op.parte) || null;
+      if (!fila || !entrada || !g.contents.includes(op.parte)) { rechazar('La parte histórica ya no está completa; revertir requiere revisión manual'); continue; }
+      if (!op.huellaFila || huella(fila) !== op.huellaFila || huella(entrada) !== op.huellaParte) {
+        rechazar('La escuela editó la parte histórica después; no se elimina'); continue;
+      }
+    }
+    // 4. Qué se retiraría, sobre los planes ya restaurados.
+    const restaurados = new Map(op.planes.map(pl => [pl.indice, pl.antes]));
+    const usadosGrupo = idsEnPlanes(g, restaurados);
+    const quitarContenido = [], quitarClave = [], retenerContenido = [], retenerClave = [];
     for (const d of op.destinos) {
-      if (!g.origenesContenido?.[d]) continue;
-      g.origenesContenido[d] = g.origenesContenido[d].filter(o => o !== op.origen);
-      if (!g.origenesContenido[d].length && op.agregados.includes(d)) delete g.origenesContenido[d];
+      const restantes = arr(g.origenesContenido?.[d]).filter(o => o !== op.origen);
+      const propioC = propioDeRehomologacion(ledger, op.slot, d, 'contenidos');
+      const propioK = propioDeRehomologacion(ledger, op.slot, d, 'claves');
+      if (restantes.length) {
+        // Otra homologación vigente depende del destino: se conserva.
+        if (incorporados.includes(d)) retenerContenido.push(d);
+        if (arr(op.clavesCreadas).includes(d)) retenerClave.push(d);
+        continue;
+      }
+      if (propioC && g.contents.includes(d)) quitarContenido.push(d);
+      if (propioK) quitarClave.push(d);
     }
+    const usado = quitarContenido.filter(d => usadosGrupo.has(d));
+    if (usado.length) { rechazar('La escuela usa ' + usado.join(', ') + ' en otro plan vigente; retirarlo dejaría una referencia huérfana'); continue; }
+    if (op.parte) {
+      const enOtros = Object.entries(grupos).filter(([slot, otro]) => slot !== op.slot &&
+        (arr(otro?.contents).includes(op.parte) || idsEnPlanes(otro).has(op.parte))).map(([slot]) => slot);
+      if (usadosGrupo.has(op.parte) || enOtros.length) {
+        rechazar('La parte histórica se usa en un plan o espacio vigente' + (enOtros.length ? ' (' + enOtros.join(', ') + ')' : '') + '; no se elimina'); continue;
+      }
+    }
+    // 5. Aplicar la reversión de esta operación.
+    for (const pl of op.planes) g.plansBimestrales[pl.indice].contentIds = [...pl.antes];
+    for (const d of op.destinos) {
+      if (!Array.isArray(g.origenesContenido?.[d])) continue;
+      g.origenesContenido[d] = g.origenesContenido[d].filter(o => o !== op.origen);
+    }
+    g.contents = g.contents.filter(d => !quitarContenido.includes(d) && d !== op.parte);
+    for (const d of quitarClave) if (!arr(g.origenesContenido?.[d]).length) delete g.origenesContenido[d];
     if (op.parte) {
       mapa.phase2V28.customContents = mapa.phase2V28.customContents.filter(c => c.id !== op.parte);
       g.homologacionesParciales = arr(g.homologacionesParciales).filter(p => p.id !== op.parte);
     }
+    op.retenidos = { contenidos: retenerContenido, claves: retenerClave };
     op.revertida = true; op.fechaReversion = fecha;
     revertidas.push(id);
   }
