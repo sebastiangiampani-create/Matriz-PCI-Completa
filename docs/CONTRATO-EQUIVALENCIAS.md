@@ -159,7 +159,7 @@ Esquema `pci-equivalencias-ambito/1`: mismas decisiones, estados y reglas de apr
 
 | Tabla | Entradas | Propuestas | Pendientes | Alcance |
 |---|---|---|---|---|
-| Tutoría | 43 | 22 (11 equivalentes, 10 a otro año, 1 parcial) | 21 | Tutoría de matrices de Media hacia Tutoría del catálogo FG V2 |
+| Tutoría | 43 | 27 (11 equivalentes, 15 a otro año, 1 parcial) | 16 | Tutoría de matrices de Media hacia Tutoría del catálogo FG V2 |
 | Técnica | 82 | 2 parciales | 80 | Banco técnico ubicado en matrices de Media hacia FG V2 de Media |
 
 - En Tutoría se marcan las ubicaciones fuera de los años que habilitaba el catálogo histórico (1.º y 2.º).

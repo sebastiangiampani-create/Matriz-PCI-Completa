@@ -70,6 +70,8 @@ for (const ambito of ['tutoria', 'tecnica']) {
     }
     if (ambito === 'tecnica' && e.decision === 'pendiente' && !e.analisis)
       e.analisis = { tipo: 'sin-identidad-en-fg-media', nota: 'Ninguna oración coincide con FG V2 de Media en la misma materia. La ausencia de texto igual no prueba falta de correspondencia: el equipo decide entre una equivalencia fundamentada y sin-correspondencia (recuperable). En un PCI de Técnica el contenido se conserva por identidad de fila fuente.' };
+    if (ambito === 'tutoria' && e.decision === 'pendiente' && !e.analisis)
+      e.analisis = { tipo: 'sin-identidad-en-tutoria-v2', nota: 'Formulación breve, del tipo título de subeje, sin texto igual en la Tutoría del V2. El equipo decide si corresponde a uno o varios contenidos V2 del mismo eje o si es sin-correspondencia.' };
     if (ambito === 'tutoria' && original.allowedLevels && !original.allowedLevels.includes(f.year))
       e.analisis = { ...(e.analisis || {}), fueraDeAniosPermitidos: true,
         nota: [e.analisis?.nota, 'El catálogo histórico de Tutoría lo habilitaba solo en ' + original.allowedLevels.join(' y ') + '.º año.'].filter(Boolean).join(' ') };
