@@ -177,6 +177,8 @@ jobs:
           node --check src/migracion/rehomologacion-v2.mjs
           node --check tests/rehomologacion-regresiones.test.mjs
           node --check tests/rehomologacion-ciclos-auditoria.test.mjs
+          node --check tests/resguardo-conflicto-servidor.test.mjs
+          node --check tests/pci-duplicados.test.mjs
           node --check tests/hallazgos-pr84-browser.mjs
           node --check src/aplicacion-v2/media-integracion.mjs
           node --check src/aplicacion-v2/media-integracion-runtime.js
@@ -192,7 +194,7 @@ jobs:
           node --test tests/vinculos-historicos.test.mjs tests/pci-navegacion-admin.test.mjs tests/pci-fase-desarrollo-fg.test.mjs tests/pci-flujo-fases.test.mjs tests/constructor-mapa-unificado.test.mjs tests/pci-desarrollo-resumen.test.mjs tests/pci-sociales-opciones-v2.test.mjs tests/ba15-reglas.test.mjs tests/ba15-constructor.test.mjs tests/turnos-modalidades.test.mjs tests/orientaciones-release.test.mjs tests/tecnica-integrada-v2.test.mjs tests/media-cierre.test.mjs tests/adaptador-media-final-20261117.test.mjs tests/integracion-catalogos.test.js tests/ba15-priorizados-base.test.mjs tests/composicion-mapa-flexible.test.js tests/media-electividad-preflight.test.mjs tests/diagnostico-historico.test.js tests/release-control.test.js tests/transferencia-propios.test.js tests/contrato-equivalencias-transferencia.test.mjs tests/homologacion-equivalencias.test.mjs tests/homologacion-ambitos.test.mjs tests/partes-historicas-transferencia.test.mjs
       - name: Regresiones y auditoría cruzada de la homologación
         run: |
-          node --test tests/hallazgos-auditoria-pr84.test.mjs tests/rehomologacion-regresiones.test.mjs tests/rehomologacion-ciclos-auditoria.test.mjs tests/revision-aceptacion-v2.test.mjs
+          node --test tests/hallazgos-auditoria-pr84.test.mjs tests/rehomologacion-regresiones.test.mjs tests/rehomologacion-ciclos-auditoria.test.mjs tests/resguardo-conflicto-servidor.test.mjs tests/cola-guardado-v2.test.mjs tests/pci-duplicados.test.mjs tests/revision-aceptacion-v2.test.mjs
           AUDITORIA_RAIZ="$PWD" node --test tests/homologacion-auditoria-cruzada.test.mjs
   navegador-multi-pci:
     runs-on: ubuntu-24.04

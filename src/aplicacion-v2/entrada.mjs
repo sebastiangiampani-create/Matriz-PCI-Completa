@@ -96,6 +96,58 @@ function ofrecerRecuperacion({clave, contexto, copiaServidor}) {
   destino.append(acciones);
 }
 
+/**
+ * Resguardos de cambios en conflicto guardados en el servidor. Se ofrecen en el
+ * mismo aviso y con las mismas clases que el resguardo local: descargar o,
+ * con permiso de edición, recuperar como una versión nueva. Nada se borra.
+ * Si el servicio todavía no ofrece resguardos (versión anterior), no se muestra nada.
+ */
+async function ofrecerResguardosServidor({cliente, contexto, lista}) {
+  const destino = document.getElementById('pciV2ContextNotice');
+  if (!destino || typeof cliente.listarResguardosConflicto !== 'function' || lista === null) return;
+  if (lista === undefined) {
+    try { lista = await cliente.listarResguardosConflicto(contexto); } catch { return; }
+  }
+  if (!lista.length) return;
+  const recientes = lista.slice(-5).reverse();
+  const bloque = document.createElement('p');
+  bloque.className = 'pci-v2-resguardo-acciones pci-v2-resguardo-servidor';
+  bloque.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;align-items:center';
+  bloque.append('Cambios no confirmados resguardados en el servidor (' + lista.length + '):');
+  for (const r of recientes) {
+    const fecha = new Date(r.fecha).toLocaleString('es-AR');
+    const crear = (texto, accion, clase) => {
+      const boton = document.createElement('button');
+      boton.type = 'button';
+      boton.className = ('btn soft small pci-v2-resguardo ' + clase).trim();
+      boton.dataset.resguardo = r.backup_id;
+      boton.textContent = texto;
+      boton.onclick = accion;
+      return boton;
+    };
+    bloque.append(crear('Descargar resguardo del ' + fecha, async () => {
+      try {
+        const doc = await cliente.obtenerResguardoConflicto(contexto, r.backup_id);
+        descargarJson('pci-' + contexto.pci.pci_id + '-resguardo-' + r.backup_id + '.json', JSON.stringify(doc.document));
+      } catch (error) { bloque.append(document.createElement('br'), 'No se pudo descargar: ' + (error.message || error)); }
+    }, 'pci-v2-resguardo-servidor-descargar'));
+    if (contexto.permissions?.puedeEditar && typeof window.PCIAplicacionV2?.applyDraft === 'function') {
+      bloque.append(crear('Recuperar resguardo del ' + fecha, async () => {
+        if (!window.confirm('Se aplicarán los cambios resguardados como una versión nueva. ' +
+          'La versión actual queda en el historial del servidor. ¿Continuar?')) return;
+        try {
+          const doc = await cliente.obtenerResguardoConflicto(contexto, r.backup_id);
+          await window.PCIAplicacionV2.applyDraft(doc.document.v2);
+          bloque.replaceChildren('Resguardo recuperado como una revisión nueva. El resguardo se conserva en el servidor.');
+        } catch (error) {
+          bloque.append(document.createElement('br'), 'No se pudo recuperar: ' + (error.message || error) + '. El resguardo sigue en el servidor.');
+        }
+      }, 'pci-v2-resguardo-servidor-recuperar'));
+    }
+  }
+  destino.append(bloque);
+}
+
 /** El contexto sólo se crea después de verificar la sesión y el alcance escolar. */
 async function iniciar() {
   const cliente = crearClienteEscuela();
@@ -182,6 +234,8 @@ async function iniciar() {
     try { clave = resguardarBorrador(contexto); }
     catch { clave = claveBorrador(contexto); }
     if (conCambiosPropios) {
+      // También se sube al servidor como resguardo separado (ver más abajo).
+      contexto.borradorEnConflicto = borrador.v2;
       contexto.avisoPersistencia = 'Otra persona guardó cambios más recientes. Se abrió lo guardado en línea y ' +
         'tus cambios no confirmados quedaron resguardados en este navegador. Podés descargarlos para compararlos.';
       contexto.resguardoPendiente = clave;
@@ -220,7 +274,42 @@ async function iniciar() {
   // Prioridad: preservar siempre el trabajo local y consolidar escrituras
   // remotas sin perder revisiones. Un corte de red no bloquea futuros reintentos;
   // un conflicto 409 sí exige conciliación explícita.
+  // Resguardo en servidor de cambios en conflicto: copia separada del PCI que
+  // no pisa la versión vigente y se recupera desde cualquier computadora.
+  // Una sesión conserva un único resguardo y lo actualiza con revisión esperada.
+  const resguardarEnServidor = (() => {
+    let id = null, revision = 0, ultimo = null, cadena = Promise.resolve();
+    const informar = (texto, error = false) => {
+      const aviso = document.getElementById('pciV2DraftStatus');
+      if (!aviso) return;
+      aviso.textContent = texto;
+      if (error) aviso.dataset.error = 'true'; else delete aviso.dataset.error;
+    };
+    return estado => {
+      if (!contexto.permissions?.puedeEditar || !contexto.remotoDisponible ||
+        typeof cliente.guardarResguardoConflicto !== 'function') return Promise.resolve(false);
+      ultimo = estado;
+      cadena = cadena.then(async () => {
+        if (!ultimo) return true;
+        const pendiente = ultimo; ultimo = null;
+        id ??= globalThis.crypto.randomUUID();
+        const r = await cliente.guardarResguardoConflicto(contexto, pendiente,
+          {backup_id: id, expected_revision: revision, base_revision: contexto.revisionRemota});
+        revision = r.revision;
+        contexto.resguardoServidor = id;
+        informar('Otra persona guardó antes. Tus cambios quedaron resguardados en el servidor, sin pisar lo vigente. ' +
+          'Podés recuperarlos desde cualquier computadora.');
+        return true;
+      }).catch(error => {
+        informar('No se pudo resguardar en el servidor: ' + (error.message || error) +
+          '. Tus cambios siguen en este navegador; descargalos antes de cerrarlo.', true);
+        return false;
+      });
+      return cadena;
+    };
+  })();
   const cola=crearColaGuardadoV2({
+    alConflicto: estado => resguardarEnServidor(estado),
     revisionInicial:contexto.revisionRemota,
     remotoDisponible:contexto.remotoDisponible,
     guardarLocal:(snapshot,revision,sincronizado)=>guardarBorrador(contexto,snapshot,{
@@ -232,12 +321,24 @@ async function iniciar() {
     onRevision:revision=>{contexto.revisionRemota=revision}
   });
   const alGuardarBorrador=cola.guardar;
+  // Resguardos de conflictos guardados en el servidor (desde otra computadora o sesión).
+  let previos = null;
+  try {
+    previos = typeof cliente.listarResguardosConflicto === 'function'
+      ? await cliente.listarResguardosConflicto(contexto) : null;
+    if (previos.length && !contexto.avisoPersistencia)
+      contexto.avisoPersistencia = 'Hay cambios no confirmados de este PCI resguardados en el servidor. ' +
+        'Podés descargarlos o recuperarlos como una revisión nueva.';
+  } catch { /* Servicio sin resguardos (versión anterior): no se muestra nada. */ }
   await cargarAplicacionV2({
     contexto, estadoInicial, vista:route.view, fuenteLegado, matrixRows,
     alGuardarBorrador,
   });
   if (contexto.resguardoPendiente)
     ofrecerRecuperacion({clave:contexto.resguardoPendiente, contexto, copiaServidor});
+  // Solo se vuelve a consultar si en esta apertura se subió un resguardo nuevo.
+  if (contexto.borradorEnConflicto && await resguardarEnServidor(contexto.borradorEnConflicto)) previos = undefined;
+  await ofrecerResguardosServidor({cliente, contexto, lista: previos});
   if (cambiosPendientes && contexto.permissions.puedeEditar && window.PCIAplicacionV2?.snapshot) {
     const aviso = document.getElementById('pciV2DraftStatus');
     if (aviso) aviso.textContent = 'Subiendo cambios pendientes de una sesión anterior…';

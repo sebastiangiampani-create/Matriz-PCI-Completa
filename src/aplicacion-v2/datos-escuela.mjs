@@ -212,6 +212,38 @@ export function crearClienteEscuela({fetchImpl=globalThis.fetch,storage=globalTh
       throw error('GUARDADO_NO_CONFIRMADO','El servidor no confirmó una nueva revisión de este PCI.',409);
     return {...copy(result),revision:Number(result.revision)};
   }
+  /** Resguardo en servidor de cambios en conflicto: unidad separada del mismo
+   * PCI que nunca pisa la versión vigente. Se crea con revisión 0 y se
+   * actualiza con revisión esperada mientras dura el conflicto. */
+  async function guardarResguardoConflicto(contexto,estado,{backup_id,expected_revision=0,base_revision=null}={}){
+    const identity=identidadPci(contexto),id=scope(identity.schoolId);
+    if(!permisosSesion(session).puedeEditar)
+      throw error('SIN_PERMISO','La sesión institucional no permite resguardar cambios del PCI.',403);
+    if(!UUID.test(String(backup_id||'')))throw error('RESGUARDO_INVALIDO','Identificador de resguardo inválido.');
+    if(!Number.isSafeInteger(expected_revision)||expected_revision<0)
+      throw error('REVISION_INVALIDA','Revisión del resguardo inválida.');
+    const documento=crearDocumentoV2(estado,contexto);
+    const result=await request('save-school-pci-conflict-backup',{
+      school_id:id,pci_id:identity.pciId,backup_id,expected_revision,base_revision,document:documento});
+    if(result.ok!==true||revisionOf(result.revision,true)!==expected_revision+1)
+      throw error('RESGUARDO_NO_CONFIRMADO','El servidor no confirmó el resguardo.',409);
+    return {...copy(result),revision:Number(result.revision)};
+  }
+  async function listarResguardosConflicto(contexto){
+    const identity=identidadPci(contexto),id=scope(identity.schoolId);
+    const result=await request('list-school-pci-conflict-backups',{school_id:id,pci_id:identity.pciId});
+    if(Number(result.school_id)!==id||result.pci_id!==identity.pciId||!Array.isArray(result.resguardos))
+      throw error('RESPUESTA_INVALIDA','No se recibió la lista de resguardos.',502);
+    return result.resguardos.filter(r=>object(r)&&UUID.test(String(r.backup_id||''))).map(copy);
+  }
+  async function obtenerResguardoConflicto(contexto,backup_id){
+    const identity=identidadPci(contexto),id=scope(identity.schoolId);
+    if(!UUID.test(String(backup_id||'')))throw error('RESGUARDO_INVALIDO','Identificador de resguardo inválido.');
+    const result=await request('get-school-pci-conflict-backup',{school_id:id,pci_id:identity.pciId,backup_id});
+    if(Number(result.school_id)!==id||result.pci_id!==identity.pciId)
+      throw error('RESPUESTA_INVALIDA','El resguardo no pertenece a este PCI.',502);
+    return {...copy(result),document:validarDocumentoV2(result.document,contexto)};
+  }
   /** Alta explícita del formulario existente; no guarda documentos V2 ni legado. */
   async function crearPci(schoolId,fields){
     const id=scope(schoolId);
@@ -241,5 +273,6 @@ export function crearClienteEscuela({fetchImpl=globalThis.fetch,storage=globalTh
     return copy(result);
   }
   return Object.freeze({validarSesion,listarEscuelas,listarPcis,obtenerEstadoActualizacion,obtenerPci,obtenerVinculos,
-    obtenerUnidad,guardarUnidad,crearPci,guardarVinculos,obtenerFuenteConciliacion});
+    obtenerUnidad,guardarUnidad,crearPci,guardarVinculos,obtenerFuenteConciliacion,
+    guardarResguardoConflicto,listarResguardosConflicto,obtenerResguardoConflicto});
 }

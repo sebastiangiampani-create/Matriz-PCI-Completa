@@ -25,7 +25,7 @@ const oldData={schemaVersion:2,schoolName:'Prueba',_meta:{origin:'alta_admin_mul
 },current:null,profile:null};
 // La creación pertenece a DIR/administración. La clave PCI permite editar,
  // pero no declarar oferta, ni siquiera con ?nuevo=1.
-let pcis=[],saveLegacy=0,created=0,lastCreate=null,habilitada=true;
+let pcis=[],saveLegacy=0,created=0,lastCreate=null,habilitada=true,duplicadosRechazados=0;
 const originalSnapshot=JSON.stringify(oldData),pageErrors=[],unexpected=[],units=new Map();
 const school={school_id:schoolId,name:'Prueba',cue:'0000000000000000',model:'comun'};
 const fulfill=(route,obj,status=200)=>route.fulfill({status,contentType:'application/json',
@@ -50,11 +50,16 @@ async function mockRoute(route){
  if(!role)return fulfill(route,{error:'Token inválido'},401);
  if(action==='session-info')return fulfill(route,{...school,role,permissions:[],identity:{}});
  if(Number(b.school_id)!==schoolId)return fulfill(route,{error:'Fuera del alcance escolar'},403);
+ if(action==='list-school-pci-conflict-backups')return fulfill(route,{school_id:schoolId,pci_id:b.pci_id,resguardos:[]});
  if(action==='release-status')return fulfill(route,{school_id:schoolId,enforced:true,mode:habilitada?'pilot':'held',can_create:habilitada,source_changed:false});
  if(action==='get-school-legacy-links')return fulfill(route,{exists:false,revision:0,document:null,rows:[],source_model:'comun',source_updated_at:'2026-11-21T12:00:00Z'});
  if(action==='list-school-pcis')return fulfill(route,{pcis:pcis.map(({legacy_state,...p})=>p)});
  if(action==='create-school-pci'){
    if(role!=='school_admin'||!habilitada)return fulfill(route,{error:'Alta no autorizada'},403);
+   // Mismo contrato que pci-multipci: un PCI vigente por modalidad, orientación y turno.
+   const clave=x=>[x.model,x.model==='tecnica'?String(x.specialty_name||'').trim().toLowerCase():x.orientation_id,x.shift_id].join('|');
+   if(pcis.some(x=>x.status!=='archivado'&&clave(x)===clave(b))){duplicadosRechazados++;
+     return fulfill(route,{error:'Ya existe un PCI para esa modalidad, orientación y turno. Abrí el existente para continuar el trabajo.',code:'PCI_DUPLICADO'},409);}
    created++;lastCreate=structuredClone(b);
    const p={pci_id:created===1?pciId:'10000000-0000-4000-8000-000000001236',
      school_id:schoolId,model:b.model,orientation_id:b.orientation_id,shift_id:b.shift_id,
@@ -142,12 +147,38 @@ try{
  await dir.goto(portal+'&nuevo=1&from=panel-escuela',{waitUntil:'domcontentloaded'});
  await dir.locator('#schoolPciCards .school-offer-card').waitFor({timeout:25000});
  assert.equal(await dir.locator('#formCreatePci').isHidden(),true,'No abrir alta automática si ya existe un PCI');
+ // Otra sesión DIR abre la escuela ANTES del alta: su lista queda desactualizada.
+ const dir2=await pageFor('school_admin');
+ await dir2.goto(portal+'&from=panel-escuela',{waitUntil:'domcontentloaded'});
+ await dir2.locator('#schoolPciCards .school-offer-card').waitFor({timeout:25000});
  await dir.locator('#btnAddPci').click();
  await dir.selectOption('#pciModel','comun');
  await dir.selectOption('#orientation','comunicacion');
  await dir.selectOption('#pciShift','tarde');
  await dir.locator('#formCreatePci button[type="submit"]').click();
  await ready(dir,'10000000-0000-4000-8000-000000001236');
+ assert.equal(created,2);
+ // La sesión desactualizada intenta el mismo PCI: el servidor lo rechaza y el trabajo no se reparte.
+ await dir2.locator('#btnAddPci').click();
+ await dir2.selectOption('#pciModel','comun');
+ await dir2.selectOption('#orientation','comunicacion');
+ await dir2.selectOption('#pciShift','tarde');
+ await dir2.locator('#formCreatePci button[type="submit"]').click();
+ await dir2.waitForFunction(()=>/Ya existe un PCI/.test(document.body.innerText),null,{timeout:15000});
+ assert.equal(duplicadosRechazados,1,'El servidor rechaza el PCI duplicado');
+ assert.equal(created,2,'No se crea un segundo PCI igual');
+ assert.equal(pcis.length,2);
+ assert.equal(new URL(dir2.url()).searchParams.has('pci'),false,'La sesión rechazada no abre un PCI nuevo');
+ // Con la lista al día, el propio formulario lo impide sin llamar al servidor.
+ await dir2.reload({waitUntil:'domcontentloaded'});
+ await dir2.locator('#schoolPciCards .school-offer-card').nth(1).waitFor({timeout:25000});
+ await dir2.locator('#btnAddPci').click();
+ await dir2.selectOption('#pciModel','comun');
+ await dir2.selectOption('#orientation','comunicacion');
+ await dir2.selectOption('#pciShift','tarde');
+ await dir2.locator('#formCreatePci button[type="submit"]').click();
+ await dir2.waitForFunction(()=>/ya tiene un PCI en ese turno/.test(document.body.innerText),null,{timeout:15000});
+ assert.equal(duplicadosRechazados,1,'Con la lista al día no llega al servidor');
  assert.equal(created,2);
  assert.equal(pcis[0].pci_id,pciId);
  assert.equal(JSON.stringify(oldData),originalSnapshot);

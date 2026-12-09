@@ -209,8 +209,10 @@ export function montarEscuela({contexto,escuelas=[],pcis=[],vinculos=null,client
       if(model==='tecnica'?!specialtyName:!ORIENTATIONS.some(item=>item.id===orientationId))
         throw Error('Seleccioná una orientación o especialidad del catálogo.');
       if(title.length<3||title.length>150)throw Error('Ingresá un nombre de entre 3 y 150 caracteres para identificar el PCI.');
-      if(lista.some(p=>p.model===model&&p.shift_id===shiftId&&
-        (model==='tecnica'?p.specialty_name===specialtyName:p.orientation_id===orientationId)))
+      // Mismo criterio que el servidor: no archivados; especialidad sin mayúsculas ni espacios extremos.
+      const especialidad=x=>String(x||'').trim().toLowerCase();
+      if(lista.some(p=>p.status!=='archivado'&&p.model===model&&p.shift_id===shiftId&&
+        (model==='tecnica'?especialidad(p.specialty_name)===especialidad(specialtyName):p.orientation_id===orientationId)))
         throw Error('Esta orientación o especialidad ya tiene un PCI en ese turno. Abrí el existente.');
       setBusy(true);message('');status('Creando PCI…');
       const created=await cliente.crearPci(schoolId,{

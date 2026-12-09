@@ -98,6 +98,8 @@ async function installMocks(page,record){
         ]
       }]});
       if(Number(data.school_id)===school.school_id){
+         // Resguardos de conflictos en servidor: sin resguardos en esta simulación.
+         if(multi&&data.action==='list-school-pci-conflict-backups')return send({school_id:school.school_id,pci_id:data.pci_id,resguardos:[]});
          if(multi&&data.action==='release-status')return send({school_id:school.school_id,enforced:false,can_create:true,mode:'pilot',source_changed:false});
         if(access&&data.action==='get-school-dashboard')return send({school,progress:school.progress,audit:school.audit});
         if(access&&data.action==='get-audit')return send({events:[]});

@@ -401,14 +401,85 @@ Deno.serve(async req=>{
    const specialty=model==='tecnica'?clean(body.specialty_name,150):null;
    if(model==='tecnica'&&(!specialty||specialty.length<3))return err('Seleccioná una especialidad.');
    if(model!=='tecnica'&&!/^[a-z][a-z0-9_]{2,79}$/.test(orientation))return err('Orientación inválida.');
-   const newPci=await rpc('pci_workspace_create_pci_v2',{
-    p_school_id:sid,p_orientation_id:orientation,p_title:title,p_actor:actor(s),
-    p_model:model,p_shift_id:shift,p_specialty_name:specialty});
+   // Un PCI por escuela, modalidad, orientación (o especialidad técnica) y turno,
+   // entre los no archivados: evita repartir el trabajo entre dos PCI iguales.
+   // El índice único pcis_unico_vigente_v1 cubre además las altas simultáneas.
+   const clave=x=>[x.model,x.model==='tecnica'?clean(x.specialty_name||'',150).toLowerCase():String(x.orientation_id||''),x.shift_id].join('|');
+   const nueva=clave({model,orientation_id:orientation,specialty_name:specialty,shift_id:shift});
+   const existente=(await listPcisForLinks(sid)).find(x=>x.status!=='archivado'&&clave(x)===nueva);
+   if(existente)return json({error:'Ya existe un PCI para esa modalidad, orientación y turno. Abrí el existente para continuar el trabajo.',
+     code:'PCI_DUPLICADO',pci_id:existente.pci_id},409);
+   let newPci;
+   try{
+    newPci=await rpc('pci_workspace_create_pci_v2',{
+     p_school_id:sid,p_orientation_id:orientation,p_title:title,p_actor:actor(s),
+     p_model:model,p_shift_id:shift,p_specialty_name:specialty});
+   }catch(error){
+    if(/\(23505\)/.test(String(error?.message||'')))
+     return json({error:'Ya existe un PCI para esa modalidad, orientación y turno. Abrí el existente para continuar el trabajo.',code:'PCI_DUPLICADO'},409);
+    throw error;
+   }
    return json(newPci,201);
   }
   if(action==='get-school-pci'){
    const p=await authorizedPci(s,body);
    return json({pci:p});
+  }
+  // Resguardo en servidor de cambios en conflicto (409). Se guarda como una
+  // unidad propia del mismo PCI (oferta/map, unit_id 'resguardo-conflicto-v1/…'):
+  // nunca pisa la unidad vigente, conserva historial y es recuperable desde
+  // cualquier computadora. Mismo alcance y permisos que el guardado normal.
+  if(['save-school-pci-conflict-backup','list-school-pci-conflict-backups','get-school-pci-conflict-backup'].includes(action)){
+   const saving=action==='save-school-pci-conflict-backup';
+   const p=await authorizedPci(s,body,saving);
+   const v2Base={comun:'v2-original-embedded-v1',tecnica:'v2-familia-tecnica-20261120/1',ba15:'v2-familia-ba15-20261120/1'}[p.model];
+   if(!v2Base)return err('Modalidad sin resguardo disponible.',400);
+   const unidad=unit_id=>({p_school_id:sid,p_orientation_id:p.orientation_id,p_process_id:p.process_id,
+     p_component:'oferta',p_unit_kind:'map',p_unit_id:unit_id});
+   const INDICE='resguardo-conflicto-v1/indice';
+   const leerIndice=async()=>{
+    const r=await rpc('pci_collab_get_unit_v1',unidad(INDICE));
+    const lista=r?.exists&&Array.isArray(r.document?.resguardos)?r.document.resguardos:[];
+    return {revision:r?.exists?Number(r.revision)||0:0,lista};
+   };
+   const idValido=x=>typeof x==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(x);
+   if(action==='list-school-pci-conflict-backups'){
+    const {lista}=await leerIndice();
+    return json({school_id:sid,pci_id:p.pci_id,resguardos:lista.slice(-50)});
+   }
+   if(!idValido(body.backup_id))return err('Identificador de resguardo inválido.');
+   const unitId='resguardo-conflicto-v1/'+body.backup_id.toLowerCase();
+   if(action==='get-school-pci-conflict-backup'){
+    const r=await rpc('pci_collab_get_unit_v1',unidad(unitId));
+    if(!r?.exists)return err('Resguardo inexistente.',404);
+    return json({school_id:sid,pci_id:p.pci_id,backup_id:body.backup_id.toLowerCase(),revision:Number(r.revision),
+      updated_at:r.updated_at??null,document:r.document});
+   }
+   if(!['borrador','en_revision'].includes(p.status))return err('PCI cerrado para edición.',403);
+   const scoped={...body,component:'oferta',unit_kind:'map',base_version:v2Base};
+   if(!documentIsScoped(p,scoped))return err('Documento ajeno o estructura incompatible.',400);
+   if(encoder.encode(JSON.stringify(body.document)).byteLength>950000)return err('Documento curricular demasiado grande.',413);
+   const expected=Number(body.expected_revision);
+   if(!Number.isSafeInteger(expected)||expected<0)return err('Revisión esperada inválida.');
+   const result=await rpc('pci_collab_save_unit_v1',{...unidad(unitId),p_base_version:v2Base,
+     p_expected_revision:expected,p_document:body.document,p_actor:actor(s)});
+   if(result?.status===409||result?.code==='stale_revision')return json(result,409);
+   if(result?.ok!==true)return err('El servidor no confirmó el resguardo.',409);
+   if(expected===0){
+    // Registrar el resguardo en el índice del PCI (reintento ante concurrencia).
+    const entrada={backup_id:body.backup_id.toLowerCase(),fecha:new Date().toISOString(),actor:actor(s),
+      revision_base:Number.isSafeInteger(Number(body.base_revision))?Number(body.base_revision):null};
+    let registrado=false;
+    for(let intento=0;intento<4&&!registrado;intento++){
+     const {revision,lista}=await leerIndice();
+     if(lista.some(x=>x?.backup_id===entrada.backup_id)){registrado=true;break;}
+     const r=await rpc('pci_collab_save_unit_v1',{...unidad(INDICE),p_base_version:v2Base,p_expected_revision:revision,
+       p_document:{schema:'pci-resguardo-conflicto-indice/1',pci_id:p.pci_id,resguardos:[...lista,entrada].slice(-200)},p_actor:actor(s)});
+     registrado=r?.ok===true;
+    }
+    if(!registrado)return err('El resguardo se guardó, pero no se pudo registrar en el índice. Reintentá.',409);
+   }
+   return json({...result,backup_id:body.backup_id.toLowerCase()});
   }
   if(action==='get-school-pci-unit'||action==='save-school-pci-unit'){
    const saving=action==='save-school-pci-unit';

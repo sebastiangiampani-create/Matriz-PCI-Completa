@@ -72,6 +72,8 @@ const origin = 'http://127.0.0.1:' + server.address().port;
 
 // ── API simulada con revisiones por PCI ──────────────────────────────────
 const unidades = new Map(); // pci_id → { revision, document, history }
+const resguardos = new Map(); // pci_id → { indice: [], items: Map(backup_id → { revision, document }) }
+const resguardosDe = id => resguardos.get(id) || resguardos.set(id, { indice: [], items: new Map() }).get(id);
 let tablaServida = null; // null = tabla publicada
 const report = { fecha: new Date().toISOString(), commit: execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(),
   escenarios: {}, guardados: [], accionesInesperadas: [], erroresPagina: [] };
@@ -116,13 +118,29 @@ async function abrir(ctx, nombre, p, vista = 'desarrollo', { red = () => true } 
         const x = unidad(b.pci_id);
         return ok(x.document ? { exists: true, revision: x.revision, base_version: x.base_version || 'v2-original-embedded-v1', document: x.document } : { exists: false, revision: 0 });
       }
+      case 'save-school-pci-conflict-backup': {
+        // Mismo contrato que la Edge Function: unidad propia, revisión esperada, índice por PCI.
+        const r = resguardosDe(b.pci_id), it = r.items.get(b.backup_id), vigente = it?.revision || 0;
+        report.guardados.push({ sesion: nombre, pci_id: b.pci_id, resguardo: b.backup_id, esperada: b.expected_revision, vigente });
+        if (b.expected_revision !== vigente) return ok({ ok: false, status: 409, code: 'stale_revision' }, 409);
+        if (b.document?.pciId !== b.pci_id) return ok({ error: 'Documento ajeno' }, 400);
+        r.items.set(b.backup_id, { revision: vigente + 1, document: copy(b.document) });
+        if (!vigente) r.indice.push({ backup_id: b.backup_id, fecha: new Date().toISOString(), actor: nombre, revision_base: b.base_revision });
+        return ok({ ok: true, revision: vigente + 1, backup_id: b.backup_id });
+      }
+      case 'list-school-pci-conflict-backups':
+        return ok({ school_id: SCHOOL.school_id, pci_id: b.pci_id, resguardos: resguardosDe(b.pci_id).indice });
+      case 'get-school-pci-conflict-backup': {
+        const it = resguardosDe(b.pci_id).items.get(b.backup_id);
+        return it ? ok({ school_id: SCHOOL.school_id, pci_id: b.pci_id, backup_id: b.backup_id, revision: it.revision, document: it.document }) : ok({ error: 'Resguardo inexistente' }, 404);
+      }
       case 'save-school-pci-unit': {
         const x = unidad(b.pci_id);
         const registro = { sesion: nombre, pci_id: b.pci_id, esperada: b.expected_revision, vigente: x.revision };
         report.guardados.push(registro);
         // Compare-and-set atómico: el mismo contrato que la Edge Function.
         if (b.expected_revision !== x.revision) { registro.resultado = 409; return ok({ ok: false, status: 409, code: 'stale_revision', current_revision: x.revision }, 409); }
-        x.revision++; x.document = b.document; x.base_version = b.base_version; x.history.push({ revision: x.revision, sesion: nombre });
+        x.revision++; x.document = b.document; x.base_version = b.base_version; x.history.push({ revision: x.revision, sesion: nombre, document: copy(b.document) });
         registro.resultado = 200;
         return ok({ ok: true, revision: x.revision, updated_at: new Date().toISOString() });
       }
@@ -161,7 +179,7 @@ async function abrirPlan(page, slot, n = 1) {
     await page.locator(`#v28home [data-area="${area}"]`).first().click().catch(() => {});
     await page.locator('#v28board').waitFor({ state: 'visible', timeout: 3000 }).catch(() => {});
   }
-  try { await page.locator('#v28board').waitFor({ state: 'visible', timeout: 5000 }); }
+  try { await page.locator('#v28board').waitFor({ state: 'visible', timeout: 15000 }); }
   catch (e) {
     await page.screenshot({ path: resolve(out, 'fallo-abrir-plan.png'), fullPage: false });
     console.error('DIAG abrirPlan', JSON.stringify(await page.evaluate(a => ({ area: a, home: document.querySelector('#v28home')?.hidden,
@@ -284,6 +302,14 @@ try {
   await b.waitForTimeout(1500);
   assert.equal(unidad(P1.pci_id).revision, r0 + 1, 'N4a: B no crea una revisión');
   assert.deepEqual(unidad(P1.pci_id).document, conA, 'N4a: la rehomologación de A no se pisa');
+  // El cambio de B también queda en el servidor, en una unidad separada que no pisa lo vigente.
+  const TEXTO_B = 'Cambio de la sesión B sobre una revisión vieja';
+  const t2 = Date.now();
+  const resguardoB = () => [...resguardosDe(P1.pci_id).items.entries()].find(([, v]) => JSON.stringify(v.document).includes(TEXTO_B));
+  while (!resguardoB() && Date.now() - t2 < 20000) await new Promise(r => setTimeout(r, 200));
+  assert.ok(resguardoB(), 'N4a: el cambio de B queda resguardado en el servidor');
+  assert.deepEqual(unidad(P1.pci_id).document, conA, 'N4a: el resguardo no toca la versión vigente');
+  assert.match(await b.locator('#pciV2DraftStatus').innerText(), /resguardados en el servidor/, 'N4a: B recibe el aviso del resguardo en servidor');
   const localB = await b.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith('pci-aplicacion-v2-')).map(k => localStorage.getItem(k)).join(' '));
   assert.ok(localB.includes('Cambio de la sesión B sobre una revisión vieja'), 'N4a: el cambio de B queda resguardado en su navegador');
   await cerrar(b);
@@ -294,6 +320,21 @@ try {
   report.escenarios.n4a = { revisionInicial: r0, guardadosB: report.guardados.filter(x => x.sesion === 'B'), resguardoOfrecido: ofrecida };
   assert.ok(ofrecida > 0, 'N4a: B recibe la opción de recuperar sus cambios no confirmados');
   await b.screenshot({ path: resolve(out, 'n4a-sesion-b-conflicto.png'), fullPage: false });
+
+  // 4a' · Otra computadora (sin datos locales) ve el resguardo del servidor y lo descarga.
+  const ctxC = await contexto();
+  const pc = await abrir(ctxC, 'C-otra-computadora', P1);
+  const idB = resguardoB()[0];
+  const descargarB = pc.locator(`button.pci-v2-resguardo-servidor-descargar[data-resguardo="${idB}"]`);
+  await descargarB.waitFor({ timeout: 15000 });
+  assert.equal(await pc.evaluate(() => Object.keys(localStorage).filter(k => k.includes('borrador')).length), 0, 'N4a\': sin borrador local en la otra computadora');
+  const [descargaB] = await Promise.all([pc.waitForEvent('download'), descargarB.click()]);
+  const contenidoB = await readFile(await descargaB.path(), 'utf8');
+  assert.ok(contenidoB.includes(TEXTO_B), 'N4a\': la descarga desde otra computadora contiene el cambio de B');
+  assert.equal(await pc.locator(`button.pci-v2-resguardo-servidor-recuperar[data-resguardo="${idB}"]`).count(), 1, 'N4a\': con permiso de edición se ofrece recuperar');
+  await pc.screenshot({ path: resolve(out, 'n4a-otra-computadora-resguardo-servidor.png'), fullPage: false });
+  await ctxC.close();
+  report.escenarios.n4aServidor = { resguardo: idB, descargadoDesdeOtraComputadora: true };
 
   // 4b · Ambas aplican la misma rehomologación al mismo tiempo.
   await abrirRehom(a);
@@ -319,6 +360,21 @@ try {
   assert.equal(new Set(gF.contents).size, gF.contents.length);
   assert.equal(docMapa(P1.pci_id).phase2V28.customContents.filter(c => c.tipoOrigen === 'equivalente-parcial').length, 2);
   report.escenarios.n4b = { revision: r2, guardados: simultaneos };
+  assert.ok(resguardosDe(P1.pci_id).items.size >= 2, 'N4b: la sesión que perdió también quedó resguardada en el servidor');
+
+  // 4c · Recuperar desde otra computadora el resguardo de B como versión nueva.
+  const ctxD = await contexto();
+  const pd = await abrir(ctxD, 'D-otra-computadora', P1);
+  const recuperar = pd.locator(`button.pci-v2-resguardo-servidor-recuperar[data-resguardo="${idB}"]`);
+  await recuperar.waitFor({ timeout: 15000 });
+  const rAntes = unidad(P1.pci_id).revision, vigenteAntes = copy(unidad(P1.pci_id).document);
+  await recuperar.click();
+  await esperarRevision(P1.pci_id, rAntes + 1);
+  assert.ok(JSON.stringify(unidad(P1.pci_id).document).includes(TEXTO_B), 'N4c: el cambio de B se recupera como versión nueva');
+  assert.ok(unidad(P1.pci_id).history.some(h => JSON.stringify(h.document) === JSON.stringify(vigenteAntes)), 'N4c: la versión anterior queda en el historial');
+  assert.ok(resguardosDe(P1.pci_id).items.has(idB), 'N4c: el resguardo se conserva en el servidor');
+  await ctxD.close();
+  report.escenarios.n4c = { revisionAntes: rAntes, revisionDespues: unidad(P1.pci_id).revision };
   await ctxB2.close();
 
   // ── N3 · Aislamiento entre PCI de la misma escuela ──────────────────────

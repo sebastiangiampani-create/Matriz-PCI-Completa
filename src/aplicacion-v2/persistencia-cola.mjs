@@ -5,12 +5,16 @@
  */
 const copy=value=>structuredClone(value);
 export function crearColaGuardadoV2({
- guardarLocal,guardarRemoto,revisionInicial=0,remotoDisponible=true,onRevision=()=>{}
+ guardarLocal,guardarRemoto,revisionInicial=0,remotoDisponible=true,onRevision=()=>{},
+ alConflicto=()=>{}
 }={}){
  if(typeof guardarLocal!=='function'||typeof guardarRemoto!=='function'||
     !Number.isSafeInteger(revisionInicial)||revisionInicial<0)
   throw new TypeError('La cola requiere funciones y revisión inicial válidas.');
  let revision=revisionInicial,pendiente=null,enCurso=null,conflicto=null,secuencia=0;
+ // Ante un 409 el estado editado se entrega para resguardarlo también en el
+ // servidor (copia separada): nunca queda solo en este navegador.
+ const resguardar=(estado,error)=>{try{void Promise.resolve(alConflicto(copy(estado),error)).catch(()=>{})}catch{/* El resguardo local sigue intacto. */}};
  async function vaciar(){
   while(pendiente){
    const {estado,seq}=pendiente;pendiente=null;
@@ -24,8 +28,11 @@ export function crearColaGuardadoV2({
     // edición mientras se escribía (nunca resucitar un borrador anterior).
     if(secuencia===seq){try{guardarLocal(copy(estado),revision,true)}catch{/* Guardado remoto confirmado. El respaldo local puede estar lleno; no se descarta la revisión remota. */}}
    }catch(error){
-    if(error?.status===409||['stale_revision','CONFLICTO','GUARDADO_NO_CONFIRMADO'].includes(error?.code))
+    if(error?.status===409||['stale_revision','CONFLICTO','GUARDADO_NO_CONFIRMADO'].includes(error?.code)){
      conflicto=error;
+     // Si llegó otra edición mientras se escribía, se resguarda la más reciente.
+     resguardar(pendiente?.estado??estado,error);pendiente=null;
+    }
     throw error;
    }
   }
@@ -39,7 +46,7 @@ export function crearColaGuardadoV2({
    if(falloLocal)throw falloLocal;
    return Promise.resolve(true);
   }
-  if(conflicto)return Promise.reject(conflicto);
+  if(conflicto){resguardar(snapshot,conflicto);return Promise.reject(conflicto);}
   pendiente={estado:snapshot,seq};
   if(!enCurso){
    enCurso=vaciar().finally(()=>{enCurso=null});

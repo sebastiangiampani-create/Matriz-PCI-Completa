@@ -73,6 +73,7 @@ export async function probarPortalNativo(escenario){
    if(b.action==='list-schools')return send({schools:[SCHOOL]});
    if(Number(b.school_id)!==SCHOOL.school_id)return send({error:'Escuela ajena'},403);
    switch(b.action){
+    case 'list-school-pci-conflict-backups':return send({school_id:SCHOOL.school_id,pci_id:b.pci_id,resguardos:[]});
     case 'release-status':return send({school_id:SCHOOL.school_id,enforced:false,mode:'pilot',can_create:true,source_changed:false});
     case 'list-school-pcis':return send({pcis:pcis.map(({legacy_state,...p})=>p)});
     case 'list-school-offer-summary':return send({schools:[]});
