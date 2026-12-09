@@ -1,0 +1,2323 @@
+{
+ "schema": "pci-equivalencias-ambito/1",
+ "ambito": "tecnica",
+ "catalogoHistorico": {
+  "version": "tecnica-banco-atomico/1",
+  "sha256": "5d3de47b99fdae7c6fcbfca071aabba71db5b47265aafe4d8c408b8aaea65111",
+  "fuente": "tecnica/data (BANCOS_ATOMICOS_TECNICA)"
+ },
+ "catalogoDestino": {
+  "version": "fg-sec-aprende-v2/1",
+  "sha256": "3f23cd2c2d7e3a4ab91bbac0ec6152d77b49260235a172a53420a44b61b25f2d"
+ },
+ "alcance": "Contenidos del banco técnico ubicados en matrices de Media, hacia FG V2 de Media. En PCI de Técnica el motor conserva la identidad por fila fuente (tec-atom:<especialidad>:<id>:<año>) y no usa esta tabla.",
+ "entradas": {
+  "[\"Ciencias Naturales\",1,\"tec-ciencias-naturales-0007\"]": {
+   "area": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0007",
+   "areasAgrupamiento": [
+    "Ciencias Naturales"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Biología",
+    "eje": "Célula eucariota: estructura y función.",
+    "texto": "Funciones en el organismo."
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-fg-media",
+    "nota": "Ninguna oración coincide con FG V2 de Media en la misma materia. La ausencia de texto igual no prueba falta de correspondencia: el equipo decide entre una equivalencia fundamentada y sin-correspondencia (recuperable). En un PCI de Técnica el contenido se conserva por identidad de fila fuente."
+   }
+  },
+  "[\"Ciencias Naturales\",1,\"tec-ciencias-naturales-0013\"]": {
+   "area": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0013",
+   "areasAgrupamiento": [
+    "Ciencias Naturales"
+   ],
+   "decision": "equivalente-parcial",
+   "referenceIds": [
+    "fgv103:cf680c61720d6c02"
+   ],
+   "fundamento": "Las oraciones del contenido histórico figuran textualmente en el contenido V2 de 3.º año (el contenido estaba ubicado en 1.º), que incluye además 1 oración(es) que la escuela no trabajó. Acredita cobertura parcial; la cobertura completa requiere los demás componentes.",
+   "fuente": null,
+   "revision": {
+    "estado": "propuesta",
+    "autor": "Claude · análisis estructural; requiere aprobación del equipo"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Biología",
+    "eje": "El organismo humano como un sistema abierto y complejo",
+    "texto": "El funcionamiento integrado del organismo."
+   },
+   "candidatos": [
+    {
+     "id": "fgv103:cf680c61720d6c02",
+     "origen": "identidad-de-oraciones",
+     "texto": "El funcionamiento integrado del organismo. Concepto de homeostasis."
+    }
+   ],
+   "anioDestino": 3
+  },
+  "[\"Ciencias Naturales\",1,\"tec-ciencias-naturales-0283\"]": {
+   "area": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0283",
+   "areasAgrupamiento": [
+    "Ciencias Naturales"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Física",
+    "eje": "Propiedades físicas y su medición",
+    "texto": "Objeto de estudio de la física."
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-fg-media",
+    "nota": "Ninguna oración coincide con FG V2 de Media en la misma materia. La ausencia de texto igual no prueba falta de correspondencia: el equipo decide entre una equivalencia fundamentada y sin-correspondencia (recuperable). En un PCI de Técnica el contenido se conserva por identidad de fila fuente."
+   }
+  },
+  "[\"Ciencias Naturales\",1,\"tec-ciencias-naturales-0284\"]": {
+   "area": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0284",
+   "areasAgrupamiento": [
+    "Ciencias Naturales"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Física",
+    "eje": "Propiedades físicas y su medición",
+    "texto": "Magnitudes fundamentales de la física."
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-fg-media",
+    "nota": "Ninguna oración coincide con FG V2 de Media en la misma materia. La ausencia de texto igual no prueba falta de correspondencia: el equipo decide entre una equivalencia fundamentada y sin-correspondencia (recuperable). En un PCI de Técnica el contenido se conserva por identidad de fila fuente."
+   }
+  },
+  "[\"Ciencias Naturales\",1,\"tec-ciencias-naturales-0287\"]": {
+   "area": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0287",
+   "areasAgrupamiento": [
+    "Ciencias Naturales"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Física",
+    "eje": "Propiedades físicas y su medición",
+    "texto": "Densidad."
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-fg-media",
+    "nota": "Ninguna oración coincide con FG V2 de Media en la misma materia. La ausencia de texto igual no prueba falta de correspondencia: el equipo decide entre una equivalencia fundamentada y sin-correspondencia (recuperable). En un PCI de Técnica el contenido se conserva por identidad de fila fuente."
+   }
+  },
+  "[\"Ciencias Naturales\",1,\"tec-ciencias-naturales-0288\"]": {
+   "area": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0288",
+   "areasAgrupamiento": [
+    "Ciencias Naturales"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Física",
+    "eje": "Propiedades físicas y su medición",
+    "texto": "Medición."
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-fg-media",
+    "nota": "Ninguna oración coincide con FG V2 de Media en la misma materia. La ausencia de texto igual no prueba falta de correspondencia: el equipo decide entre una equivalencia fundamentada y sin-correspondencia (recuperable). En un PCI de Técnica el contenido se conserva por identidad de fila fuente."
+   }
+  },
+  "[\"Ciencias Naturales\",1,\"tec-ciencias-naturales-0289\"]": {
+   "area": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0289",
+   "areasAgrupamiento": [
+    "Ciencias Naturales"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Física",
+    "eje": "Propiedades físicas y su medición",
+    "texto": "La medición como resultado de una comparación."
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-fg-media",
+    "nota": "Ninguna oración coincide con FG V2 de Media en la misma materia. La ausencia de texto igual no prueba falta de correspondencia: el equipo decide entre una equivalencia fundamentada y sin-correspondencia (recuperable). En un PCI de Técnica el contenido se conserva por identidad de fila fuente."
+   }
+  },
+  "[\"Ciencias Naturales\",1,\"tec-ciencias-naturales-0290\"]": {
+   "area": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0290",
+   "areasAgrupamiento": [
+    "Ciencias Naturales"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Física",
+    "eje": "Propiedades físicas y su medición",
+    "texto": "Patrón de medida."
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-fg-media",
+    "nota": "Ninguna oración coincide con FG V2 de Media en la misma materia. La ausencia de texto igual no prueba falta de correspondencia: el equipo decide entre una equivalencia fundamentada y sin-correspondencia (recuperable). En un PCI de Técnica el contenido se conserva por identidad de fila fuente."
+   }
+  },
+  "[\"Ciencias Naturales\",1,\"tec-ciencias-naturales-0292\"]": {
+   "area": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0292",
+   "areasAgrupamiento": [
+    "Ciencias Naturales"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Física",
+    "eje": "Propiedades físicas y su medición",
+    "texto": "Sistemas de unidades."
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-fg-media",
+    "nota": "Ninguna oración coincide con FG V2 de Media en la misma materia. La ausencia de texto igual no prueba falta de correspondencia: el equipo decide entre una equivalencia fundamentada y sin-correspondencia (recuperable). En un PCI de Técnica el contenido se conserva por identidad de fila fuente."
+   }
+  },
+  "[\"Ciencias Naturales\",1,\"tec-ciencias-naturales-0293\"]": {
+   "area": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0293",
+   "areasAgrupamiento": [
+    "Ciencias Naturales"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Física",
+    "eje": "Propiedades físicas y su medición",
+    "texto": "Unidades fundamentales."
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-fg-media",
+    "nota": "Ninguna oración coincide con FG V2 de Media en la misma materia. La ausencia de texto igual no prueba falta de correspondencia: el equipo decide entre una equivalencia fundamentada y sin-correspondencia (recuperable). En un PCI de Técnica el contenido se conserva por identidad de fila fuente."
+   }
+  },
+  "[\"Ciencias Naturales\",1,\"tec-ciencias-naturales-0295\"]": {
+   "area": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0295",
+   "areasAgrupamiento": [
+    "Ciencias Naturales"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Física",
+    "eje": "Propiedades físicas y su medición",
+    "texto": "Instrumentos de medida."
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-fg-media",
+    "nota": "Ninguna oración coincide con FG V2 de Media en la misma materia. La ausencia de texto igual no prueba falta de correspondencia: el equipo decide entre una equivalencia fundamentada y sin-correspondencia (recuperable). En un PCI de Técnica el contenido se conserva por identidad de fila fuente."
+   }
+  },
+  "[\"Ciencias Naturales\",1,\"tec-ciencias-naturales-0296\"]": {
+   "area": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0296",
+   "areasAgrupamiento": [
+    "Ciencias Naturales"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Física",
+    "eje": "Propiedades físicas y su medición",
+    "texto": "Precisión y exactitud."
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-fg-media",
+    "nota": "Ninguna oración coincide con FG V2 de Media en la misma materia. La ausencia de texto igual no prueba falta de correspondencia: el equipo decide entre una equivalencia fundamentada y sin-correspondencia (recuperable). En un PCI de Técnica el contenido se conserva por identidad de fila fuente."
+   }
+  },
+  "[\"Ciencias Naturales\",1,\"tec-ciencias-naturales-0297\"]": {
+   "area": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0297",
+   "areasAgrupamiento": [
+    "Ciencias Naturales"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Física",
+    "eje": "Propiedades físicas y su medición",
+    "texto": "Análisis de errores e incertidumbres."
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-fg-media",
+    "nota": "Ninguna oración coincide con FG V2 de Media en la misma materia. La ausencia de texto igual no prueba falta de correspondencia: el equipo decide entre una equivalencia fundamentada y sin-correspondencia (recuperable). En un PCI de Técnica el contenido se conserva por identidad de fila fuente."
+   }
+  },
+  "[\"Ciencias Naturales\",1,\"tec-ciencias-naturales-0298\"]": {
+   "area": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0298",
+   "areasAgrupamiento": [
+    "Ciencias Naturales"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Física",
+    "eje": "Propiedades físicas y su medición",
+    "texto": "Graficación de resultados."
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-fg-media",
+    "nota": "Ninguna oración coincide con FG V2 de Media en la misma materia. La ausencia de texto igual no prueba falta de correspondencia: el equipo decide entre una equivalencia fundamentada y sin-correspondencia (recuperable). En un PCI de Técnica el contenido se conserva por identidad de fila fuente."
+   }
+  },
+  "[\"Ciencias Naturales\",1,\"tec-ciencias-naturales-0299\"]": {
+   "area": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0299",
+   "areasAgrupamiento": [
+    "Ciencias Naturales"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Física",
+    "eje": "Propiedades físicas y su medición",
+    "texto": "Interpolación y extrapolación."
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-fg-media",
+    "nota": "Ninguna oración coincide con FG V2 de Media en la misma materia. La ausencia de texto igual no prueba falta de correspondencia: el equipo decide entre una equivalencia fundamentada y sin-correspondencia (recuperable). En un PCI de Técnica el contenido se conserva por identidad de fila fuente."
+   }
+  },
+  "[\"Ciencias Naturales\",1,\"tec-ciencias-naturales-0300\"]": {
+   "area": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0300",
+   "areasAgrupamiento": [
+    "Ciencias Naturales"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Física",
+    "eje": "El movimiento de los cuerpos.",
+    "texto": "El movimiento como cambio de lugar en función del tiempo."
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-fg-media",
+    "nota": "Ninguna oración coincide con FG V2 de Media en la misma materia. La ausencia de texto igual no prueba falta de correspondencia: el equipo decide entre una equivalencia fundamentada y sin-correspondencia (recuperable). En un PCI de Técnica el contenido se conserva por identidad de fila fuente."
+   }
+  },
+  "[\"Ciencias Naturales\",1,\"tec-ciencias-naturales-0302\"]": {
+   "area": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0302",
+   "areasAgrupamiento": [
+    "Ciencias Naturales"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Física",
+    "eje": "El movimiento de los cuerpos.",
+    "texto": "Descripción e identificación a través de la representación gráfica del cambio de posición en el tiempo."
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-fg-media",
+    "nota": "Ninguna oración coincide con FG V2 de Media en la misma materia. La ausencia de texto igual no prueba falta de correspondencia: el equipo decide entre una equivalencia fundamentada y sin-correspondencia (recuperable). En un PCI de Técnica el contenido se conserva por identidad de fila fuente."
+   }
+  },
+  "[\"Ciencias Naturales\",1,\"tec-ciencias-naturales-0303\"]": {
+   "area": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0303",
+   "areasAgrupamiento": [
+    "Ciencias Naturales"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Física",
+    "eje": "El movimiento de los cuerpos.",
+    "texto": "Velocidad como resultado de la relación espacio-tiempo."
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-fg-media",
+    "nota": "Ninguna oración coincide con FG V2 de Media en la misma materia. La ausencia de texto igual no prueba falta de correspondencia: el equipo decide entre una equivalencia fundamentada y sin-correspondencia (recuperable). En un PCI de Técnica el contenido se conserva por identidad de fila fuente."
+   }
+  },
+  "[\"Ciencias Naturales\",1,\"tec-ciencias-naturales-0304\"]": {
+   "area": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0304",
+   "areasAgrupamiento": [
+    "Ciencias Naturales"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Física",
+    "eje": "El movimiento de los cuerpos.",
+    "texto": "Utilización de unidades."
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-fg-media",
+    "nota": "Ninguna oración coincide con FG V2 de Media en la misma materia. La ausencia de texto igual no prueba falta de correspondencia: el equipo decide entre una equivalencia fundamentada y sin-correspondencia (recuperable). En un PCI de Técnica el contenido se conserva por identidad de fila fuente."
+   }
+  },
+  "[\"Ciencias Naturales\",1,\"tec-ciencias-naturales-0327\"]": {
+   "area": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0327",
+   "areasAgrupamiento": [
+    "Ciencias Naturales"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 2
+   },
+   "historico": {
+    "materia": "Física",
+    "eje": "Calor y temperatura",
+    "texto": "Medición de la temperatura."
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-fg-media",
+    "nota": "Ninguna oración coincide con FG V2 de Media en la misma materia. La ausencia de texto igual no prueba falta de correspondencia: el equipo decide entre una equivalencia fundamentada y sin-correspondencia (recuperable). En un PCI de Técnica el contenido se conserva por identidad de fila fuente."
+   }
+  },
+  "[\"Ciencias Naturales\",1,\"tec-ciencias-naturales-0328\"]": {
+   "area": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0328",
+   "areasAgrupamiento": [
+    "Ciencias Naturales"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 2
+   },
+   "historico": {
+    "materia": "Física",
+    "eje": "Calor y temperatura",
+    "texto": "Escalas."
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-fg-media",
+    "nota": "Ninguna oración coincide con FG V2 de Media en la misma materia. La ausencia de texto igual no prueba falta de correspondencia: el equipo decide entre una equivalencia fundamentada y sin-correspondencia (recuperable). En un PCI de Técnica el contenido se conserva por identidad de fila fuente."
+   }
+  },
+  "[\"Ciencias Naturales\",1,\"tec-ciencias-naturales-0329\"]": {
+   "area": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0329",
+   "areasAgrupamiento": [
+    "Ciencias Naturales"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 2
+   },
+   "historico": {
+    "materia": "Física",
+    "eje": "Calor y temperatura",
+    "texto": "Diferencia entre calor y temperatura."
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-fg-media",
+    "nota": "Ninguna oración coincide con FG V2 de Media en la misma materia. La ausencia de texto igual no prueba falta de correspondencia: el equipo decide entre una equivalencia fundamentada y sin-correspondencia (recuperable). En un PCI de Técnica el contenido se conserva por identidad de fila fuente."
+   }
+  },
+  "[\"Ciencias Naturales\",1,\"tec-ciencias-naturales-0330\"]": {
+   "area": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0330",
+   "areasAgrupamiento": [
+    "Ciencias Naturales"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 2
+   },
+   "historico": {
+    "materia": "Física",
+    "eje": "Calor y temperatura",
+    "texto": "Concepto de equilibrio térmico."
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-fg-media",
+    "nota": "Ninguna oración coincide con FG V2 de Media en la misma materia. La ausencia de texto igual no prueba falta de correspondencia: el equipo decide entre una equivalencia fundamentada y sin-correspondencia (recuperable). En un PCI de Técnica el contenido se conserva por identidad de fila fuente."
+   }
+  },
+  "[\"Ciencias Naturales\",1,\"tec-ciencias-naturales-0331\"]": {
+   "area": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0331",
+   "areasAgrupamiento": [
+    "Ciencias Naturales"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 2
+   },
+   "historico": {
+    "materia": "Física",
+    "eje": "Calor y temperatura",
+    "texto": "Mecanismos de transmisión del calor."
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-fg-media",
+    "nota": "Ninguna oración coincide con FG V2 de Media en la misma materia. La ausencia de texto igual no prueba falta de correspondencia: el equipo decide entre una equivalencia fundamentada y sin-correspondencia (recuperable). En un PCI de Técnica el contenido se conserva por identidad de fila fuente."
+   }
+  },
+  "[\"Ciencias Naturales\",1,\"tec-ciencias-naturales-0332\"]": {
+   "area": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0332",
+   "areasAgrupamiento": [
+    "Ciencias Naturales"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 2
+   },
+   "historico": {
+    "materia": "Física",
+    "eje": "Calor y temperatura",
+    "texto": "Equivalente mecánico del calor."
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-fg-media",
+    "nota": "Ninguna oración coincide con FG V2 de Media en la misma materia. La ausencia de texto igual no prueba falta de correspondencia: el equipo decide entre una equivalencia fundamentada y sin-correspondencia (recuperable). En un PCI de Técnica el contenido se conserva por identidad de fila fuente."
+   }
+  },
+  "[\"Ciencias Naturales\",1,\"tec-ciencias-naturales-0333\"]": {
+   "area": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0333",
+   "areasAgrupamiento": [
+    "Ciencias Naturales"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 2
+   },
+   "historico": {
+    "materia": "Física",
+    "eje": "Calor y temperatura",
+    "texto": "Efecto Joule."
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-fg-media",
+    "nota": "Ninguna oración coincide con FG V2 de Media en la misma materia. La ausencia de texto igual no prueba falta de correspondencia: el equipo decide entre una equivalencia fundamentada y sin-correspondencia (recuperable). En un PCI de Técnica el contenido se conserva por identidad de fila fuente."
+   }
+  },
+  "[\"Ciencias Naturales\",1,\"tec-ciencias-naturales-0334\"]": {
+   "area": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0334",
+   "areasAgrupamiento": [
+    "Ciencias Naturales"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 2
+   },
+   "historico": {
+    "materia": "Física",
+    "eje": "Calor y temperatura",
+    "texto": "Efectos del calor sobre los cuerpos."
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-fg-media",
+    "nota": "Ninguna oración coincide con FG V2 de Media en la misma materia. La ausencia de texto igual no prueba falta de correspondencia: el equipo decide entre una equivalencia fundamentada y sin-correspondencia (recuperable). En un PCI de Técnica el contenido se conserva por identidad de fila fuente."
+   }
+  },
+  "[\"Ciencias Naturales\",1,\"tec-ciencias-naturales-0335\"]": {
+   "area": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0335",
+   "areasAgrupamiento": [
+    "Ciencias Naturales"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 2
+   },
+   "historico": {
+    "materia": "Física",
+    "eje": "Calor y temperatura",
+    "texto": "Relación entre el calor y la elevación de la temperatura."
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-fg-media",
+    "nota": "Ninguna oración coincide con FG V2 de Media en la misma materia. La ausencia de texto igual no prueba falta de correspondencia: el equipo decide entre una equivalencia fundamentada y sin-correspondencia (recuperable). En un PCI de Técnica el contenido se conserva por identidad de fila fuente."
+   }
+  },
+  "[\"Ciencias Naturales\",1,\"tec-ciencias-naturales-0336\"]": {
+   "area": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0336",
+   "areasAgrupamiento": [
+    "Ciencias Naturales"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 2
+   },
+   "historico": {
+    "materia": "Física",
+    "eje": "Calor y temperatura",
+    "texto": "El calor y las transformaciones del estado de la materia."
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-fg-media",
+    "nota": "Ninguna oración coincide con FG V2 de Media en la misma materia. La ausencia de texto igual no prueba falta de correspondencia: el equipo decide entre una equivalencia fundamentada y sin-correspondencia (recuperable). En un PCI de Técnica el contenido se conserva por identidad de fila fuente."
+   }
+  },
+  "[\"Ciencias Naturales\",1,\"tec-ciencias-naturales-0337\"]": {
+   "area": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0337",
+   "areasAgrupamiento": [
+    "Ciencias Naturales"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 2
+   },
+   "historico": {
+    "materia": "Física",
+    "eje": "Calor y temperatura",
+    "texto": "Máquinas térmicas."
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-fg-media",
+    "nota": "Ninguna oración coincide con FG V2 de Media en la misma materia. La ausencia de texto igual no prueba falta de correspondencia: el equipo decide entre una equivalencia fundamentada y sin-correspondencia (recuperable). En un PCI de Técnica el contenido se conserva por identidad de fila fuente."
+   }
+  },
+  "[\"Ciencias Naturales\",1,\"tec-ciencias-naturales-0338\"]": {
+   "area": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0338",
+   "areasAgrupamiento": [
+    "Ciencias Naturales"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 2
+   },
+   "historico": {
+    "materia": "Física",
+    "eje": "Calor y temperatura",
+    "texto": "Conversión parcial del calor en trabajo."
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-fg-media",
+    "nota": "Ninguna oración coincide con FG V2 de Media en la misma materia. La ausencia de texto igual no prueba falta de correspondencia: el equipo decide entre una equivalencia fundamentada y sin-correspondencia (recuperable). En un PCI de Técnica el contenido se conserva por identidad de fila fuente."
+   }
+  },
+  "[\"Ciencias Naturales\",1,\"tec-ciencias-naturales-0339\"]": {
+   "area": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0339",
+   "areasAgrupamiento": [
+    "Ciencias Naturales"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Física",
+    "eje": "Cuerpos sólidos y fluidos",
+    "texto": "Caracterización y diferenciación entre los cuerpos sólidos y los fluidos."
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-fg-media",
+    "nota": "Ninguna oración coincide con FG V2 de Media en la misma materia. La ausencia de texto igual no prueba falta de correspondencia: el equipo decide entre una equivalencia fundamentada y sin-correspondencia (recuperable). En un PCI de Técnica el contenido se conserva por identidad de fila fuente."
+   }
+  },
+  "[\"Ciencias Naturales\",1,\"tec-ciencias-naturales-0340\"]": {
+   "area": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0340",
+   "areasAgrupamiento": [
+    "Ciencias Naturales"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Física",
+    "eje": "Cuerpos sólidos y fluidos",
+    "texto": "Forma."
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-fg-media",
+    "nota": "Ninguna oración coincide con FG V2 de Media en la misma materia. La ausencia de texto igual no prueba falta de correspondencia: el equipo decide entre una equivalencia fundamentada y sin-correspondencia (recuperable). En un PCI de Técnica el contenido se conserva por identidad de fila fuente."
+   }
+  },
+  "[\"Ciencias Naturales\",1,\"tec-ciencias-naturales-0341\"]": {
+   "area": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0341",
+   "areasAgrupamiento": [
+    "Ciencias Naturales"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Física",
+    "eje": "Cuerpos sólidos y fluidos",
+    "texto": "Rigidez y fluidez."
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-fg-media",
+    "nota": "Ninguna oración coincide con FG V2 de Media en la misma materia. La ausencia de texto igual no prueba falta de correspondencia: el equipo decide entre una equivalencia fundamentada y sin-correspondencia (recuperable). En un PCI de Técnica el contenido se conserva por identidad de fila fuente."
+   }
+  },
+  "[\"Ciencias Naturales\",1,\"tec-ciencias-naturales-0342\"]": {
+   "area": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0342",
+   "areasAgrupamiento": [
+    "Ciencias Naturales"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Física",
+    "eje": "Cuerpos sólidos y fluidos",
+    "texto": "Volumen ocupado."
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-fg-media",
+    "nota": "Ninguna oración coincide con FG V2 de Media en la misma materia. La ausencia de texto igual no prueba falta de correspondencia: el equipo decide entre una equivalencia fundamentada y sin-correspondencia (recuperable). En un PCI de Técnica el contenido se conserva por identidad de fila fuente."
+   }
+  },
+  "[\"Ciencias Naturales\",1,\"tec-ciencias-naturales-0343\"]": {
+   "area": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0343",
+   "areasAgrupamiento": [
+    "Ciencias Naturales"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Física",
+    "eje": "Cuerpos sólidos y fluidos",
+    "texto": "Fluidos sujetos a la influencia de una fuerza."
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-fg-media",
+    "nota": "Ninguna oración coincide con FG V2 de Media en la misma materia. La ausencia de texto igual no prueba falta de correspondencia: el equipo decide entre una equivalencia fundamentada y sin-correspondencia (recuperable). En un PCI de Técnica el contenido se conserva por identidad de fila fuente."
+   }
+  },
+  "[\"Ciencias Naturales\",1,\"tec-ciencias-naturales-0344\"]": {
+   "area": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0344",
+   "areasAgrupamiento": [
+    "Ciencias Naturales"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Física",
+    "eje": "Cuerpos sólidos y fluidos",
+    "texto": "Compresibilidad."
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-fg-media",
+    "nota": "Ninguna oración coincide con FG V2 de Media en la misma materia. La ausencia de texto igual no prueba falta de correspondencia: el equipo decide entre una equivalencia fundamentada y sin-correspondencia (recuperable). En un PCI de Técnica el contenido se conserva por identidad de fila fuente."
+   }
+  },
+  "[\"Ciencias Naturales\",1,\"tec-ciencias-naturales-0345\"]": {
+   "area": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0345",
+   "areasAgrupamiento": [
+    "Ciencias Naturales"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Física",
+    "eje": "Cuerpos sólidos y fluidos",
+    "texto": "Relación entre fuerza, área y presión en los fluidos."
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-fg-media",
+    "nota": "Ninguna oración coincide con FG V2 de Media en la misma materia. La ausencia de texto igual no prueba falta de correspondencia: el equipo decide entre una equivalencia fundamentada y sin-correspondencia (recuperable). En un PCI de Técnica el contenido se conserva por identidad de fila fuente."
+   }
+  },
+  "[\"Ciencias Naturales\",1,\"tec-ciencias-naturales-0346\"]": {
+   "area": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0346",
+   "areasAgrupamiento": [
+    "Ciencias Naturales"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Física",
+    "eje": "Cuerpos sólidos y fluidos",
+    "texto": "Presión en columnas de líquidos."
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-fg-media",
+    "nota": "Ninguna oración coincide con FG V2 de Media en la misma materia. La ausencia de texto igual no prueba falta de correspondencia: el equipo decide entre una equivalencia fundamentada y sin-correspondencia (recuperable). En un PCI de Técnica el contenido se conserva por identidad de fila fuente."
+   }
+  },
+  "[\"Ciencias Naturales\",1,\"tec-ciencias-naturales-0347\"]": {
+   "area": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0347",
+   "areasAgrupamiento": [
+    "Ciencias Naturales"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Física",
+    "eje": "Cuerpos sólidos y fluidos",
+    "texto": "Principio de Pascal."
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-fg-media",
+    "nota": "Ninguna oración coincide con FG V2 de Media en la misma materia. La ausencia de texto igual no prueba falta de correspondencia: el equipo decide entre una equivalencia fundamentada y sin-correspondencia (recuperable). En un PCI de Técnica el contenido se conserva por identidad de fila fuente."
+   }
+  },
+  "[\"Ciencias Naturales\",1,\"tec-ciencias-naturales-0348\"]": {
+   "area": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0348",
+   "areasAgrupamiento": [
+    "Ciencias Naturales"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Física",
+    "eje": "Cuerpos sólidos y fluidos",
+    "texto": "Flotación y principio de Arquímedes."
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-fg-media",
+    "nota": "Ninguna oración coincide con FG V2 de Media en la misma materia. La ausencia de texto igual no prueba falta de correspondencia: el equipo decide entre una equivalencia fundamentada y sin-correspondencia (recuperable). En un PCI de Técnica el contenido se conserva por identidad de fila fuente."
+   }
+  },
+  "[\"Ciencias Naturales\",1,\"tec-ciencias-naturales-0349\"]": {
+   "area": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0349",
+   "areasAgrupamiento": [
+    "Ciencias Naturales"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Física",
+    "eje": "Cuerpos sólidos y fluidos",
+    "texto": "Definición de vacío."
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-fg-media",
+    "nota": "Ninguna oración coincide con FG V2 de Media en la misma materia. La ausencia de texto igual no prueba falta de correspondencia: el equipo decide entre una equivalencia fundamentada y sin-correspondencia (recuperable). En un PCI de Técnica el contenido se conserva por identidad de fila fuente."
+   }
+  },
+  "[\"Ciencias Naturales\",1,\"tec-ciencias-naturales-0350\"]": {
+   "area": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0350",
+   "areasAgrupamiento": [
+    "Ciencias Naturales"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Física",
+    "eje": "Cuerpos sólidos y fluidos",
+    "texto": "Movimiento de los cuerpos sólidos en los fluidos."
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-fg-media",
+    "nota": "Ninguna oración coincide con FG V2 de Media en la misma materia. La ausencia de texto igual no prueba falta de correspondencia: el equipo decide entre una equivalencia fundamentada y sin-correspondencia (recuperable). En un PCI de Técnica el contenido se conserva por identidad de fila fuente."
+   }
+  },
+  "[\"Ciencias Naturales\",1,\"tec-ciencias-naturales-0351\"]": {
+   "area": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0351",
+   "areasAgrupamiento": [
+    "Ciencias Naturales"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Física",
+    "eje": "Cuerpos sólidos y fluidos",
+    "texto": "Viscosidad."
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-fg-media",
+    "nota": "Ninguna oración coincide con FG V2 de Media en la misma materia. La ausencia de texto igual no prueba falta de correspondencia: el equipo decide entre una equivalencia fundamentada y sin-correspondencia (recuperable). En un PCI de Técnica el contenido se conserva por identidad de fila fuente."
+   }
+  },
+  "[\"Ciencias Naturales\",1,\"tec-ciencias-naturales-0352\"]": {
+   "area": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0352",
+   "areasAgrupamiento": [
+    "Ciencias Naturales"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Física",
+    "eje": "Cuerpos sólidos y fluidos",
+    "texto": "Resistencia al flujo."
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-fg-media",
+    "nota": "Ninguna oración coincide con FG V2 de Media en la misma materia. La ausencia de texto igual no prueba falta de correspondencia: el equipo decide entre una equivalencia fundamentada y sin-correspondencia (recuperable). En un PCI de Técnica el contenido se conserva por identidad de fila fuente."
+   }
+  },
+  "[\"Ciencias Naturales\",1,\"tec-ciencias-naturales-0353\"]": {
+   "area": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0353",
+   "areasAgrupamiento": [
+    "Ciencias Naturales"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Física",
+    "eje": "Cuerpos sólidos y fluidos",
+    "texto": "Fricción."
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-fg-media",
+    "nota": "Ninguna oración coincide con FG V2 de Media en la misma materia. La ausencia de texto igual no prueba falta de correspondencia: el equipo decide entre una equivalencia fundamentada y sin-correspondencia (recuperable). En un PCI de Técnica el contenido se conserva por identidad de fila fuente."
+   }
+  },
+  "[\"Ciencias Naturales\",1,\"tec-ciencias-naturales-0751\"]": {
+   "area": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0751",
+   "areasAgrupamiento": [
+    "Ciencias Naturales"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Química",
+    "eje": "Materia.",
+    "texto": "Propiedades de la materia y sustancias."
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-fg-media",
+    "nota": "Ninguna oración coincide con FG V2 de Media en la misma materia. La ausencia de texto igual no prueba falta de correspondencia: el equipo decide entre una equivalencia fundamentada y sin-correspondencia (recuperable). En un PCI de Técnica el contenido se conserva por identidad de fila fuente."
+   }
+  },
+  "[\"Ciencias Naturales\",1,\"tec-ciencias-naturales-0752\"]": {
+   "area": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0752",
+   "areasAgrupamiento": [
+    "Ciencias Naturales"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Química",
+    "eje": "Materia.",
+    "texto": "Grados de división de la materia."
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-fg-media",
+    "nota": "Ninguna oración coincide con FG V2 de Media en la misma materia. La ausencia de texto igual no prueba falta de correspondencia: el equipo decide entre una equivalencia fundamentada y sin-correspondencia (recuperable). En un PCI de Técnica el contenido se conserva por identidad de fila fuente."
+   }
+  },
+  "[\"Ciencias Naturales\",1,\"tec-ciencias-naturales-0753\"]": {
+   "area": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0753",
+   "areasAgrupamiento": [
+    "Ciencias Naturales"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Química",
+    "eje": "Materia.",
+    "texto": "Estados físicos."
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-fg-media",
+    "nota": "Ninguna oración coincide con FG V2 de Media en la misma materia. La ausencia de texto igual no prueba falta de correspondencia: el equipo decide entre una equivalencia fundamentada y sin-correspondencia (recuperable). En un PCI de Técnica el contenido se conserva por identidad de fila fuente."
+   }
+  },
+  "[\"Ciencias Naturales\",1,\"tec-ciencias-naturales-0754\"]": {
+   "area": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0754",
+   "areasAgrupamiento": [
+    "Ciencias Naturales"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Química",
+    "eje": "Materia.",
+    "texto": "Cambio de estado."
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-fg-media",
+    "nota": "Ninguna oración coincide con FG V2 de Media en la misma materia. La ausencia de texto igual no prueba falta de correspondencia: el equipo decide entre una equivalencia fundamentada y sin-correspondencia (recuperable). En un PCI de Técnica el contenido se conserva por identidad de fila fuente."
+   }
+  },
+  "[\"Ciencias Naturales\",1,\"tec-ciencias-naturales-0755\"]": {
+   "area": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0755",
+   "areasAgrupamiento": [
+    "Ciencias Naturales"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Química",
+    "eje": "Materia.",
+    "texto": "Sustancias simples y compuestas."
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-fg-media",
+    "nota": "Ninguna oración coincide con FG V2 de Media en la misma materia. La ausencia de texto igual no prueba falta de correspondencia: el equipo decide entre una equivalencia fundamentada y sin-correspondencia (recuperable). En un PCI de Técnica el contenido se conserva por identidad de fila fuente."
+   }
+  },
+  "[\"Ciencias Naturales\",1,\"tec-ciencias-naturales-0756\"]": {
+   "area": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0756",
+   "areasAgrupamiento": [
+    "Ciencias Naturales"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Química",
+    "eje": "Materia.",
+    "texto": "Teoría cinética de la materia."
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-fg-media",
+    "nota": "Ninguna oración coincide con FG V2 de Media en la misma materia. La ausencia de texto igual no prueba falta de correspondencia: el equipo decide entre una equivalencia fundamentada y sin-correspondencia (recuperable). En un PCI de Técnica el contenido se conserva por identidad de fila fuente."
+   }
+  },
+  "[\"Ciencias Naturales\",1,\"tec-ciencias-naturales-0758\"]": {
+   "area": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0758",
+   "areasAgrupamiento": [
+    "Ciencias Naturales"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Química",
+    "eje": "Sistemas",
+    "texto": "Sistemas homogéneos y heterogéneos."
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-fg-media",
+    "nota": "Ninguna oración coincide con FG V2 de Media en la misma materia. La ausencia de texto igual no prueba falta de correspondencia: el equipo decide entre una equivalencia fundamentada y sin-correspondencia (recuperable). En un PCI de Técnica el contenido se conserva por identidad de fila fuente."
+   }
+  },
+  "[\"Ciencias Naturales\",1,\"tec-ciencias-naturales-0759\"]": {
+   "area": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0759",
+   "areasAgrupamiento": [
+    "Ciencias Naturales"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Química",
+    "eje": "Sistemas",
+    "texto": "Sustancias puras."
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-fg-media",
+    "nota": "Ninguna oración coincide con FG V2 de Media en la misma materia. La ausencia de texto igual no prueba falta de correspondencia: el equipo decide entre una equivalencia fundamentada y sin-correspondencia (recuperable). En un PCI de Técnica el contenido se conserva por identidad de fila fuente."
+   }
+  },
+  "[\"Ciencias Naturales\",1,\"tec-ciencias-naturales-0760\"]": {
+   "area": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0760",
+   "areasAgrupamiento": [
+    "Ciencias Naturales"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Química",
+    "eje": "Sistemas",
+    "texto": "Mezclas."
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-fg-media",
+    "nota": "Ninguna oración coincide con FG V2 de Media en la misma materia. La ausencia de texto igual no prueba falta de correspondencia: el equipo decide entre una equivalencia fundamentada y sin-correspondencia (recuperable). En un PCI de Técnica el contenido se conserva por identidad de fila fuente."
+   }
+  },
+  "[\"Ciencias Naturales\",1,\"tec-ciencias-naturales-0761\"]": {
+   "area": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0761",
+   "areasAgrupamiento": [
+    "Ciencias Naturales"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Química",
+    "eje": "Sistemas",
+    "texto": "Separación de los componentes de una mezcla."
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-fg-media",
+    "nota": "Ninguna oración coincide con FG V2 de Media en la misma materia. La ausencia de texto igual no prueba falta de correspondencia: el equipo decide entre una equivalencia fundamentada y sin-correspondencia (recuperable). En un PCI de Técnica el contenido se conserva por identidad de fila fuente."
+   }
+  },
+  "[\"Ciencias Naturales\",1,\"tec-ciencias-naturales-0762\"]": {
+   "area": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0762",
+   "areasAgrupamiento": [
+    "Ciencias Naturales"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Química",
+    "eje": "Sistemas",
+    "texto": "Sistemas dispersos."
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-fg-media",
+    "nota": "Ninguna oración coincide con FG V2 de Media en la misma materia. La ausencia de texto igual no prueba falta de correspondencia: el equipo decide entre una equivalencia fundamentada y sin-correspondencia (recuperable). En un PCI de Técnica el contenido se conserva por identidad de fila fuente."
+   }
+  },
+  "[\"Ciencias Naturales\",1,\"tec-ciencias-naturales-0763\"]": {
+   "area": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0763",
+   "areasAgrupamiento": [
+    "Ciencias Naturales"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Química",
+    "eje": "Sistemas",
+    "texto": "Soluciones."
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-fg-media",
+    "nota": "Ninguna oración coincide con FG V2 de Media en la misma materia. La ausencia de texto igual no prueba falta de correspondencia: el equipo decide entre una equivalencia fundamentada y sin-correspondencia (recuperable). En un PCI de Técnica el contenido se conserva por identidad de fila fuente."
+   }
+  },
+  "[\"Ciencias Naturales\",1,\"tec-ciencias-naturales-0764\"]": {
+   "area": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0764",
+   "areasAgrupamiento": [
+    "Ciencias Naturales"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Química",
+    "eje": "Sistemas",
+    "texto": "Límite de solubilidad."
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-fg-media",
+    "nota": "Ninguna oración coincide con FG V2 de Media en la misma materia. La ausencia de texto igual no prueba falta de correspondencia: el equipo decide entre una equivalencia fundamentada y sin-correspondencia (recuperable). En un PCI de Técnica el contenido se conserva por identidad de fila fuente."
+   }
+  },
+  "[\"Ciencias Naturales\",1,\"tec-ciencias-naturales-0765\"]": {
+   "area": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0765",
+   "areasAgrupamiento": [
+    "Ciencias Naturales"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Química",
+    "eje": "Sistemas",
+    "texto": "Cristalización."
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-fg-media",
+    "nota": "Ninguna oración coincide con FG V2 de Media en la misma materia. La ausencia de texto igual no prueba falta de correspondencia: el equipo decide entre una equivalencia fundamentada y sin-correspondencia (recuperable). En un PCI de Técnica el contenido se conserva por identidad de fila fuente."
+   }
+  },
+  "[\"Ciencias Naturales\",1,\"tec-ciencias-naturales-0766\"]": {
+   "area": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0766",
+   "areasAgrupamiento": [
+    "Ciencias Naturales"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Química",
+    "eje": "Sistemas",
+    "texto": "Dispersiones."
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-fg-media",
+    "nota": "Ninguna oración coincide con FG V2 de Media en la misma materia. La ausencia de texto igual no prueba falta de correspondencia: el equipo decide entre una equivalencia fundamentada y sin-correspondencia (recuperable). En un PCI de Técnica el contenido se conserva por identidad de fila fuente."
+   }
+  },
+  "[\"Ciencias Naturales\",1,\"tec-ciencias-naturales-0767\"]": {
+   "area": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0767",
+   "areasAgrupamiento": [
+    "Ciencias Naturales"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Química",
+    "eje": "Sistemas",
+    "texto": "Sistemas coloidales."
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-fg-media",
+    "nota": "Ninguna oración coincide con FG V2 de Media en la misma materia. La ausencia de texto igual no prueba falta de correspondencia: el equipo decide entre una equivalencia fundamentada y sin-correspondencia (recuperable). En un PCI de Técnica el contenido se conserva por identidad de fila fuente."
+   }
+  },
+  "[\"Ciencias Naturales\",1,\"tec-ciencias-naturales-0768\"]": {
+   "area": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0768",
+   "areasAgrupamiento": [
+    "Ciencias Naturales"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Química",
+    "eje": "Sistemas",
+    "texto": "Fenómenos físicos y químicos."
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-fg-media",
+    "nota": "Ninguna oración coincide con FG V2 de Media en la misma materia. La ausencia de texto igual no prueba falta de correspondencia: el equipo decide entre una equivalencia fundamentada y sin-correspondencia (recuperable). En un PCI de Técnica el contenido se conserva por identidad de fila fuente."
+   }
+  },
+  "[\"Ciencias Naturales\",1,\"tec-ciencias-naturales-0769\"]": {
+   "area": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0769",
+   "areasAgrupamiento": [
+    "Ciencias Naturales"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Química",
+    "eje": "Sistemas",
+    "texto": "Combinación."
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-fg-media",
+    "nota": "Ninguna oración coincide con FG V2 de Media en la misma materia. La ausencia de texto igual no prueba falta de correspondencia: el equipo decide entre una equivalencia fundamentada y sin-correspondencia (recuperable). En un PCI de Técnica el contenido se conserva por identidad de fila fuente."
+   }
+  },
+  "[\"Ciencias Naturales\",1,\"tec-ciencias-naturales-0778\"]": {
+   "area": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0778",
+   "areasAgrupamiento": [
+    "Ciencias Naturales"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Química",
+    "eje": "Elemento químico.",
+    "texto": "Reacciones exotérmicas y endotérmicas."
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-fg-media",
+    "nota": "Ninguna oración coincide con FG V2 de Media en la misma materia. La ausencia de texto igual no prueba falta de correspondencia: el equipo decide entre una equivalencia fundamentada y sin-correspondencia (recuperable). En un PCI de Técnica el contenido se conserva por identidad de fila fuente."
+   }
+  },
+  "[\"Ciencias Sociales\",1,\"tec-ciencias-sociales-0119\"]": {
+   "area": "Ciencias Sociales",
+   "year": 1,
+   "matrixId": "tec-ciencias-sociales-0119",
+   "areasAgrupamiento": [
+    "Ciencias Sociales"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Educación Ciudadana",
+    "eje": "FUNDAMENTOS DE LOS DERECHOS HUMANOS - La igualdad y la diversidad",
+    "texto": "La sociedad y la cultura como lugares de la diversidad."
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-fg-media",
+    "nota": "Ninguna oración coincide con FG V2 de Media en la misma materia. La ausencia de texto igual no prueba falta de correspondencia: el equipo decide entre una equivalencia fundamentada y sin-correspondencia (recuperable). En un PCI de Técnica el contenido se conserva por identidad de fila fuente."
+   }
+  },
+  "[\"Ciencias Sociales\",1,\"tec-ciencias-sociales-0121\"]": {
+   "area": "Ciencias Sociales",
+   "year": 1,
+   "matrixId": "tec-ciencias-sociales-0121",
+   "areasAgrupamiento": [
+    "Ciencias Sociales"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Educación Ciudadana",
+    "eje": "FUNDAMENTOS DE LOS DERECHOS HUMANOS - La igualdad y la diversidad",
+    "texto": "La igualdad de las personas en derechos y dignidad."
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-fg-media",
+    "nota": "Ninguna oración coincide con FG V2 de Media en la misma materia. La ausencia de texto igual no prueba falta de correspondencia: el equipo decide entre una equivalencia fundamentada y sin-correspondencia (recuperable). En un PCI de Técnica el contenido se conserva por identidad de fila fuente."
+   }
+  },
+  "[\"Ciencias Sociales\",1,\"tec-ciencias-sociales-0122\"]": {
+   "area": "Ciencias Sociales",
+   "year": 1,
+   "matrixId": "tec-ciencias-sociales-0122",
+   "areasAgrupamiento": [
+    "Ciencias Sociales"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Educación Ciudadana",
+    "eje": "FUNDAMENTOS DE LOS DERECHOS HUMANOS - La igualdad y la diversidad",
+    "texto": "Tratamiento de las desigualdades: igualitarismo e igualdad."
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-fg-media",
+    "nota": "Ninguna oración coincide con FG V2 de Media en la misma materia. La ausencia de texto igual no prueba falta de correspondencia: el equipo decide entre una equivalencia fundamentada y sin-correspondencia (recuperable). En un PCI de Técnica el contenido se conserva por identidad de fila fuente."
+   }
+  },
+  "[\"Ciencias Sociales\",1,\"tec-ciencias-sociales-0123\"]": {
+   "area": "Ciencias Sociales",
+   "year": 1,
+   "matrixId": "tec-ciencias-sociales-0123",
+   "areasAgrupamiento": [
+    "Ciencias Sociales"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Educación Ciudadana",
+    "eje": "FUNDAMENTOS DE LOS DERECHOS HUMANOS - La igualdad y la diversidad",
+    "texto": "La discriminación y los prejuicios y estereotipos que les dan origen."
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-fg-media",
+    "nota": "Ninguna oración coincide con FG V2 de Media en la misma materia. La ausencia de texto igual no prueba falta de correspondencia: el equipo decide entre una equivalencia fundamentada y sin-correspondencia (recuperable). En un PCI de Técnica el contenido se conserva por identidad de fila fuente."
+   }
+  },
+  "[\"Ciencias Sociales\",1,\"tec-ciencias-sociales-0386\"]": {
+   "area": "Ciencias Sociales",
+   "year": 1,
+   "matrixId": "tec-ciencias-sociales-0386",
+   "areasAgrupamiento": [
+    "Ciencias Sociales"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Geografía",
+    "eje": "La diversidad ambiental y la valorización de los recursos naturales en el mundo, en América y en la Argentina",
+    "texto": "La puesta en valor de los recursos naturales y la construcción histórica de los ambientes."
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-fg-media",
+    "nota": "Ninguna oración coincide con FG V2 de Media en la misma materia. La ausencia de texto igual no prueba falta de correspondencia: el equipo decide entre una equivalencia fundamentada y sin-correspondencia (recuperable). En un PCI de Técnica el contenido se conserva por identidad de fila fuente."
+   }
+  },
+  "[\"Ciencias Sociales\",1,\"tec-ciencias-sociales-0387\"]": {
+   "area": "Ciencias Sociales",
+   "year": 1,
+   "matrixId": "tec-ciencias-sociales-0387",
+   "areasAgrupamiento": [
+    "Ciencias Sociales"
+   ],
+   "decision": "equivalente-parcial",
+   "referenceIds": [
+    "fgv103:4c2a81735860c8c9"
+   ],
+   "fundamento": "Las oraciones del contenido histórico figuran textualmente en el contenido V2 del mismo año, que incluye además 1 oración(es) que la escuela no trabajó. Acredita cobertura parcial; la cobertura completa requiere los demás componentes.",
+   "fuente": null,
+   "revision": {
+    "estado": "propuesta",
+    "autor": "Claude · análisis estructural; requiere aprobación del equipo"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Geografía",
+    "eje": "La diversidad ambiental y la valorización de los recursos naturales en el mundo, en América y en la Argentina",
+    "texto": "Los componentes naturales del ambiente: características y relaciones básicas entre litosfera, hidrosfera, atmósfera y biosfera."
+   },
+   "candidatos": [
+    {
+     "id": "fgv103:4c2a81735860c8c9",
+     "origen": "identidad-de-oraciones",
+     "texto": "Diversos ambientes. Los componentes naturales del ambiente: características y relaciones básicas entre litosfera, hidrosfera, atmósfera y biosfera."
+    }
+   ]
+  },
+  "[\"Ciencias Sociales\",1,\"tec-ciencias-sociales-0397\"]": {
+   "area": "Ciencias Sociales",
+   "year": 1,
+   "matrixId": "tec-ciencias-sociales-0397",
+   "areasAgrupamiento": [
+    "Ciencias Sociales"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Geografía",
+    "eje": "Herramientas y formas de conocer en geografía.",
+    "texto": "Las representaciones del mundo a partir de la cartografía histórica y actual."
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-fg-media",
+    "nota": "Ninguna oración coincide con FG V2 de Media en la misma materia. La ausencia de texto igual no prueba falta de correspondencia: el equipo decide entre una equivalencia fundamentada y sin-correspondencia (recuperable). En un PCI de Técnica el contenido se conserva por identidad de fila fuente."
+   }
+  },
+  "[\"Ciencias Sociales\",1,\"tec-ciencias-sociales-0398\"]": {
+   "area": "Ciencias Sociales",
+   "year": 1,
+   "matrixId": "tec-ciencias-sociales-0398",
+   "areasAgrupamiento": [
+    "Ciencias Sociales"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Geografía",
+    "eje": "Herramientas y formas de conocer en geografía.",
+    "texto": "Las diversas fuentes de información y su utilización crítica en geografía."
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-fg-media",
+    "nota": "Ninguna oración coincide con FG V2 de Media en la misma materia. La ausencia de texto igual no prueba falta de correspondencia: el equipo decide entre una equivalencia fundamentada y sin-correspondencia (recuperable). En un PCI de Técnica el contenido se conserva por identidad de fila fuente."
+   }
+  },
+  "[\"Ciencias Sociales\",1,\"tec-ciencias-sociales-0423\"]": {
+   "area": "Ciencias Sociales",
+   "year": 1,
+   "matrixId": "tec-ciencias-sociales-0423",
+   "areasAgrupamiento": [
+    "Ciencias Sociales"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Geografía",
+    "eje": "Herramientas y formas de conocer en geografía.",
+    "texto": "Lo local y lo global."
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-fg-media",
+    "nota": "Ninguna oración coincide con FG V2 de Media en la misma materia. La ausencia de texto igual no prueba falta de correspondencia: el equipo decide entre una equivalencia fundamentada y sin-correspondencia (recuperable). En un PCI de Técnica el contenido se conserva por identidad de fila fuente."
+   }
+  },
+  "[\"Ciencias Sociales\",1,\"tec-ciencias-sociales-0425\"]": {
+   "area": "Ciencias Sociales",
+   "year": 1,
+   "matrixId": "tec-ciencias-sociales-0425",
+   "areasAgrupamiento": [
+    "Ciencias Sociales"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Geografía",
+    "eje": "Herramientas y formas de conocer en geografía.",
+    "texto": "Características del trabajo de campo en geografía."
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-fg-media",
+    "nota": "Ninguna oración coincide con FG V2 de Media en la misma materia. La ausencia de texto igual no prueba falta de correspondencia: el equipo decide entre una equivalencia fundamentada y sin-correspondencia (recuperable). En un PCI de Técnica el contenido se conserva por identidad de fila fuente."
+   }
+  },
+  "[\"Ciencias Sociales\",1,\"tec-ciencias-sociales-0427\"]": {
+   "area": "Ciencias Sociales",
+   "year": 1,
+   "matrixId": "tec-ciencias-sociales-0427",
+   "areasAgrupamiento": [
+    "Ciencias Sociales"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Historia",
+    "eje": "Los primeros hombres",
+    "texto": "Proceso de hominización."
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-fg-media",
+    "nota": "Ninguna oración coincide con FG V2 de Media en la misma materia. La ausencia de texto igual no prueba falta de correspondencia: el equipo decide entre una equivalencia fundamentada y sin-correspondencia (recuperable). En un PCI de Técnica el contenido se conserva por identidad de fila fuente."
+   }
+  },
+  "[\"Ciencias Sociales\",1,\"tec-ciencias-sociales-0428\"]": {
+   "area": "Ciencias Sociales",
+   "year": 1,
+   "matrixId": "tec-ciencias-sociales-0428",
+   "areasAgrupamiento": [
+    "Ciencias Sociales"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Historia",
+    "eje": "Los primeros hombres",
+    "texto": "La domesticación de plantas y animales."
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-fg-media",
+    "nota": "Ninguna oración coincide con FG V2 de Media en la misma materia. La ausencia de texto igual no prueba falta de correspondencia: el equipo decide entre una equivalencia fundamentada y sin-correspondencia (recuperable). En un PCI de Técnica el contenido se conserva por identidad de fila fuente."
+   }
+  },
+  "[\"Ciencias Sociales\",1,\"tec-ciencias-sociales-0429\"]": {
+   "area": "Ciencias Sociales",
+   "year": 1,
+   "matrixId": "tec-ciencias-sociales-0429",
+   "areasAgrupamiento": [
+    "Ciencias Sociales"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Historia",
+    "eje": "Los primeros hombres",
+    "texto": "La organización de las jefaturas."
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-fg-media",
+    "nota": "Ninguna oración coincide con FG V2 de Media en la misma materia. La ausencia de texto igual no prueba falta de correspondencia: el equipo decide entre una equivalencia fundamentada y sin-correspondencia (recuperable). En un PCI de Técnica el contenido se conserva por identidad de fila fuente."
+   }
+  },
+  "[\"Ciencias Sociales\",1,\"tec-ciencias-sociales-0430\"]": {
+   "area": "Ciencias Sociales",
+   "year": 1,
+   "matrixId": "tec-ciencias-sociales-0430",
+   "areasAgrupamiento": [
+    "Ciencias Sociales"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Historia",
+    "eje": "Los primeros Estados",
+    "texto": "Las aldeas y la desigualdad social y económica."
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-fg-media",
+    "nota": "Ninguna oración coincide con FG V2 de Media en la misma materia. La ausencia de texto igual no prueba falta de correspondencia: el equipo decide entre una equivalencia fundamentada y sin-correspondencia (recuperable). En un PCI de Técnica el contenido se conserva por identidad de fila fuente."
+   }
+  },
+  "[\"Ciencias Sociales\",1,\"tec-ciencias-sociales-0436\"]": {
+   "area": "Ciencias Sociales",
+   "year": 1,
+   "matrixId": "tec-ciencias-sociales-0436",
+   "areasAgrupamiento": [
+    "Ciencias Sociales"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Historia",
+    "eje": "Las categorías temporales y la construcción de la temporalidad",
+    "texto": "Periodizaciones y duraciones."
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-fg-media",
+    "nota": "Ninguna oración coincide con FG V2 de Media en la misma materia. La ausencia de texto igual no prueba falta de correspondencia: el equipo decide entre una equivalencia fundamentada y sin-correspondencia (recuperable). En un PCI de Técnica el contenido se conserva por identidad de fila fuente."
+   }
+  },
+  "[\"Ciencias Sociales\",1,\"tec-ciencias-sociales-0437\"]": {
+   "area": "Ciencias Sociales",
+   "year": 1,
+   "matrixId": "tec-ciencias-sociales-0437",
+   "areasAgrupamiento": [
+    "Ciencias Sociales"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Historia",
+    "eje": "Las categorías temporales y la construcción de la temporalidad",
+    "texto": "Uso convencional de categorías temporales."
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-fg-media",
+    "nota": "Ninguna oración coincide con FG V2 de Media en la misma materia. La ausencia de texto igual no prueba falta de correspondencia: el equipo decide entre una equivalencia fundamentada y sin-correspondencia (recuperable). En un PCI de Técnica el contenido se conserva por identidad de fila fuente."
+   }
+  },
+  "[\"Ciencias Sociales\",1,\"tec-ciencias-sociales-0438\"]": {
+   "area": "Ciencias Sociales",
+   "year": 1,
+   "matrixId": "tec-ciencias-sociales-0438",
+   "areasAgrupamiento": [
+    "Ciencias Sociales"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Historia",
+    "eje": "Las categorías temporales y la construcción de la temporalidad",
+    "texto": "Sucesión y simultaneidad."
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-fg-media",
+    "nota": "Ninguna oración coincide con FG V2 de Media en la misma materia. La ausencia de texto igual no prueba falta de correspondencia: el equipo decide entre una equivalencia fundamentada y sin-correspondencia (recuperable). En un PCI de Técnica el contenido se conserva por identidad de fila fuente."
+   }
+  }
+ }
+}

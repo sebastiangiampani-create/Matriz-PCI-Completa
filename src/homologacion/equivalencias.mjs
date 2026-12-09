@@ -8,6 +8,7 @@
  */
 import { mappingKey } from '../integracion-curricular/homologaciones.js';
 import { matchMatrixToV2Fg } from '../integracion-curricular/catalogos.js';
+import { conjuntosPorOraciones } from './analisis.mjs';
 
 export const ESQUEMA = 'pci-equivalencias-fg/1';
 export const AMBITO = 'fg-media';
@@ -16,7 +17,7 @@ export const VERSION_CATALOGO_V2 = 'fg-sec-aprende-v2/1';
 export const DECISIONES_TRANSFERIBLES = Object.freeze(['equivalente', 'desagregado']);
 export const DECISIONES_NO_TRANSFERIBLES = Object.freeze(['sin-correspondencia', 'incompatible-estructural', 'dato-corrupto']);
 export const DECISIONES = Object.freeze([...DECISIONES_TRANSFERIBLES, 'equivalente-otro-anio',
-  ...DECISIONES_NO_TRANSFERIBLES, 'pendiente']);
+  'equivalente-parcial', ...DECISIONES_NO_TRANSFERIBLES, 'pendiente']);
 export const ESTADOS_REVISION = Object.freeze(['pendiente', 'propuesta', 'aprobada', 'rechazada']);
 
 const objeto = v => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -113,7 +114,18 @@ function validarEntrada(clave, e, { historico, v2 }) {
     if (!Number.isInteger(e.anioDestino) || e.anioDestino < 1 || e.anioDestino > 5 || e.anioDestino === e.year)
       falla(clave, 'equivalente-otro-anio requiere anioDestino explícito y distinto del año de ubicación');
     if (!e.referenceIds.length) falla(clave, 'equivalente-otro-anio requiere destinos');
-  } else if (e.anioDestino !== undefined) falla(clave, 'anioDestino solo corresponde a equivalente-otro-anio');
+  } else if (e.decision === 'equivalente-parcial') {
+    if (!e.referenceIds.length) falla(clave, 'equivalente-parcial requiere destinos');
+    if (e.anioDestino !== undefined && (!Number.isInteger(e.anioDestino) || e.anioDestino < 1 ||
+      e.anioDestino > 5 || e.anioDestino === e.year))
+      falla(clave, 'anioDestino de equivalente-parcial debe omitirse o ser otro año de 1 a 5');
+    if (e.destinosCompletos !== undefined && (!Array.isArray(e.destinosCompletos) ||
+      e.destinosCompletos.some(id => !e.referenceIds.includes(id)) ||
+      e.destinosCompletos.length >= e.referenceIds.length))
+      falla(clave, 'destinosCompletos debe ser un subconjunto propio de los destinos');
+  } else if (e.anioDestino !== undefined) falla(clave, 'anioDestino solo corresponde a equivalente-otro-anio o equivalente-parcial');
+  if (e.destinosCompletos !== undefined && e.decision !== 'equivalente-parcial')
+    falla(clave, 'destinosCompletos solo corresponde a equivalente-parcial');
   if (DECISIONES_NO_TRANSFERIBLES.includes(e.decision) && e.referenceIds.length)
     falla(clave, 'una decisión no transferible no lleva destinos');
 
@@ -131,10 +143,11 @@ function validarEntrada(clave, e, { historico, v2 }) {
         contentId: e.matrixId, level: e.year, area: e.area, approvedMappings: { [clave]: aMapeo(e) } });
       if (r.status !== 'matched' || r.approved !== true) falla(clave, 'el motor rechaza los destinos aprobados');
     }
-    if (e.decision === 'equivalente-otro-anio') {
+    if (e.decision === 'equivalente-otro-anio' || e.decision === 'equivalente-parcial') {
+      const anio = e.anioDestino ?? e.year;
       for (const id of e.referenceIds) {
         const ref = v2.get(id);
-        if (!ref || ref.year !== e.anioDestino || norm(ref.area) !== norm(e.area) ||
+        if (!ref || ref.year !== anio || norm(ref.area) !== norm(e.area) ||
           claveMateria(ref.subject) !== claveMateria(original.subject))
           falla(clave, 'destino ' + id + ' no corresponde al año de destino, área y materia');
       }
@@ -186,6 +199,28 @@ export function equivalenciasOtroAnio(tabla) {
   validarEncabezado(tabla);
   return Object.values(tabla.entradas)
     .filter(e => aprobada(e) && e.decision === 'equivalente-otro-anio').map(copiar);
+}
+
+/**
+ * Equivalencias aprobadas que NO acreditan cobertura completa del destino:
+ * el destino V2 es más amplio que el contenido histórico. No entran en
+ * approvedMappings. Si se indica destinosCompletos, solo esos se acreditan.
+ */
+export function equivalenciasParciales(tabla) {
+  validarEncabezado(tabla);
+  return Object.values(tabla.entradas)
+    .filter(e => aprobada(e) && e.decision === 'equivalente-parcial').map(copiar);
+}
+
+/**
+ * Destinos V2 que se acreditan completos solo si el mismo PCI tiene ubicados
+ * TODOS sus componentes históricos aprobados como equivalente-parcial.
+ */
+export function conjuntosDeCobertura(tabla, { matrixRows, v2FgRows } = {}) {
+  validarEncabezado(tabla);
+  if (!Array.isArray(matrixRows) || !Array.isArray(v2FgRows)) falla(null, 'se requieren ambos catálogos completos');
+  const parciales = Object.entries(tabla.entradas).filter(([, e]) => aprobada(e) && e.decision === 'equivalente-parcial');
+  return conjuntosPorOraciones(parciales, matrixRows, v2FgRows);
 }
 
 export function resumenTabla(tabla) {
