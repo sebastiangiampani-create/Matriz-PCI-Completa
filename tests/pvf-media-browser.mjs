@@ -98,6 +98,7 @@ async function installMocks(page,record,pci){
     if(url.pathname==='/functions/v1/pci-multipci'&&data.token===simulatedToken){
       if(data.action==='session-info')return send({role:'editor',permissions:[],school_ids:[],all_schools:false});
       if(Number(data.school_id)===school.school_id){
+        if(data.action==='release-status')return send({school_id:school.school_id,enforced:false,mode:'pilot',source_changed:false,can_create:true});
         if(data.action==='list-school-pcis'){
           const {legacy_state,...metadata}=pci;return send({pcis:[metadata]});
         }
