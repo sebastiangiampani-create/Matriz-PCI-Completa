@@ -234,6 +234,21 @@ function propiedadActiva(mapa) {
         registrarPropiedad(propiedad, op.slot, d, 'clave');
     }
   }
+  // Retenciones de registros anteriores (formato 44f8918): solo se reconocen si
+  // la cadena de dependencias no se cortó, es decir, si una operación vigente
+  // del mismo espacio sigue apuntando al destino y su procedencia está registrada
+  // y el contenido retenido sigue presente. Sin esa continuidad, son antecedentes.
+  for (const op of Object.values(libro.acciones || {})) {
+    if (!op.revertida || !obj(op.retenidos)) continue;
+    const g = mapa.phase2V28.groups[op.slot];
+    if (!g) continue;
+    const continua = d => Object.values(libro.acciones || {}).some(v => !v.revertida && v.slot === op.slot &&
+      arr(v.destinos).includes(d) && arr(g.origenesContenido?.[d]).includes(v.origen));
+    for (const d of arr(op.retenidos.contenidos))
+      if (arr(g.contents).includes(d) && continua(d)) registrarPropiedad(propiedad, op.slot, d, 'contenido');
+    for (const d of arr(op.retenidos.claves))
+      if (Object.hasOwn(g.origenesContenido || {}, d) && continua(d)) registrarPropiedad(propiedad, op.slot, d, 'clave');
+  }
   libro.propiedadActiva = propiedad;
   return propiedad;
 }
