@@ -1,0 +1,882 @@
+{
+ "schema": "pci-fuera-de-ambito-fg-media/1",
+ "fecha": "2026-12-09",
+ "nota": "IDs de otros catálogos ubicados en matrices de Media. Se homologan en tablas propias (Técnica, Tutoría).",
+ "filas": [
+  {
+   "areaAgrupamiento": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0007",
+   "escuelas": 1,
+   "catalogo": "tecnica"
+  },
+  {
+   "areaAgrupamiento": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0013",
+   "escuelas": 1,
+   "catalogo": "tecnica"
+  },
+  {
+   "areaAgrupamiento": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0283",
+   "escuelas": 1,
+   "catalogo": "tecnica"
+  },
+  {
+   "areaAgrupamiento": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0284",
+   "escuelas": 1,
+   "catalogo": "tecnica"
+  },
+  {
+   "areaAgrupamiento": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0287",
+   "escuelas": 1,
+   "catalogo": "tecnica"
+  },
+  {
+   "areaAgrupamiento": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0288",
+   "escuelas": 1,
+   "catalogo": "tecnica"
+  },
+  {
+   "areaAgrupamiento": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0289",
+   "escuelas": 1,
+   "catalogo": "tecnica"
+  },
+  {
+   "areaAgrupamiento": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0290",
+   "escuelas": 1,
+   "catalogo": "tecnica"
+  },
+  {
+   "areaAgrupamiento": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0292",
+   "escuelas": 1,
+   "catalogo": "tecnica"
+  },
+  {
+   "areaAgrupamiento": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0293",
+   "escuelas": 1,
+   "catalogo": "tecnica"
+  },
+  {
+   "areaAgrupamiento": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0295",
+   "escuelas": 1,
+   "catalogo": "tecnica"
+  },
+  {
+   "areaAgrupamiento": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0296",
+   "escuelas": 1,
+   "catalogo": "tecnica"
+  },
+  {
+   "areaAgrupamiento": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0297",
+   "escuelas": 1,
+   "catalogo": "tecnica"
+  },
+  {
+   "areaAgrupamiento": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0298",
+   "escuelas": 1,
+   "catalogo": "tecnica"
+  },
+  {
+   "areaAgrupamiento": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0299",
+   "escuelas": 1,
+   "catalogo": "tecnica"
+  },
+  {
+   "areaAgrupamiento": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0300",
+   "escuelas": 1,
+   "catalogo": "tecnica"
+  },
+  {
+   "areaAgrupamiento": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0302",
+   "escuelas": 1,
+   "catalogo": "tecnica"
+  },
+  {
+   "areaAgrupamiento": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0303",
+   "escuelas": 1,
+   "catalogo": "tecnica"
+  },
+  {
+   "areaAgrupamiento": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0304",
+   "escuelas": 1,
+   "catalogo": "tecnica"
+  },
+  {
+   "areaAgrupamiento": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0327",
+   "escuelas": 2,
+   "catalogo": "tecnica"
+  },
+  {
+   "areaAgrupamiento": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0328",
+   "escuelas": 2,
+   "catalogo": "tecnica"
+  },
+  {
+   "areaAgrupamiento": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0329",
+   "escuelas": 2,
+   "catalogo": "tecnica"
+  },
+  {
+   "areaAgrupamiento": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0330",
+   "escuelas": 2,
+   "catalogo": "tecnica"
+  },
+  {
+   "areaAgrupamiento": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0331",
+   "escuelas": 2,
+   "catalogo": "tecnica"
+  },
+  {
+   "areaAgrupamiento": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0332",
+   "escuelas": 2,
+   "catalogo": "tecnica"
+  },
+  {
+   "areaAgrupamiento": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0333",
+   "escuelas": 2,
+   "catalogo": "tecnica"
+  },
+  {
+   "areaAgrupamiento": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0334",
+   "escuelas": 2,
+   "catalogo": "tecnica"
+  },
+  {
+   "areaAgrupamiento": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0335",
+   "escuelas": 2,
+   "catalogo": "tecnica"
+  },
+  {
+   "areaAgrupamiento": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0336",
+   "escuelas": 2,
+   "catalogo": "tecnica"
+  },
+  {
+   "areaAgrupamiento": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0337",
+   "escuelas": 2,
+   "catalogo": "tecnica"
+  },
+  {
+   "areaAgrupamiento": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0338",
+   "escuelas": 2,
+   "catalogo": "tecnica"
+  },
+  {
+   "areaAgrupamiento": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0339",
+   "escuelas": 1,
+   "catalogo": "tecnica"
+  },
+  {
+   "areaAgrupamiento": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0340",
+   "escuelas": 1,
+   "catalogo": "tecnica"
+  },
+  {
+   "areaAgrupamiento": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0341",
+   "escuelas": 1,
+   "catalogo": "tecnica"
+  },
+  {
+   "areaAgrupamiento": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0342",
+   "escuelas": 1,
+   "catalogo": "tecnica"
+  },
+  {
+   "areaAgrupamiento": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0343",
+   "escuelas": 1,
+   "catalogo": "tecnica"
+  },
+  {
+   "areaAgrupamiento": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0344",
+   "escuelas": 1,
+   "catalogo": "tecnica"
+  },
+  {
+   "areaAgrupamiento": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0345",
+   "escuelas": 1,
+   "catalogo": "tecnica"
+  },
+  {
+   "areaAgrupamiento": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0346",
+   "escuelas": 1,
+   "catalogo": "tecnica"
+  },
+  {
+   "areaAgrupamiento": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0347",
+   "escuelas": 1,
+   "catalogo": "tecnica"
+  },
+  {
+   "areaAgrupamiento": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0348",
+   "escuelas": 1,
+   "catalogo": "tecnica"
+  },
+  {
+   "areaAgrupamiento": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0349",
+   "escuelas": 1,
+   "catalogo": "tecnica"
+  },
+  {
+   "areaAgrupamiento": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0350",
+   "escuelas": 1,
+   "catalogo": "tecnica"
+  },
+  {
+   "areaAgrupamiento": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0351",
+   "escuelas": 1,
+   "catalogo": "tecnica"
+  },
+  {
+   "areaAgrupamiento": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0352",
+   "escuelas": 1,
+   "catalogo": "tecnica"
+  },
+  {
+   "areaAgrupamiento": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0353",
+   "escuelas": 1,
+   "catalogo": "tecnica"
+  },
+  {
+   "areaAgrupamiento": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0751",
+   "escuelas": 1,
+   "catalogo": "tecnica"
+  },
+  {
+   "areaAgrupamiento": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0752",
+   "escuelas": 1,
+   "catalogo": "tecnica"
+  },
+  {
+   "areaAgrupamiento": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0753",
+   "escuelas": 1,
+   "catalogo": "tecnica"
+  },
+  {
+   "areaAgrupamiento": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0754",
+   "escuelas": 1,
+   "catalogo": "tecnica"
+  },
+  {
+   "areaAgrupamiento": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0755",
+   "escuelas": 1,
+   "catalogo": "tecnica"
+  },
+  {
+   "areaAgrupamiento": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0756",
+   "escuelas": 1,
+   "catalogo": "tecnica"
+  },
+  {
+   "areaAgrupamiento": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0758",
+   "escuelas": 1,
+   "catalogo": "tecnica"
+  },
+  {
+   "areaAgrupamiento": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0759",
+   "escuelas": 1,
+   "catalogo": "tecnica"
+  },
+  {
+   "areaAgrupamiento": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0760",
+   "escuelas": 1,
+   "catalogo": "tecnica"
+  },
+  {
+   "areaAgrupamiento": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0761",
+   "escuelas": 1,
+   "catalogo": "tecnica"
+  },
+  {
+   "areaAgrupamiento": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0762",
+   "escuelas": 1,
+   "catalogo": "tecnica"
+  },
+  {
+   "areaAgrupamiento": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0763",
+   "escuelas": 1,
+   "catalogo": "tecnica"
+  },
+  {
+   "areaAgrupamiento": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0764",
+   "escuelas": 1,
+   "catalogo": "tecnica"
+  },
+  {
+   "areaAgrupamiento": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0765",
+   "escuelas": 1,
+   "catalogo": "tecnica"
+  },
+  {
+   "areaAgrupamiento": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0766",
+   "escuelas": 1,
+   "catalogo": "tecnica"
+  },
+  {
+   "areaAgrupamiento": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0767",
+   "escuelas": 1,
+   "catalogo": "tecnica"
+  },
+  {
+   "areaAgrupamiento": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0768",
+   "escuelas": 1,
+   "catalogo": "tecnica"
+  },
+  {
+   "areaAgrupamiento": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0769",
+   "escuelas": 1,
+   "catalogo": "tecnica"
+  },
+  {
+   "areaAgrupamiento": "Ciencias Naturales",
+   "year": 1,
+   "matrixId": "tec-ciencias-naturales-0778",
+   "escuelas": 1,
+   "catalogo": "tecnica"
+  },
+  {
+   "areaAgrupamiento": "Ciencias Sociales",
+   "year": 1,
+   "matrixId": "tec-ciencias-sociales-0119",
+   "escuelas": 1,
+   "catalogo": "tecnica"
+  },
+  {
+   "areaAgrupamiento": "Ciencias Sociales",
+   "year": 1,
+   "matrixId": "tec-ciencias-sociales-0121",
+   "escuelas": 1,
+   "catalogo": "tecnica"
+  },
+  {
+   "areaAgrupamiento": "Ciencias Sociales",
+   "year": 1,
+   "matrixId": "tec-ciencias-sociales-0122",
+   "escuelas": 1,
+   "catalogo": "tecnica"
+  },
+  {
+   "areaAgrupamiento": "Ciencias Sociales",
+   "year": 1,
+   "matrixId": "tec-ciencias-sociales-0123",
+   "escuelas": 1,
+   "catalogo": "tecnica"
+  },
+  {
+   "areaAgrupamiento": "Ciencias Sociales",
+   "year": 1,
+   "matrixId": "tec-ciencias-sociales-0386",
+   "escuelas": 1,
+   "catalogo": "tecnica"
+  },
+  {
+   "areaAgrupamiento": "Ciencias Sociales",
+   "year": 1,
+   "matrixId": "tec-ciencias-sociales-0387",
+   "escuelas": 1,
+   "catalogo": "tecnica"
+  },
+  {
+   "areaAgrupamiento": "Ciencias Sociales",
+   "year": 1,
+   "matrixId": "tec-ciencias-sociales-0397",
+   "escuelas": 1,
+   "catalogo": "tecnica"
+  },
+  {
+   "areaAgrupamiento": "Ciencias Sociales",
+   "year": 1,
+   "matrixId": "tec-ciencias-sociales-0398",
+   "escuelas": 1,
+   "catalogo": "tecnica"
+  },
+  {
+   "areaAgrupamiento": "Ciencias Sociales",
+   "year": 1,
+   "matrixId": "tec-ciencias-sociales-0423",
+   "escuelas": 1,
+   "catalogo": "tecnica"
+  },
+  {
+   "areaAgrupamiento": "Ciencias Sociales",
+   "year": 1,
+   "matrixId": "tec-ciencias-sociales-0425",
+   "escuelas": 1,
+   "catalogo": "tecnica"
+  },
+  {
+   "areaAgrupamiento": "Ciencias Sociales",
+   "year": 1,
+   "matrixId": "tec-ciencias-sociales-0427",
+   "escuelas": 1,
+   "catalogo": "tecnica"
+  },
+  {
+   "areaAgrupamiento": "Ciencias Sociales",
+   "year": 1,
+   "matrixId": "tec-ciencias-sociales-0428",
+   "escuelas": 1,
+   "catalogo": "tecnica"
+  },
+  {
+   "areaAgrupamiento": "Ciencias Sociales",
+   "year": 1,
+   "matrixId": "tec-ciencias-sociales-0429",
+   "escuelas": 1,
+   "catalogo": "tecnica"
+  },
+  {
+   "areaAgrupamiento": "Ciencias Sociales",
+   "year": 1,
+   "matrixId": "tec-ciencias-sociales-0430",
+   "escuelas": 1,
+   "catalogo": "tecnica"
+  },
+  {
+   "areaAgrupamiento": "Ciencias Sociales",
+   "year": 1,
+   "matrixId": "tec-ciencias-sociales-0436",
+   "escuelas": 1,
+   "catalogo": "tecnica"
+  },
+  {
+   "areaAgrupamiento": "Ciencias Sociales",
+   "year": 1,
+   "matrixId": "tec-ciencias-sociales-0437",
+   "escuelas": 1,
+   "catalogo": "tecnica"
+  },
+  {
+   "areaAgrupamiento": "Ciencias Sociales",
+   "year": 1,
+   "matrixId": "tec-ciencias-sociales-0438",
+   "escuelas": 1,
+   "catalogo": "tecnica"
+  },
+  {
+   "areaAgrupamiento": "Otros formatos pedagógicos",
+   "year": 1,
+   "matrixId": "tutoria-009",
+   "escuelas": 1,
+   "catalogo": "tutoria"
+  },
+  {
+   "areaAgrupamiento": "Otros formatos pedagógicos",
+   "year": 1,
+   "matrixId": "tutoria-010",
+   "escuelas": 1,
+   "catalogo": "tutoria"
+  },
+  {
+   "areaAgrupamiento": "Otros formatos pedagógicos",
+   "year": 1,
+   "matrixId": "tutoria-011",
+   "escuelas": 1,
+   "catalogo": "tutoria"
+  },
+  {
+   "areaAgrupamiento": "Otros formatos pedagógicos",
+   "year": 1,
+   "matrixId": "tutoria-013",
+   "escuelas": 1,
+   "catalogo": "tutoria"
+  },
+  {
+   "areaAgrupamiento": "Otros formatos pedagógicos",
+   "year": 1,
+   "matrixId": "tutoria-020",
+   "escuelas": 1,
+   "catalogo": "tutoria"
+  },
+  {
+   "areaAgrupamiento": "Otros formatos pedagógicos",
+   "year": 1,
+   "matrixId": "tutoria-022",
+   "escuelas": 1,
+   "catalogo": "tutoria"
+  },
+  {
+   "areaAgrupamiento": "Otros formatos pedagógicos",
+   "year": 1,
+   "matrixId": "tutoria-027",
+   "escuelas": 1,
+   "catalogo": "tutoria"
+  },
+  {
+   "areaAgrupamiento": "Otros formatos pedagógicos",
+   "year": 1,
+   "matrixId": "tutoria-031",
+   "escuelas": 1,
+   "catalogo": "tutoria"
+  },
+  {
+   "areaAgrupamiento": "Otros formatos pedagógicos",
+   "year": 1,
+   "matrixId": "tutoria-033",
+   "escuelas": 1,
+   "catalogo": "tutoria"
+  },
+  {
+   "areaAgrupamiento": "Otros formatos pedagógicos",
+   "year": 1,
+   "matrixId": "tutoria-034",
+   "escuelas": 1,
+   "catalogo": "tutoria"
+  },
+  {
+   "areaAgrupamiento": "Otros formatos pedagógicos",
+   "year": 1,
+   "matrixId": "tutoria-035",
+   "escuelas": 1,
+   "catalogo": "tutoria"
+  },
+  {
+   "areaAgrupamiento": "Otros formatos pedagógicos",
+   "year": 2,
+   "matrixId": "tutoria-001",
+   "escuelas": 1,
+   "catalogo": "tutoria"
+  },
+  {
+   "areaAgrupamiento": "Otros formatos pedagógicos",
+   "year": 2,
+   "matrixId": "tutoria-002",
+   "escuelas": 1,
+   "catalogo": "tutoria"
+  },
+  {
+   "areaAgrupamiento": "Otros formatos pedagógicos",
+   "year": 2,
+   "matrixId": "tutoria-004",
+   "escuelas": 1,
+   "catalogo": "tutoria"
+  },
+  {
+   "areaAgrupamiento": "Otros formatos pedagógicos",
+   "year": 2,
+   "matrixId": "tutoria-005",
+   "escuelas": 1,
+   "catalogo": "tutoria"
+  },
+  {
+   "areaAgrupamiento": "Otros formatos pedagógicos",
+   "year": 2,
+   "matrixId": "tutoria-007",
+   "escuelas": 1,
+   "catalogo": "tutoria"
+  },
+  {
+   "areaAgrupamiento": "Otros formatos pedagógicos",
+   "year": 2,
+   "matrixId": "tutoria-008",
+   "escuelas": 1,
+   "catalogo": "tutoria"
+  },
+  {
+   "areaAgrupamiento": "Otros formatos pedagógicos",
+   "year": 2,
+   "matrixId": "tutoria-012",
+   "escuelas": 1,
+   "catalogo": "tutoria"
+  },
+  {
+   "areaAgrupamiento": "Otros formatos pedagógicos",
+   "year": 2,
+   "matrixId": "tutoria-017",
+   "escuelas": 1,
+   "catalogo": "tutoria"
+  },
+  {
+   "areaAgrupamiento": "Otros formatos pedagógicos",
+   "year": 2,
+   "matrixId": "tutoria-018",
+   "escuelas": 1,
+   "catalogo": "tutoria"
+  },
+  {
+   "areaAgrupamiento": "Otros formatos pedagógicos",
+   "year": 2,
+   "matrixId": "tutoria-019",
+   "escuelas": 1,
+   "catalogo": "tutoria"
+  },
+  {
+   "areaAgrupamiento": "Otros formatos pedagógicos",
+   "year": 2,
+   "matrixId": "tutoria-024",
+   "escuelas": 1,
+   "catalogo": "tutoria"
+  },
+  {
+   "areaAgrupamiento": "Otros formatos pedagógicos",
+   "year": 2,
+   "matrixId": "tutoria-028",
+   "escuelas": 1,
+   "catalogo": "tutoria"
+  },
+  {
+   "areaAgrupamiento": "Otros formatos pedagógicos",
+   "year": 2,
+   "matrixId": "tutoria-029",
+   "escuelas": 1,
+   "catalogo": "tutoria"
+  },
+  {
+   "areaAgrupamiento": "Otros formatos pedagógicos",
+   "year": 3,
+   "matrixId": "tutoria-001",
+   "escuelas": 1,
+   "catalogo": "tutoria"
+  },
+  {
+   "areaAgrupamiento": "Otros formatos pedagógicos",
+   "year": 3,
+   "matrixId": "tutoria-002",
+   "escuelas": 1,
+   "catalogo": "tutoria"
+  },
+  {
+   "areaAgrupamiento": "Otros formatos pedagógicos",
+   "year": 3,
+   "matrixId": "tutoria-003",
+   "escuelas": 1,
+   "catalogo": "tutoria"
+  },
+  {
+   "areaAgrupamiento": "Otros formatos pedagógicos",
+   "year": 3,
+   "matrixId": "tutoria-006",
+   "escuelas": 1,
+   "catalogo": "tutoria"
+  },
+  {
+   "areaAgrupamiento": "Otros formatos pedagógicos",
+   "year": 3,
+   "matrixId": "tutoria-007",
+   "escuelas": 1,
+   "catalogo": "tutoria"
+  },
+  {
+   "areaAgrupamiento": "Otros formatos pedagógicos",
+   "year": 3,
+   "matrixId": "tutoria-008",
+   "escuelas": 1,
+   "catalogo": "tutoria"
+  },
+  {
+   "areaAgrupamiento": "Otros formatos pedagógicos",
+   "year": 3,
+   "matrixId": "tutoria-021",
+   "escuelas": 1,
+   "catalogo": "tutoria"
+  },
+  {
+   "areaAgrupamiento": "Otros formatos pedagógicos",
+   "year": 3,
+   "matrixId": "tutoria-023",
+   "escuelas": 1,
+   "catalogo": "tutoria"
+  },
+  {
+   "areaAgrupamiento": "Otros formatos pedagógicos",
+   "year": 3,
+   "matrixId": "tutoria-025",
+   "escuelas": 1,
+   "catalogo": "tutoria"
+  },
+  {
+   "areaAgrupamiento": "Otros formatos pedagógicos",
+   "year": 3,
+   "matrixId": "tutoria-026",
+   "escuelas": 1,
+   "catalogo": "tutoria"
+  },
+  {
+   "areaAgrupamiento": "Otros formatos pedagógicos",
+   "year": 3,
+   "matrixId": "tutoria-027",
+   "escuelas": 1,
+   "catalogo": "tutoria"
+  },
+  {
+   "areaAgrupamiento": "Otros formatos pedagógicos",
+   "year": 3,
+   "matrixId": "tutoria-028",
+   "escuelas": 1,
+   "catalogo": "tutoria"
+  },
+  {
+   "areaAgrupamiento": "Otros formatos pedagógicos",
+   "year": 3,
+   "matrixId": "tutoria-029",
+   "escuelas": 1,
+   "catalogo": "tutoria"
+  },
+  {
+   "areaAgrupamiento": "Otros formatos pedagógicos",
+   "year": 3,
+   "matrixId": "tutoria-030",
+   "escuelas": 1,
+   "catalogo": "tutoria"
+  },
+  {
+   "areaAgrupamiento": "Otros formatos pedagógicos",
+   "year": 4,
+   "matrixId": "tutoria-001",
+   "escuelas": 1,
+   "catalogo": "tutoria"
+  },
+  {
+   "areaAgrupamiento": "Otros formatos pedagógicos",
+   "year": 4,
+   "matrixId": "tutoria-014",
+   "escuelas": 1,
+   "catalogo": "tutoria"
+  },
+  {
+   "areaAgrupamiento": "Otros formatos pedagógicos",
+   "year": 4,
+   "matrixId": "tutoria-015",
+   "escuelas": 1,
+   "catalogo": "tutoria"
+  },
+  {
+   "areaAgrupamiento": "Otros formatos pedagógicos",
+   "year": 4,
+   "matrixId": "tutoria-016",
+   "escuelas": 1,
+   "catalogo": "tutoria"
+  },
+  {
+   "areaAgrupamiento": "Otros formatos pedagógicos",
+   "year": 4,
+   "matrixId": "tutoria-032",
+   "escuelas": 1,
+   "catalogo": "tutoria"
+  }
+ ]
+}
