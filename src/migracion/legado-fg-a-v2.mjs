@@ -19,6 +19,7 @@
  *    se agrega a la celda ni genera pendientes.
  */
 import { analyzeAutomaticFgMatches } from '../integracion-curricular/auto-homologacion-fg.js';
+import { mappingKey } from '../integracion-curricular/homologaciones.js';
 
 const copiar = valor => valor === undefined ? null : JSON.parse(JSON.stringify(valor));
 const lista = valor => Array.isArray(valor) ? valor : [];
@@ -145,14 +146,15 @@ function materiasExactas({ grupo, anio, area, modelo, catalogoHistorico, catalog
 }
 
 /** Busca una coincidencia exacta del contenido en los demás años (1–5). */
-function coincidenciaOtroAnio({ area, matrixId, anio, matriz, v2, orientationId, aprobadas }) {
+function coincidenciaOtroAnio({ area, matrixId, anio, matriz, v2, orientationId }) {
   const grupos = [1, 2, 3, 4, 5].filter(y => y !== anio)
     .map(y => ({ id: `otro-anio-${y}`, level: y, items: [matrixId] }));
   const { rows } = analyzeAutomaticFgMatches({
     areas: { [area]: { groups: grupos } }, matrixRows: matriz, v2FgRows: v2,
-    orientationId, approvedMappings: aprobadas
+    orientationId, approvedMappings: {}
   });
-  const exactas = rows.filter(r => ESTADOS_DIRECTOS.has(r.status) && r.references.length);
+  // Una aprobación de otro año no autoriza reutilizarla en este año.
+  const exactas = rows.filter(r => r.status==='exact' && r.references.length);
   return exactas.length === 1 ? exactas[0] : null;
 }
 
@@ -212,12 +214,17 @@ function distribuir({ tipo, fila, anio, grupos }) {
  * @returns {{placements:object,groups:object,pendientes:Array,sinUbicar:Array,omitidosVacios:Array,socialOption:string|null,resumen:object}}
  */
 export function migrarLegadoFgAV2({
-  legacyState, matrixRows, v2FgRows, approvedMappings = {}, model, orientationId
+  legacyState, matrixRows, v2FgRows, approvedMappings = {}, decisionesNoTransferibles = {}, model, orientationId
 }) {
   if (!objeto(legacyState?.areas) || !Array.isArray(matrixRows) || !Array.isArray(v2FgRows)) {
     throw new TypeError('Se requieren áreas históricas y ambos catálogos completos.');
   }
-  if (!objeto(approvedMappings)) throw new TypeError('Homologaciones inválidas.');
+  if (!objeto(approvedMappings)||!objeto(decisionesNoTransferibles)) throw new TypeError('Homologaciones inválidas.');
+  for(const key of Object.keys(decisionesNoTransferibles)){
+    const d=decisionesNoTransferibles[key];
+    if(!objeto(d)||d.revision?.estado!=='aprobada'||!['sin-correspondencia','incompatible-estructural','dato-corrupto'].includes(d.decision)||mappingKey(d.area,d.year,d.matrixId)!==key||Object.hasOwn(approvedMappings,key))
+      throw new TypeError('Decisión de homologación incompatible: '+key);
+  }
   if (!String(orientationId ?? '').trim()) throw new TypeError('Falta la orientación del PCI.');
   const tipo = typeof model === 'string' ? model : (model?.model ?? model?.type);
   if (!['media', 'tecnica', 'ba15'].includes(tipo)) throw new TypeError('Modelo V2 no reconocido.');
@@ -321,9 +328,21 @@ export function migrarLegadoFgAV2({
           const clave = JSON.stringify([area, String(grupo.id ?? ''), anio, matrixId]);
           const hallazgo = coincidencias.get(clave);
           const original = indiceMatriz.get(matrixId) || null;
+          const keyOrigen=mappingKey(original?.area||area,anio,matrixId);
+          const keyContenedor=mappingKey(area,anio,matrixId);
+          const noTransferible=decisionesNoTransferibles[keyOrigen]||decisionesNoTransferibles[keyContenedor];
+          if(noTransferible){
+            pendientes.push({tipo:'contenido',area,anio,slot,grupoId:String(grupo.id??''),
+              matrixId,textoOriginal:original?.text??null,contenidoOriginal:original?copiar(original):null,
+              estado:'recuperable',motivo:noTransferible.fundamento||noTransferible.decision,
+              decision:noTransferible.decision,revision:copiar(noTransferible.revision),
+              referenciasSugeridas:[],valorOriginal:matrixId});
+            continue;
+          }
           const directo = hallazgo && ESTADOS_DIRECTOS.has(hallazgo.status) && hallazgo.references.length;
-          const otroAnio = directo ? null : coincidenciaOtroAnio({ area: original?.area || area, matrixId, anio,
-            matriz, v2, orientationId: String(orientationId), aprobadas });
+          const aprobacionInvalida=Object.hasOwn(aprobadas,keyOrigen)&&!directo;
+          const otroAnio = directo||aprobacionInvalida ? null : coincidenciaOtroAnio({ area: original?.area || area, matrixId, anio,
+            matriz, v2, orientationId: String(orientationId) });
           if (directo || otroAnio) {
             for (const referencia of (directo ? hallazgo : otroAnio).references) {
               const id = String(referencia.id);
