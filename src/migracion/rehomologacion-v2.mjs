@@ -141,6 +141,7 @@ export function aplicarRehomologacion({ estado, revision, seleccion, fecha }) {
   mapa.phase2V28.customContents ??= [];
   mapa.rehomologacionV1 ??= { version: 1, acciones: {} };
   const ledger = mapa.rehomologacionV1.acciones;
+  const propiedad = propiedadActiva(mapa);
   for (const op of ops) {
     const g = mapa.phase2V28.groups[op.slot];
     if (!g || !Array.isArray(g.contents)) throw Error('El espacio ' + op.slot + ' cambió; no se aplicó nada.');
@@ -156,6 +157,8 @@ export function aplicarRehomologacion({ estado, revision, seleccion, fecha }) {
       if (!Object.hasOwn(g.origenesContenido, d)) { g.origenesContenido[d] = []; clavesCreadas.push(d); }
       if (!g.origenesContenido[d].includes(op.origen)) g.origenesContenido[d].push(op.origen);
     }
+    for (const d of incorporados) registrarPropiedad(propiedad, op.slot, d, 'contenido');
+    for (const d of clavesCreadas) registrarPropiedad(propiedad, op.slot, d, 'clave');
     if (op.parte) {
       if (!op.fila || op.fila.id !== op.parte.id || op.fila.groupId !== op.slot ||
         mapa.phase2V28.customContents.some(c => c.id === op.fila.id) || g.contents.includes(op.fila.id))
@@ -199,14 +202,40 @@ function idsEnPlanes(g, reemplazos = new Map()) {
   return s;
 }
 
-/**
- * ¿Lo incorporó la rehomologación? Una operación vigente que lo incorporó, o
- * una ya revertida que lo dejó retenido porque otra homologación lo usaba.
+/** Propiedad vigente independiente del historial de operaciones.
+ * Una incorporación efectiva abre una generación de propiedad. Mientras
+ * subsistan dependencias, la propiedad continúa aunque se revierta o reaplique
+ * la operación que la creó. Al retirar la última dependencia se consume.
+ * Los registros históricos de retenciones nunca autorizan nuevas eliminaciones.
  */
-function propioDeRehomologacion(ledger, slot, d, tipo) {
-  return Object.values(ledger).some(e => e.slot === slot && (
-    (!e.revertida && arr(tipo === 'contenidos' ? e.incorporados : e.clavesCreadas).includes(d)) ||
-    (e.revertida && arr(e.retenidos?.[tipo]).includes(d))));
+const clavePropiedad = (slot, destino) => JSON.stringify([slot, destino]);
+function registrarPropiedad(propiedad, slot, destino, tipo) {
+  const key = clavePropiedad(slot, destino);
+  propiedad[key] ??= { slot, destino, contenido: false, clave: false };
+  propiedad[key][tipo] = true;
+}
+function propiedadActiva(mapa) {
+  const libro = mapa.rehomologacionV1;
+  if (obj(libro.propiedadActiva)) return libro.propiedadActiva;
+  // Compatibilidad conservadora con borradores anteriores: reconstruir solo
+  // propiedad de operaciones vigentes y comprobables. Nunca atribuir propiedad
+  // a retenciones históricas ambiguas de operaciones ya revertidas.
+  const propiedad = {};
+  for (const op of Object.values(libro.acciones || {})) {
+    if (op.revertida) continue;
+    const g = mapa.phase2V28.groups[op.slot];
+    if (!g) continue;
+    for (const d of arr(op.incorporados)) {
+      if (arr(g.contents).includes(d) && arr(g.origenesContenido?.[d]).includes(op.origen))
+        registrarPropiedad(propiedad, op.slot, d, 'contenido');
+    }
+    for (const d of arr(op.clavesCreadas)) {
+      if (arr(g.origenesContenido?.[d]).includes(op.origen))
+        registrarPropiedad(propiedad, op.slot, d, 'clave');
+    }
+  }
+  libro.propiedadActiva = propiedad;
+  return propiedad;
 }
 
 /**
@@ -221,6 +250,9 @@ export function revertirRehomologacion({ estado, ids, fecha }) {
   const siguiente = clone(estado), mapa = mapaActivo(siguiente);
   const ledger = mapa.rehomologacionV1?.acciones || {};
   const grupos = mapa.phase2V28.groups;
+  // No modificar el libro si todas las reversiones son rechazadas.
+  const libro = mapa.rehomologacionV1;
+  const propiedad = libro ? (obj(libro.propiedadActiva) ? libro.propiedadActiva : propiedadActiva({ ...mapa, rehomologacionV1: { ...libro } })) : {};
   const revertidas = [], rechazadas = [];
   // Se revierte en orden inverso a la aplicación: cada plan vuelve paso a paso.
   const ordenados = [...new Set(arr(ids).map(String))].sort((a, b) => (ledger[b]?.orden ?? -1) - (ledger[a]?.orden ?? -1));
@@ -251,12 +283,13 @@ export function revertirRehomologacion({ estado, ids, fecha }) {
     const quitarContenido = [], quitarClave = [], retenerContenido = [], retenerClave = [];
     for (const d of op.destinos) {
       const restantes = arr(g.origenesContenido?.[d]).filter(o => o !== op.origen);
-      const propioC = propioDeRehomologacion(ledger, op.slot, d, 'contenidos');
-      const propioK = propioDeRehomologacion(ledger, op.slot, d, 'claves');
+      const vigente = propiedad[clavePropiedad(op.slot, d)];
+      const propioC = vigente?.contenido === true;
+      const propioK = vigente?.clave === true;
       if (restantes.length) {
         // Otra homologación vigente depende del destino: se conserva.
-        if (incorporados.includes(d)) retenerContenido.push(d);
-        if (arr(op.clavesCreadas).includes(d)) retenerClave.push(d);
+        if (propioC) retenerContenido.push(d);
+        if (propioK) retenerClave.push(d);
         continue;
       }
       if (propioC && g.contents.includes(d)) quitarContenido.push(d);
@@ -283,6 +316,12 @@ export function revertirRehomologacion({ estado, ids, fecha }) {
       mapa.phase2V28.customContents = mapa.phase2V28.customContents.filter(c => c.id !== op.parte);
       g.homologacionesParciales = arr(g.homologacionesParciales).filter(p => p.id !== op.parte);
     }
+    // Consumir la propiedad cuando se extingue la última dependencia.
+    // El historial conserva la retención, pero no autoriza retiros futuros.
+    for (const d of op.destinos) {
+      if (!arr(g.origenesContenido?.[d]).length) delete propiedad[clavePropiedad(op.slot, d)];
+    }
+    libro.propiedadActiva = propiedad;
     op.retenidos = { contenidos: retenerContenido, claves: retenerClave };
     op.revertida = true; op.fechaReversion = fecha;
     revertidas.push(id);
