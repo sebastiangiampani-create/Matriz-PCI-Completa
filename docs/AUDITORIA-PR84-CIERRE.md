@@ -180,3 +180,65 @@ Las 5 omitidas son la auditoría cruzada, que necesita `AUDITORIA_RAIZ` y se eje
 - Valor de `PCI_RELEASE_ENFORCED` definido y despliegue de `pci-multipci` coordinado con el frontend.
 - Aprobación humana de las equivalencias que vayan a usarse.
 - Autorización expresa para fusionar y desplegar.
+
+## Bloque 5 · Corrección de los tres riesgos de pérdida residuales
+
+### 1. Cambios en conflicto: resguardo en el servidor, no solo en el navegador
+
+**Antes:** ante un 409, los cambios de quien perdía quedaban solo en el `localStorage` de su navegador. Si borraba el historial o cambiaba de computadora, se perdían.
+
+**Ahora:**
+- La cola de guardado entrega el último estado editado cuando detecta el conflicto, y también en cada edición posterior. El cliente lo sube como **unidad propia del mismo PCI** (`oferta/map`, `unit_id = resguardo-conflicto-v1/<id>`), con revisión esperada.
+- No hace falta migración: se usa la misma función de guardado, y la base admite ese `unit_id`.
+- **Nunca pisa la versión vigente.** El índice de resguardos de cada PCI es una unidad aparte.
+- **Edge Function `pci-multipci`:** acciones `save-`, `list-` y `get-school-pci-conflict-backup`. Tienen el mismo alcance y permisos que el guardado normal: leer exige acceso al PCI y guardar exige permiso de edición. Admiten solo documentos del mismo PCI y nunca escriben en la unidad vigente.
+- **Interfaz:** en el aviso existente y con las mismas clases, desde cualquier computadora se puede descargar o recuperar el cambio como revisión nueva. La versión vigente queda en el historial y el resguardo se conserva. Los textos evitan la palabra "versión" porque `ui-hide-version-labels.js` (vendor) la recorta.
+- Si el servicio todavía no tiene estas acciones (v7), la aplicación sigue funcionando y no muestra el bloque.
+
+**Pruebas:**
+- `resguardo-conflicto-servidor.test.mjs` (6).
+- En el navegador (`hallazgos-pr84`):
+  - N4a: el cambio de la sesión que pierde queda en el servidor sin tocar lo vigente.
+  - N4a': otra computadora, sin datos locales, lo ve y lo descarga.
+  - N4c: se recupera como revisión nueva y la versión anterior queda en el historial.
+
+### 2. PCI duplicados
+
+- **Edge Function:** responde 409 `PCI_DUPLICADO` si ya existe un PCI no archivado con igual modalidad, orientación o especialidad (sin mayúsculas) y turno. Lo hace antes del alta y también si la base rechaza un alta simultánea.
+- **Migración preparada y NO aplicada:** `supabase/migrations/20261209233000_pci_unico_vigente_v1.sql`. Crea un índice único parcial (`school_id, model, orientation_id, shift_id` con `status <> 'archivado'`) y aborta si existieran duplicados. Consulta de solo lectura en producción: **0 duplicados**.
+- **Portada:** usa el mismo criterio que el servidor.
+- **Pruebas:**
+  - `pci-duplicados.test.mjs` (2).
+  - En el navegador (`pci-nueva-escuela`): una sesión DIR con la lista desactualizada intenta el mismo PCI que otra acaba de crear. El servidor lo rechaza, no se crea un segundo PCI y la sesión no se mueve. Con la lista al día, el formulario lo impide sin llamar al servidor.
+
+### 3. Validación con datos reales en copia aislada (incluido Oxford)
+
+**Método:**
+- **Datos:** se leyeron en modo de solo consulta, con los textos largos reemplazados por su huella md5, sin `_meta` (datos personales) y sin guardarse en el repositorio. Se reconstruyeron localmente y se verificaron contra la base: Oxford (`school_id 1033`) coincide en 61 agrupamientos, 336 contenidos, 6 propios, 4 planes y la huella de cada contenido en su posición.
+- **Scripts reutilizables, que reciben los datos desde fuera:**
+  - `scripts/validar-conservacion-real.mjs`: migración Media en 3 orientaciones, aplicación, guardado de cada plan en el editor, rehomologación con aprobaciones simuladas solo en memoria, y reversión total.
+  - `scripts/validar-navegador-real.mjs`: recorrido en la aplicación real con apertura, incorporación, guardado, editor de planes, recarga y original intacto.
+
+**Resultados, Oxford (1033), en las tres orientaciones:**
+- 61 agrupamientos: 25 con trabajo se incorporan y 36 vacíos se omiten. La regla de omisión es conservadora: cualquier texto en objetivo, síntesis, contexto o práctica, o un plan con desarrollo, impide omitir.
+- 336 contenidos: 246 representados y 90 pendientes con su origen; ninguno sin explicar.
+- 6 propios y 4 planes conservados.
+- Los dos agrupamientos con id duplicado (`ciencias-naturales-laboratory-1`) se conservan. El id fuera de catálogo ("Nivel 4 - Cuarto Año") queda pendiente.
+- Rehomologación: 87 operaciones aplicadas y revertidas.
+- El original no cambió.
+- En el navegador: 25 agrupamientos incorporados; guardar desde el editor no altera los planes; reabrir no escribe.
+
+**Hallazgo corregido:** al revertir la rehomologación con datos reales quedaba una lista `homologacionesParciales: []` donde antes no existía. No era pérdida, pero la reversión no era exacta. Ahora la operación registra si creó la lista y la retira si queda vacía. Regresión en `rehomologacion-ciclos-auditoria.test.mjs`.
+
+**Barrido agregado de las 114 escuelas con trabajo** (solo conteos):
+
+| Patrón | Casos | Cobertura |
+|---|---|---|
+| Ids de agrupamiento duplicados | 15 casos en 10 escuelas | 2 están en el mismo nivel y ambos con trabajo, el caso de mayor riesgo. Se reprodujo en un fixture sintético (`tests/fixtures/legado-duplicado-mismo-nivel.mjs`): ambos agrupamientos, planes y propios se conservan en el motor y en el navegador. Corre en CI. |
+| Ids fuera de la Matriz | 143 en 8 escuelas | 94 técnicos, 43 de Tutoría y 6 textos guardados como id. Quedan pendientes o en su ámbito. |
+| Selecciones de plan fuera de los contenidos del agrupamiento | 2 de 257 | Las 257 selecciones reales ya están en el fixture de planes. |
+
+**Alcance no cubierto:**
+- No se ejecutó el recorrido completo con los documentos de las otras 113 escuelas: su lectura uno por uno excede este canal (3,4 MB).
+- Técnica (7 escuelas) usa otro motor de incorporación y no se recorrió con datos reales.
+- Para cubrir ambos casos, el procedimiento del bloque 4 corre estos mismos scripts en la copia aislada (rama de Supabase), sobre todas las escuelas.

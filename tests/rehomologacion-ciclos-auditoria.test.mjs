@@ -165,3 +165,16 @@ test('Compatibilidad 44f8918: una retención con la cadena cortada es solo antec
   assert.deepEqual(grupo(r.estadoV2).contents, ['D'], 'D es de la escuela');
   assert.deepEqual(grupo(r.estadoV2).origenesContenido, {});
 });
+
+// ── Hallazgo con datos reales (Oxford, copia local): reversión exacta de la lista de partes ──
+test('Datos reales: revertir una parte histórica no deja una lista homologacionesParciales vacía que antes no existía', () => {
+  const s0 = estado({ items: ['h1', 'h2'], planes: [['h1', 'h2']] });
+  assert.equal(Object.hasOwn(grupo(s0), 'homologacionesParciales'), false);
+  const { rev, r } = todo(s0, propuesta({ items: ['h1', 'h2'], partes: [parte('h1'), parte('h2')] }));
+  assert.equal(grupo(r.estadoV2).homologacionesParciales.length, 2);
+  const b = revertirRehomologacion({ estado: r.estadoV2, ids: rev.operaciones.map(o => o.id), fecha: FECHA });
+  assert.deepEqual(b.rechazadas, []);
+  assert.equal(Object.hasOwn(grupo(b.estadoV2), 'homologacionesParciales'), false, 'el espacio vuelve a su forma previa');
+  const limpio = s => { const c = structuredClone(s); delete c.maps[ORI].rehomologacionV1; return canon(c); };
+  assert.equal(limpio(b.estadoV2), limpio(s0), 'reversión exacta');
+});
