@@ -14,13 +14,14 @@ const baseEntry={area,year:1,matrixId,decision:'equivalente',referenceIds:['fgv1
  revision:{estado:'aprobada',equipo:'Equipo de prueba',fecha:'2026-12-09'}};
 const mapping=(e)=>({area:e.area,year:e.year,matrixId:e.matrixId,status:'approved',referenceIds:e.referenceIds,
  referenceVersion:'fg-sec-aprende-v2/1',reason:e.fundamento,reviewer:e.revision.equipo});
-const tabla=entries=>({schema:'pci-equivalencias-fg/1',catalogoHistorico:{version:'matriz-pci/1',sha256:'fixture'},
+const tabla=entries=>({schema:'pci-equivalencias-fg/1',ambito:'fg-media',catalogoHistorico:{version:'matriz-pci/1',sha256:'fixture'},
  catalogoV2:{version:'fg-sec-aprende-v2/1',sha256:'fixture'},entradas:entries});
 // Doble del adaptador de Claude: no simula una validación real de hashes.
 // La prueba de integración real queda para cuando se publique esa rama.
 const adapter={validarTabla:async()=>true,aEquivalenciasAprobadas:t=>Object.fromEntries(Object.entries(t.entradas)
  .filter(([,e])=>['equivalente','desagregado'].includes(e.decision)&&e.revision.estado==='aprobada').map(([k,e])=>[k,mapping(e)])),
- contenidosNoTransferibles:t=>Object.values(t.entradas).filter(e=>['sin-correspondencia','incompatible-estructural','dato-corrupto'].includes(e.decision))};
+ contenidosNoTransferibles:t=>Object.values(t.entradas).filter(e=>['sin-correspondencia','incompatible-estructural','dato-corrupto'].includes(e.decision)),
+ equivalenciasOtroAnio:t=>Object.values(t.entradas).filter(e=>e.decision==='equivalente-otro-anio'&&e.revision.estado==='aprobada')};
 const prepare=(entries,a=adapter)=>prepararContratoEquivalencias({tabla:tabla(entries),matrixRows,v2FgRows,adapter:a});
 const args=(extra={})=>({legacyState:{areas:{[area]:{groups:[{id:'g1',level:1,name:'Troncal',items:[matrixId]}]}}},
  matrixRows,v2FgRows,model:{model:'media',subjects:[{id:'fg-1-matematica',name:subject,year:1,origin:'FG'}]},orientationId:'Comunicación',...extra});
@@ -65,4 +66,31 @@ test('Contrato: una aprobación anterior inválida nunca activa búsqueda de otr
  const p=migrarLegadoFgAV2(args({v2FgRows:[{...v2FgRows[0],year:2}],approvedMappings:{[key]:mapping(baseEntry)}}));
  assert.deepEqual(p.groups['matematica-n1'].contents,[]);
  assert.equal(p.resumen.contenidosPendientes,1);
+});
+
+test('Contrato: otro año aprobado explícitamente conserva ubicación y no entra en approvedMappings',async()=>{
+ const e={...baseEntry,decision:'equivalente-otro-anio',anioDestino:2,referenceIds:['fgv103:otro-2']};
+ const r=await prepare({[key]:e});
+ assert.deepEqual(r.approvedMappings,{});
+ assert.equal(r.equivalenciasOtroAnio[key].anioDestino,2);
+ const p=migrarLegadoFgAV2(args(r)),g=p.groups['matematica-n1'];
+ assert.deepEqual(g.contents,['fgv103:otro-2']);
+ assert.deepEqual(g.contenidosOtroAnio,[{matrixId,anioContenido:2,ids:['fgv103:otro-2']}]);
+ assert.equal(p.resumen.contenidosDirectos,1);
+ assert.deepEqual(g.grupoOriginal.items,[matrixId]);
+});
+test('Contrato: otro año explícito con destino excluido conserva el original sin sustituirlo por el exacto',async()=>{
+ const e={...baseEntry,decision:'equivalente-otro-anio',anioDestino:2,referenceIds:['fgv103:otro-2']};
+ const r=filtrarContratoPorMotor(await prepare({[key]:e}),v2FgRows.slice(0,1));
+ const p=migrarLegadoFgAV2(args({...r,v2FgRows:v2FgRows.slice(0,1)}));
+ assert.deepEqual(p.groups['matematica-n1'].contents,[]);
+ assert.equal(p.pendientes.find(x=>x.matrixId===matrixId).estado,'recuperable');
+});
+test('Una desagregación cuenta UNA asignación de origen, aunque tenga dos destinos',async()=>{
+ const rows=[...v2FgRows,{...v2FgRows[0],id:'fgv103:segundo',text:'Segunda unidad'}];
+ const e={...baseEntry,decision:'desagregado',referenceIds:['fgv103:exacto-1','fgv103:segundo']};
+ const r=await prepararContratoEquivalencias({tabla:tabla({[key]:e}),matrixRows,v2FgRows:rows,adapter});
+ const p=migrarLegadoFgAV2(args({...r,v2FgRows:rows}));
+ assert.equal(p.resumen.contenidosDirectos,1);
+ assert.equal(p.resumen.contenidosV2,2);
 });

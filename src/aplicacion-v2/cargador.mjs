@@ -7,6 +7,7 @@ import { findSpecialty } from '../tecnica/pautas-pci-20261005.mjs';
 import { loadV2ModalProfile } from '../v2-familia/catalogos-modalidad.mjs';
 import { montarAvisoAceptacionV2 } from '../migracion/aviso-aceptacion-v2.mjs';
 import { migrarLegadoFgAV2, materiasMotorMedia } from '../migracion/legado-fg-a-v2.mjs';
+import { cargarContratoEquivalenciasFg, filtrarContratoPorMotor } from '../migracion/contrato-equivalencias-v2.mjs';
 import { localizarRecursos } from './recursos.mjs';
 import * as pvfMedia from './pvf-media.mjs';
 import * as mediaCierre from './media-cierre.mjs';
@@ -212,7 +213,7 @@ export async function cargarAplicacionV2({ contexto, estadoInicial = null, vista
       fuenteLegado: fuenteLegado === null ? null : copiar(fuenteLegado),
       matrixRows: copiar(matrixRows), vista, volver: volver.href, alGuardarBorrador,
       incorporarFgAsignada: media && contexto.incorporarFgAsignada === true,
-      migracion: { montarAvisoAceptacionV2, migrarLegadoFgAV2, materiasMotorMedia },
+      migracion: { montarAvisoAceptacionV2, migrarLegadoFgAV2, materiasMotorMedia, cargarContratoEquivalenciasFg, filtrarContratoPorMotor },
       pvfMedia: media ? pvfMedia : null,
       mediaCierre: media ? mediaCierre : null,
       mediaIntegracion: media ? mediaIntegracion : null,

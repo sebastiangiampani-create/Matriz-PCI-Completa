@@ -20,6 +20,7 @@
  */
 import { analyzeAutomaticFgMatches } from '../integracion-curricular/auto-homologacion-fg.js';
 import { mappingKey } from '../integracion-curricular/homologaciones.js';
+import { matchMatrixToV2Fg } from '../integracion-curricular/catalogos.js';
 
 const copiar = valor => valor === undefined ? null : JSON.parse(JSON.stringify(valor));
 const lista = valor => Array.isArray(valor) ? valor : [];
@@ -214,16 +215,20 @@ function distribuir({ tipo, fila, anio, grupos }) {
  * @returns {{placements:object,groups:object,pendientes:Array,sinUbicar:Array,omitidosVacios:Array,socialOption:string|null,resumen:object}}
  */
 export function migrarLegadoFgAV2({
-  legacyState, matrixRows, v2FgRows, approvedMappings = {}, decisionesNoTransferibles = {}, model, orientationId
+  legacyState, matrixRows, v2FgRows, approvedMappings = {}, decisionesNoTransferibles = {}, equivalenciasOtroAnio = {}, model, orientationId
 }) {
   if (!objeto(legacyState?.areas) || !Array.isArray(matrixRows) || !Array.isArray(v2FgRows)) {
     throw new TypeError('Se requieren áreas históricas y ambos catálogos completos.');
   }
-  if (!objeto(approvedMappings)||!objeto(decisionesNoTransferibles)) throw new TypeError('Homologaciones inválidas.');
+  if (!objeto(approvedMappings)||!objeto(decisionesNoTransferibles)||!objeto(equivalenciasOtroAnio)) throw new TypeError('Homologaciones inválidas.');
   for(const key of Object.keys(decisionesNoTransferibles)){
     const d=decisionesNoTransferibles[key];
     if(!objeto(d)||d.revision?.estado!=='aprobada'||!['sin-correspondencia','incompatible-estructural','dato-corrupto'].includes(d.decision)||mappingKey(d.area,d.year,d.matrixId)!==key||Object.hasOwn(approvedMappings,key))
       throw new TypeError('Decisión de homologación incompatible: '+key);
+  }
+  for(const [key,e] of Object.entries(equivalenciasOtroAnio)){
+    if(!objeto(e)||e.revision?.estado!=='aprobada'||e.decision!=='equivalente-otro-anio'||mappingKey(e.area,e.year,e.matrixId)!==key||Object.hasOwn(approvedMappings,key)||Object.hasOwn(decisionesNoTransferibles,key)||!Number.isInteger(e.anioDestino)||e.anioDestino<1||e.anioDestino>5||e.anioDestino===e.year)
+      throw new TypeError('Equivalencia de otro año incompatible: '+key);
   }
   if (!String(orientationId ?? '').trim()) throw new TypeError('Falta la orientación del PCI.');
   const tipo = typeof model === 'string' ? model : (model?.model ?? model?.type);
@@ -339,9 +344,20 @@ export function migrarLegadoFgAV2({
               referenciasSugeridas:[],valorOriginal:matrixId});
             continue;
           }
-          const directo = hallazgo && ESTADOS_DIRECTOS.has(hallazgo.status) && hallazgo.references.length;
+          const cross=equivalenciasOtroAnio[keyOrigen];
+          let crossValido=null;
+          if(cross){
+            const targetKey=mappingKey(cross.area,cross.anioDestino,matrixId);
+            const check={status:'approved',area:cross.area,year:cross.anioDestino,matrixId,
+              referenceIds:cross.referenceIds,referenceVersion:'fg-sec-aprende-v2/1',
+              reason:cross.fundamento,reviewer:cross.revision.equipo};
+            const r=matchMatrixToV2Fg({matrixRows:matriz,v2FgRows:v2,contentId:matrixId,level:cross.anioDestino,
+              area:cross.area,approvedMappings:{[targetKey]:check}});
+            if(r.status==='matched'&&r.approved===true)crossValido={year:cross.anioDestino,references:r.references};
+          }
+          const directo = !cross && hallazgo && ESTADOS_DIRECTOS.has(hallazgo.status) && hallazgo.references.length;
           const aprobacionInvalida=Object.hasOwn(aprobadas,keyOrigen)&&!directo;
-          const otroAnio = directo||aprobacionInvalida ? null : coincidenciaOtroAnio({ area: original?.area || area, matrixId, anio,
+          const otroAnio = cross ? crossValido : directo||aprobacionInvalida ? null : coincidenciaOtroAnio({ area: original?.area || area, matrixId, anio,
             matriz, v2, orientationId: String(orientationId) });
           if (directo || otroAnio) {
             for (const referencia of (directo ? hallazgo : otroAnio).references) {
@@ -355,9 +371,9 @@ export function migrarLegadoFgAV2({
               tipo: 'contenido', area, anio, slot, grupoId: String(grupo.id ?? ''),
               matrixId, textoOriginal: original?.text ?? null,
               contenidoOriginal: original ? copiar(original) : null,
-              estado: hallazgo?.status ?? 'unmatched',
-              motivo: hallazgo?.reason ?? 'Sin correspondencia acreditada',
-              referenciasSugeridas: copiar(hallazgo?.references ?? [])
+              estado: cross ? 'recuperable' : hallazgo?.status ?? 'unmatched',
+              motivo: cross ? 'El destino aprobado de otro año no está disponible en este motor; se conserva el original.' : hallazgo?.reason ?? 'Sin correspondencia acreditada',
+              referenciasSugeridas: cross ? [] : copiar(hallazgo?.references ?? [])
             });
           }
         }
@@ -406,7 +422,7 @@ export function migrarLegadoFgAV2({
     agrupamientosVaciosOmitidos: omitidosVacios.length,
     planesPlantillaOmitidos: omitidosVacios.reduce((s, x) => s + x.planesPlantilla, 0),
     contenidosDirectos: Object.values(groups).reduce((s, g) =>
-      s + Object.values(g.origenesContenido).reduce((n, ids) => n + ids.length, 0), 0),
+      s + new Set(Object.values(g.origenesContenido).flat()).size, 0),
     contenidosV2: Object.values(groups).reduce((s, g) => s + g.contents.length, 0),
     contenidosDeOtroAnio: Object.values(groups).reduce((s, g) => s + g.contenidosOtroAnio.length, 0),
     contenidosPendientes: pendientes.filter(x => x.tipo === 'contenido').length + contenidosPendientesDeGrupos,

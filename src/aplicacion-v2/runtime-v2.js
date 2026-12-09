@@ -233,6 +233,18 @@
     return snapshot();
   }
 
+  async function propuestaConContrato(source,rows){
+    await window.PCIPhase2V28.loadCurriculum();
+    const effective=window.PCIPhase2V28.getFGCatalog();
+    const subjects=config.modelo==='media'?config.migracion.materiasMotorMedia(DATA):window.__V2_MODAL.subjects;
+    // Sólo la tabla FG Media revisada. Técnica y BA +15 NO consumen esta tabla.
+    const mappings=config.modelo==='media'
+      ? config.migracion.filtrarContratoPorMotor(await config.migracion.cargarContratoEquivalenciasFg({matrixRows:rows}),effective)
+      : {};
+    return config.migracion.migrarLegadoFgAV2({legacyState:source,matrixRows:rows,v2FgRows:effective,
+      model:{model:config.modelo,subjects},orientationId:track,...mappings});
+  }
+
   async function prepareMigration(input = {}) {
     if (!editable || !notice) return null;
     const source = input.fuenteLegado || input.legacyState || config.fuenteLegado;
@@ -243,16 +255,8 @@
     }
     const seq = ++migrationSequence;
     try {
-      await window.PCIPhase2V28.loadCurriculum();
+      const proposal=await propuestaConContrato(source,rows);
       if (seq !== migrationSequence || state.active !== track) return null;
-      const subjects = config.modelo === 'media'
-        ? config.migracion.materiasMotorMedia(DATA) : window.__V2_MODAL.subjects;
-      const proposal = config.migracion.migrarLegadoFgAV2({
-        legacyState: source, matrixRows: rows,
-        approvedMappings: input.approvedMappings || {},
-        v2FgRows: window.PCIPhase2V28.getFGCatalog(),
-        model: { model: config.modelo, subjects }, orientationId: track
-      });
       notice.preparar(proposal);
       return copy(proposal);
     } catch (error) {
@@ -370,12 +374,7 @@
   }
 
   window.PCIAplicacionV2 = Object.freeze({ snapshot, consultarEstado:()=>copy(state), guardar: () => persistirEstado(), applyDraft: next => applyState(next),
-    prepararPropuestaConciliacion: async(source,rows)=>{
-      await window.PCIPhase2V28.loadCurriculum();
-      const subjects=config.modelo==='media'?config.migracion.materiasMotorMedia(DATA):window.__V2_MODAL.subjects;
-      return copy(config.migracion.migrarLegadoFgAV2({legacyState:source,matrixRows:rows,
-        v2FgRows:window.PCIPhase2V28.getFGCatalog(),model:{model:config.modelo,subjects},orientationId:track}));
-    },
+    prepararPropuestaConciliacion: async(source,rows)=>copy(await propuestaConContrato(source,rows)),
     aplicarConciliacion: next => applyState(next,{confirmarGuardado:true}),
     navigate, prepareMigration, contexto: publicContext });
 

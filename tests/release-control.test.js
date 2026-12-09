@@ -17,9 +17,9 @@ test('Existing PCI can resume without overwriting historical work',()=>{
 test('Unknown numeric counts do not authorize a new pilot',()=>{
  assert.equal(canPilot({...blank,contents:undefined}),false);
 });
-test('New creation gate is opt-in and follows existing permission check',()=>{
+test('New creation gate is fail-closed and follows existing permission check',()=>{
  const source=readFileSync(new URL('../supabase/functions/pci-multipci/index.ts',import.meta.url),'utf8');
- assert.match(source,/Deno\.env\.get\('PCI_RELEASE_ENFORCED'\)==='1'/);
+ assert.match(source,/Deno\.env\.get\('PCI_RELEASE_ENFORCED'\)!=='0'/);
  const create=source.slice(source.indexOf("if(action==='create-school-pci')"),source.indexOf("if(action==='get-school-pci')"));
  assert.ok(create.indexOf('canDeclareOrientations(s)')>=0);
  assert.ok(create.indexOf('canDeclareOrientations(s)')<create.indexOf('if(RELEASE_ENFORCED)'));
