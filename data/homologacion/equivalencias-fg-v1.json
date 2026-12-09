@@ -414,12 +414,15 @@
    "areasAgrupamiento": [
     "Artes"
    ],
-   "decision": "pendiente",
-   "referenceIds": [],
-   "fundamento": "",
+   "decision": "equivalente-otro-anio",
+   "referenceIds": [
+    "fgv103:7f675761c1e5115c"
+   ],
+   "fundamento": "Cada oración del contenido histórico coincide con el contenido V2 de 2.º año (el contenido estaba ubicado en 1.º; el mismo texto figura en 2, 4.º y se propone el año más próximo a la ubicación), sin agregados. Requiere confirmar el traslado de año.",
    "fuente": null,
    "revision": {
-    "estado": "pendiente"
+    "estado": "propuesta",
+    "autor": "Claude · análisis estructural; requiere aprobación del equipo"
    },
    "uso": {
     "escuelas": 1
@@ -429,15 +432,15 @@
     "eje": "Eje: Contextualización — El patrimonio artístico de la Ciudad",
     "texto": "Diferentes circuitos de producción, exhibición y circulación de las obras."
    },
-   "candidatos": [],
+   "candidatos": [
+    {
+     "id": "fgv103:7f675761c1e5115c",
+     "origen": "identidad-de-oraciones",
+     "texto": "Diferentes circuitos de producción, exhibición y circulación de las obras."
+    }
+   ],
    "estadoMotor": "unmatched",
-   "analisis": {
-    "tipo": "oraciones-en-varios-anios",
-    "anios": [
-     2,
-     4
-    ]
-   }
+   "anioDestino": 2
   },
   "[\"Artes\",1,\"c48\"]": {
    "area": "Artes",
@@ -591,12 +594,17 @@
    "areasAgrupamiento": [
     "Artes"
    ],
-   "decision": "pendiente",
-   "referenceIds": [],
-   "fundamento": "",
-   "fuente": null,
+   "decision": "equivalente-otro-anio",
+   "referenceIds": [
+    "fgv103:576c6edf6686f3af"
+   ],
+   "fundamento": "Mismo contenido de Artes Visuales (Apreciación): el/la artista latinoamericano/a y el compromiso político-social. Solo difiere la separación de «político social». En la ubicación histórica (1.º) corresponde al contenido V2 de 4.º año.",
+   "fuente": {
+    "documento": "Catálogo FG Secundaria Aprende V2 (fg-sec-aprende-v2/1) cotejado con la Matriz PCI histórica"
+   },
    "revision": {
-    "estado": "pendiente"
+    "estado": "propuesta",
+    "autor": "Claude · revisión curricular; requiere aprobación del equipo"
    },
    "uso": {
     "escuelas": 1
@@ -606,8 +614,15 @@
     "eje": "Eje: Apreciación — Observación y análisis de las obras de los artistas",
     "texto": "El/la artista latinoamericano/a y el compromiso políticosocial."
    },
-   "candidatos": [],
-   "estadoMotor": "unmatched"
+   "candidatos": [
+    {
+     "id": "fgv103:576c6edf6686f3af",
+     "origen": "revision-curricular",
+     "texto": "El/la artista latinoamericano/a y el compromiso político social."
+    }
+   ],
+   "estadoMotor": "unmatched",
+   "anioDestino": 4
   },
   "[\"Artes\",1,\"c64\"]": {
    "area": "Artes",
@@ -756,12 +771,15 @@
    "areasAgrupamiento": [
     "Artes"
    ],
-   "decision": "pendiente",
-   "referenceIds": [],
-   "fundamento": "",
+   "decision": "equivalente-otro-anio",
+   "referenceIds": [
+    "fgv103:7f675761c1e5115c"
+   ],
+   "fundamento": "Cada oración del contenido histórico coincide con el contenido V2 de 2.º año (el contenido estaba ubicado en 1.º; el mismo texto figura en 2, 4.º y se propone el año más próximo a la ubicación), sin agregados. Requiere confirmar el traslado de año.",
    "fuente": null,
    "revision": {
-    "estado": "pendiente"
+    "estado": "propuesta",
+    "autor": "Claude · análisis estructural; requiere aprobación del equipo"
    },
    "uso": {
     "escuelas": 2
@@ -771,15 +789,15 @@
     "eje": "Eje: Contextualización — El patrimonio artístico de la Ciudad",
     "texto": "Diferentes circuitos de producción, exhibición y circulación de las obras."
    },
-   "candidatos": [],
+   "candidatos": [
+    {
+     "id": "fgv103:7f675761c1e5115c",
+     "origen": "identidad-de-oraciones",
+     "texto": "Diferentes circuitos de producción, exhibición y circulación de las obras."
+    }
+   ],
    "estadoMotor": "unmatched",
-   "analisis": {
-    "tipo": "oraciones-en-varios-anios",
-    "anios": [
-     2,
-     4
-    ]
-   }
+   "anioDestino": 2
   },
   "[\"Artes\",1,\"c73\"]": {
    "area": "Artes",
@@ -804,7 +822,10 @@
     "texto": "Acceso a la práctica instrumental a través de la búsqueda orientada y/o espontánea, la imitación, tocar de oído y otros procedimientos"
    },
    "candidatos": [],
-   "estadoMotor": "unmatched"
+   "estadoMotor": "unmatched",
+   "analisis": {
+    "nota": "El texto histórico es el subeje V2 «Acceso a la práctica instrumental…», que en el V2 agrupa contenidos de Música de 1.º y no es un contenido en sí. El equipo debe decidir qué contenidos del subeje representa o declararlo sin-correspondencia."
+   }
   },
   "[\"Artes\",1,\"c74\"]": {
    "area": "Artes",
@@ -847,12 +868,17 @@
    "areasAgrupamiento": [
     "Artes"
    ],
-   "decision": "pendiente",
-   "referenceIds": [],
-   "fundamento": "",
-   "fuente": null,
+   "decision": "equivalente",
+   "referenceIds": [
+    "fgv103:555be62dc7534f42"
+   ],
+   "fundamento": "Mismo contenido de Música: posibilidades de los recursos vocales, tonales y de percusión corporal de los géneros abordados. «fonales» en el histórico es un error de digitalización de «tonales».",
+   "fuente": {
+    "documento": "Catálogo FG Secundaria Aprende V2 (fg-sec-aprende-v2/1) cotejado con la Matriz PCI histórica"
+   },
    "revision": {
-    "estado": "pendiente"
+    "estado": "propuesta",
+    "autor": "Claude · revisión curricular; requiere aprobación del equipo"
    },
    "uso": {
     "escuelas": 1
@@ -894,7 +920,10 @@
     "texto": "Acceso a la práctica instrumental a través de la búsqueda orientada y/o espontánea, la imitación, tocar de oído y otros procedimientos"
    },
    "candidatos": [],
-   "estadoMotor": "unmatched"
+   "estadoMotor": "unmatched",
+   "analisis": {
+    "nota": "El texto histórico es el subeje V2 «Acceso a la práctica instrumental…», que agrupa contenidos de Música y no es un contenido en sí. Requiere decisión del equipo."
+   }
   },
   "[\"Artes\",1,\"c108\"]": {
    "area": "Artes",
@@ -903,12 +932,15 @@
    "areasAgrupamiento": [
     "Artes"
    ],
-   "decision": "pendiente",
-   "referenceIds": [],
-   "fundamento": "",
+   "decision": "equivalente-otro-anio",
+   "referenceIds": [
+    "fgv103:00be35d578febb70"
+   ],
+   "fundamento": "Cada oración del contenido histórico coincide con el contenido V2 de 4.º año (el contenido estaba ubicado en 1.º; se elige ese año porque el destino pertenece al mismo subeje que el contenido histórico), sin agregados. Requiere confirmar el traslado de año.",
    "fuente": null,
    "revision": {
-    "estado": "pendiente"
+    "estado": "propuesta",
+    "autor": "Claude · análisis estructural; requiere aprobación del equipo"
    },
    "uso": {
     "escuelas": 1
@@ -918,15 +950,15 @@
     "eje": "Eje: Apreciación — Prácticas de audición de música popular y académica de los siglos XX y XXI",
     "texto": "Análisis de producciones musicales propias y de los pares."
    },
-   "candidatos": [],
+   "candidatos": [
+    {
+     "id": "fgv103:00be35d578febb70",
+     "origen": "identidad-de-oraciones",
+     "texto": "Análisis de producciones musicales propias y de los pares."
+    }
+   ],
    "estadoMotor": "unmatched",
-   "analisis": {
-    "tipo": "oraciones-en-varios-anios",
-    "anios": [
-     2,
-     4
-    ]
-   }
+   "anioDestino": 4
   },
   "[\"Artes\",2,\"c43\"]": {
    "area": "Artes",
@@ -1055,7 +1087,10 @@
     "texto": "Acceso a la práctica instrumental a través de la búsqueda orientada y/o espontánea, la imitación, tocar de oído y otros procedimientos"
    },
    "candidatos": [],
-   "estadoMotor": "unmatched"
+   "estadoMotor": "unmatched",
+   "analisis": {
+    "nota": "El texto histórico es el subeje V2 «Acceso a la práctica instrumental…», que agrupa contenidos de Música y no es un contenido en sí. Requiere decisión del equipo."
+   }
   },
   "[\"Artes\",2,\"c87\"]": {
    "area": "Artes",
@@ -4621,12 +4656,17 @@
    "areasAgrupamiento": [
     "Ciencias Naturales"
    ],
-   "decision": "pendiente",
-   "referenceIds": [],
-   "fundamento": "",
-   "fuente": null,
+   "decision": "equivalente-parcial",
+   "referenceIds": [
+    "fgv103:c7a6b876bacfe1d6"
+   ],
+   "fundamento": "El contenido histórico es el encabezado «Propiedades fisicoquímicas del agua:», que en el V2 de Físico-Química 3.º introduce «Densidad». Por sí solo no acredita el destino: la cobertura completa depende de «Densidad.» (c674). En la ubicación histórica (2.º) corresponde al contenido V2 de 3.º año.",
+   "fuente": {
+    "documento": "Catálogo FG Secundaria Aprende V2 (fg-sec-aprende-v2/1) cotejado con la Matriz PCI histórica"
+   },
    "revision": {
-    "estado": "pendiente"
+    "estado": "propuesta",
+    "autor": "Claude · revisión curricular; requiere aprobación del equipo"
    },
    "uso": {
     "escuelas": 1
@@ -4636,12 +4676,19 @@
     "eje": "— — El agua",
     "texto": "Propiedades fisicoquímicas del agua:"
    },
-   "candidatos": [],
+   "candidatos": [
+    {
+     "id": "fgv103:c7a6b876bacfe1d6",
+     "origen": "revision-curricular",
+     "texto": "Propiedades fisicoquímicas del agua: Densidad."
+    }
+   ],
    "estadoMotor": "unmatched",
    "analisis": {
     "tipo": "solo-encabezado",
     "nota": "El contenido histórico es solo el encabezado de una enumeración; su alcance depende de los contenidos que la escuela ubicó debajo. Requiere decisión del equipo."
-   }
+   },
+   "anioDestino": 3
   },
   "[\"Ciencias Naturales\",2,\"c674\"]": {
    "area": "Ciencias Naturales",
@@ -5581,12 +5628,17 @@
    "areasAgrupamiento": [
     "Ciencias Naturales"
    ],
-   "decision": "pendiente",
-   "referenceIds": [],
-   "fundamento": "",
-   "fuente": null,
+   "decision": "equivalente-parcial",
+   "referenceIds": [
+    "fgv103:837b7e2ce3aef089"
+   ],
+   "fundamento": "El contenido histórico es el encabezado «Reacciones químicas involucradas en procesos del ambiente:», incluido al final del contenido V2 de Físico-Química 3.º junto con la noción de reacción química. No acredita el destino completo.",
+   "fuente": {
+    "documento": "Catálogo FG Secundaria Aprende V2 (fg-sec-aprende-v2/1) cotejado con la Matriz PCI histórica"
+   },
    "revision": {
-    "estado": "pendiente"
+    "estado": "propuesta",
+    "autor": "Claude · revisión curricular; requiere aprobación del equipo"
    },
    "uso": {
     "escuelas": 7
@@ -5718,12 +5770,17 @@
    "areasAgrupamiento": [
     "Ciencias Naturales"
    ],
-   "decision": "pendiente",
-   "referenceIds": [],
-   "fundamento": "",
-   "fuente": null,
+   "decision": "equivalente-parcial",
+   "referenceIds": [
+    "fgv103:c7a6b876bacfe1d6"
+   ],
+   "fundamento": "El contenido histórico es el encabezado «Propiedades fisicoquímicas del agua:», que en el V2 de Físico-Química 3.º introduce «Densidad». Por sí solo no acredita el destino: la cobertura completa depende de «Densidad.» (c674).",
+   "fuente": {
+    "documento": "Catálogo FG Secundaria Aprende V2 (fg-sec-aprende-v2/1) cotejado con la Matriz PCI histórica"
+   },
    "revision": {
-    "estado": "pendiente"
+    "estado": "propuesta",
+    "autor": "Claude · revisión curricular; requiere aprobación del equipo"
    },
    "uso": {
     "escuelas": 11
@@ -6337,7 +6394,7 @@
    "referenceIds": [
     "fgv103:65d770b7e4d45394"
    ],
-   "fundamento": "Mismo contenido: expresiones físicas de la concentración (% m/m, % m/V, % V/V, ppm). El texto V2 difiere solo por errores de digitalización del documento («% mN», «% VN»). En la ubicación histórica (3.º) corresponde al contenido V2 de 5.º año.",
+   "fundamento": "Mismo contenido: expresiones físicas de la concentración (% m/m, % m/V, % V/V, ppm). El texto difiere solo por errores de digitalización del documento fuente. En la ubicación histórica (3.º) corresponde al contenido V2 de 5.º año.",
    "fuente": {
     "documento": "Catálogo FG Secundaria Aprende V2 (fg-sec-aprende-v2/1) cotejado con la Matriz PCI histórica"
    },
@@ -7624,12 +7681,17 @@
    "areasAgrupamiento": [
     "Ciencias Naturales"
    ],
-   "decision": "pendiente",
-   "referenceIds": [],
-   "fundamento": "",
-   "fuente": null,
+   "decision": "equivalente-parcial",
+   "referenceIds": [
+    "fgv103:837b7e2ce3aef089"
+   ],
+   "fundamento": "El contenido histórico es el encabezado «Reacciones químicas involucradas en procesos del ambiente:», incluido al final del contenido V2 de Físico-Química 3.º junto con la noción de reacción química. No acredita el destino completo. En la ubicación histórica (5.º) corresponde al contenido V2 de 3.º año.",
+   "fuente": {
+    "documento": "Catálogo FG Secundaria Aprende V2 (fg-sec-aprende-v2/1) cotejado con la Matriz PCI histórica"
+   },
    "revision": {
-    "estado": "pendiente"
+    "estado": "propuesta",
+    "autor": "Claude · revisión curricular; requiere aprobación del equipo"
    },
    "uso": {
     "escuelas": 3
@@ -7639,12 +7701,19 @@
     "eje": "— — Tipo de materiales en el entorno y su mutua interacción",
     "texto": "Reacciones químicas involucradas en procesos del ambiente:"
    },
-   "candidatos": [],
+   "candidatos": [
+    {
+     "id": "fgv103:837b7e2ce3aef089",
+     "origen": "revision-curricular",
+     "texto": "Noción de reacción química. Reactivos y productos. Reacciones químicas involucradas en procesos del ambiente:"
+    }
+   ],
    "estadoMotor": "unmatched",
    "analisis": {
     "tipo": "solo-encabezado",
     "nota": "El contenido histórico es solo el encabezado de una enumeración; su alcance depende de los contenidos que la escuela ubicó debajo. Requiere decisión del equipo."
-   }
+   },
+   "anioDestino": 3
   },
   "[\"Ciencias Naturales\",5,\"c670\"]": {
    "area": "Ciencias Naturales",
@@ -7939,7 +8008,7 @@
    "referenceIds": [
     "fgv103:65d770b7e4d45394"
    ],
-   "fundamento": "Mismo contenido: expresiones físicas de la concentración (% m/m, % m/V, % V/V, ppm). El texto V2 difiere solo por errores de digitalización del documento («% mN», «% VN»).",
+   "fundamento": "Mismo contenido: expresiones físicas de la concentración (% m/m, % m/V, % V/V, ppm). El texto difiere solo por errores de digitalización del documento fuente.",
    "fuente": {
     "documento": "Catálogo FG Secundaria Aprende V2 (fg-sec-aprende-v2/1) cotejado con la Matriz PCI histórica"
    },
@@ -8901,7 +8970,7 @@
    "referenceIds": [
     "fgv103:a7e5698d2466f341"
    ],
-   "fundamento": "Mismo contenido: procesos químicos naturales y antropogénicos con incidencia ambiental (óxidos de azufre y nitrógeno, lluvia ácida, CFC y capa de ozono). El texto histórico tiene errores de digitalización en las fórmulas (SO2, NOx, CO2).",
+   "fundamento": "Mismo contenido: procesos químicos naturales y antropogénicos con incidencia ambiental (óxidos de azufre y nitrógeno, lluvia ácida, CFC y capa de ozono). El texto difiere solo por errores de digitalización del documento fuente.",
    "fuente": {
     "documento": "Catálogo FG Secundaria Aprende V2 (fg-sec-aprende-v2/1) cotejado con la Matriz PCI histórica"
    },
@@ -8933,12 +9002,19 @@
    "areasAgrupamiento": [
     "Ciencias Sociales"
    ],
-   "decision": "pendiente",
-   "referenceIds": [],
-   "fundamento": "",
-   "fuente": null,
+   "decision": "equivalente-otro-anio",
+   "referenceIds": [
+    "fgv103:e413252be2460fe7",
+    "fgv103:e526fe8d347f99df",
+    "fgv103:7cf25ac4c44d079e"
+   ],
+   "fundamento": "Filosofía 5.º, subeje «La existencia humana»: el V2 separó el contenido histórico en tres contenidos (lo humano y sus concepciones; la dimensión corpórea; la reflexión sobre la propia existencia). En la ubicación histórica (1.º) corresponde al contenido V2 de 5.º año.",
+   "fuente": {
+    "documento": "Catálogo FG Secundaria Aprende V2 (fg-sec-aprende-v2/1) cotejado con la Matriz PCI histórica"
+   },
    "revision": {
-    "estado": "pendiente"
+    "estado": "propuesta",
+    "autor": "Claude · revisión curricular; requiere aprobación del equipo"
    },
    "uso": {
     "escuelas": 1
@@ -8948,8 +9024,25 @@
     "eje": "— — La existencia humana",
     "texto": "Lo humano. Distintas concepciones. La dimensión corpórea de la existencia. La reflexión sobre la propia existencia: construcción de sí mismo e identidad."
    },
-   "candidatos": [],
-   "estadoMotor": "unmatched"
+   "candidatos": [
+    {
+     "id": "fgv103:e413252be2460fe7",
+     "origen": "revision-curricular",
+     "texto": "Lo humano. Distintas concepciones."
+    },
+    {
+     "id": "fgv103:e526fe8d347f99df",
+     "origen": "revision-curricular",
+     "texto": "La dimensión corpórea de la existencia."
+    },
+    {
+     "id": "fgv103:7cf25ac4c44d079e",
+     "origen": "revision-curricular",
+     "texto": "La reflexión sobre la propia existencia: construcción de sí mismo e identidad."
+    }
+   ],
+   "estadoMotor": "unmatched",
+   "anioDestino": 5
   },
   "[\"Ciencias Sociales\",1,\"c613\"]": {
    "area": "Ciencias Sociales",
@@ -8958,12 +9051,19 @@
    "areasAgrupamiento": [
     "Ciencias Sociales"
    ],
-   "decision": "pendiente",
-   "referenceIds": [],
-   "fundamento": "",
-   "fuente": null,
+   "decision": "equivalente-otro-anio",
+   "referenceIds": [
+    "fgv103:77b382d789afad9c",
+    "fgv103:be9238c29307fa16",
+    "fgv103:d9d3707e14fa472c"
+   ],
+   "fundamento": "Filosofía 5.º, subeje «El conocimiento y la ciencia»: el V2 separó el contenido histórico en tres contenidos (posibilidad, fuentes y alcances; distintas concepciones; verdad, conocimiento y enfoques epistemológicos). En la ubicación histórica (1.º) corresponde al contenido V2 de 5.º año.",
+   "fuente": {
+    "documento": "Catálogo FG Secundaria Aprende V2 (fg-sec-aprende-v2/1) cotejado con la Matriz PCI histórica"
+   },
    "revision": {
-    "estado": "pendiente"
+    "estado": "propuesta",
+    "autor": "Claude · revisión curricular; requiere aprobación del equipo"
    },
    "uso": {
     "escuelas": 1
@@ -8973,8 +9073,25 @@
     "eje": "— — El conocimiento y la ciencia",
     "texto": "El conocimiento. Posibilidad, fuentes y alcances. Distintas concepciones. Verdad y conocimiento. Enfoques epistemológicos y perspectivas tradicionales y contemporáneas."
    },
-   "candidatos": [],
-   "estadoMotor": "unmatched"
+   "candidatos": [
+    {
+     "id": "fgv103:77b382d789afad9c",
+     "origen": "revision-curricular",
+     "texto": "El conocimiento. Posibilidad, fuentes y alcances."
+    },
+    {
+     "id": "fgv103:be9238c29307fa16",
+     "origen": "revision-curricular",
+     "texto": "Distintas concepciones."
+    },
+    {
+     "id": "fgv103:d9d3707e14fa472c",
+     "origen": "revision-curricular",
+     "texto": "Verdad y conocimiento. Enfoques epistemológicos y perspectivas tradicionales y contemporáneas."
+    }
+   ],
+   "estadoMotor": "unmatched",
+   "anioDestino": 5
   },
   "[\"Ciencias Sociales\",1,\"c712\"]": {
    "area": "Ciencias Sociales",
@@ -9120,7 +9237,10 @@
     "texto": "El diálogo, la negociación y la mediación como herramientas de abordaje de los conflictos."
    },
    "candidatos": [],
-   "estadoMotor": "unmatched"
+   "estadoMotor": "unmatched",
+   "analisis": {
+    "nota": "El V2 de Formación Ética y Ciudadana 2.º formula una expectativa de logro afín («Utiliza herramientas vinculadas a la negociación y el diálogo…»), pero no incluye la mediación ni tiene la forma de contenido. Requiere decisión del equipo."
+   }
   },
   "[\"Ciencias Sociales\",1,\"c735\"]": {
    "area": "Ciencias Sociales",
@@ -9145,7 +9265,10 @@
     "texto": "La convivencia y el conflicto en el grupo de pares, la escuela y la comunidad."
    },
    "candidatos": [],
-   "estadoMotor": "unmatched"
+   "estadoMotor": "unmatched",
+   "analisis": {
+    "nota": "Sin contenido V2 sobre convivencia y conflicto en el grupo de pares, la escuela y la comunidad. Candidato a sin-correspondencia (recuperable)."
+   }
   },
   "[\"Ciencias Sociales\",1,\"c736\"]": {
    "area": "Ciencias Sociales",
@@ -9542,12 +9665,18 @@
    "areasAgrupamiento": [
     "Ciencias Sociales"
    ],
-   "decision": "pendiente",
-   "referenceIds": [],
-   "fundamento": "",
-   "fuente": null,
+   "decision": "desagregado",
+   "referenceIds": [
+    "fgv103:21db9c92fea8c4b7",
+    "fgv103:d3a2b71fc662d3a3"
+   ],
+   "fundamento": "Historia 1.º, «Los Estados en la Tardo Antigüedad»: el V2 separó el contenido en el Imperio romano de Oriente y los reinos romano-germánicos, y el imperio carolingio.",
+   "fuente": {
+    "documento": "Catálogo FG Secundaria Aprende V2 (fg-sec-aprende-v2/1) cotejado con la Matriz PCI histórica"
+   },
    "revision": {
-    "estado": "pendiente"
+    "estado": "propuesta",
+    "autor": "Claude · revisión curricular; requiere aprobación del equipo"
    },
    "uso": {
     "escuelas": 4
@@ -9618,12 +9747,19 @@
    "areasAgrupamiento": [
     "Ciencias Sociales"
    ],
-   "decision": "pendiente",
-   "referenceIds": [],
-   "fundamento": "",
-   "fuente": null,
+   "decision": "equivalente-otro-anio",
+   "referenceIds": [
+    "fgv103:e413252be2460fe7",
+    "fgv103:e526fe8d347f99df",
+    "fgv103:7cf25ac4c44d079e"
+   ],
+   "fundamento": "Filosofía 5.º, subeje «La existencia humana»: el V2 separó el contenido histórico en tres contenidos (lo humano y sus concepciones; la dimensión corpórea; la reflexión sobre la propia existencia). En la ubicación histórica (2.º) corresponde al contenido V2 de 5.º año.",
+   "fuente": {
+    "documento": "Catálogo FG Secundaria Aprende V2 (fg-sec-aprende-v2/1) cotejado con la Matriz PCI histórica"
+   },
    "revision": {
-    "estado": "pendiente"
+    "estado": "propuesta",
+    "autor": "Claude · revisión curricular; requiere aprobación del equipo"
    },
    "uso": {
     "escuelas": 1
@@ -9633,8 +9769,25 @@
     "eje": "— — La existencia humana",
     "texto": "Lo humano. Distintas concepciones. La dimensión corpórea de la existencia. La reflexión sobre la propia existencia: construcción de sí mismo e identidad."
    },
-   "candidatos": [],
-   "estadoMotor": "unmatched"
+   "candidatos": [
+    {
+     "id": "fgv103:e413252be2460fe7",
+     "origen": "revision-curricular",
+     "texto": "Lo humano. Distintas concepciones."
+    },
+    {
+     "id": "fgv103:e526fe8d347f99df",
+     "origen": "revision-curricular",
+     "texto": "La dimensión corpórea de la existencia."
+    },
+    {
+     "id": "fgv103:7cf25ac4c44d079e",
+     "origen": "revision-curricular",
+     "texto": "La reflexión sobre la propia existencia: construcción de sí mismo e identidad."
+    }
+   ],
+   "estadoMotor": "unmatched",
+   "anioDestino": 5
   },
   "[\"Ciencias Sociales\",2,\"c613\"]": {
    "area": "Ciencias Sociales",
@@ -9643,12 +9796,19 @@
    "areasAgrupamiento": [
     "Ciencias Sociales"
    ],
-   "decision": "pendiente",
-   "referenceIds": [],
-   "fundamento": "",
-   "fuente": null,
+   "decision": "equivalente-otro-anio",
+   "referenceIds": [
+    "fgv103:77b382d789afad9c",
+    "fgv103:be9238c29307fa16",
+    "fgv103:d9d3707e14fa472c"
+   ],
+   "fundamento": "Filosofía 5.º, subeje «El conocimiento y la ciencia»: el V2 separó el contenido histórico en tres contenidos (posibilidad, fuentes y alcances; distintas concepciones; verdad, conocimiento y enfoques epistemológicos). En la ubicación histórica (2.º) corresponde al contenido V2 de 5.º año.",
+   "fuente": {
+    "documento": "Catálogo FG Secundaria Aprende V2 (fg-sec-aprende-v2/1) cotejado con la Matriz PCI histórica"
+   },
    "revision": {
-    "estado": "pendiente"
+    "estado": "propuesta",
+    "autor": "Claude · revisión curricular; requiere aprobación del equipo"
    },
    "uso": {
     "escuelas": 1
@@ -9658,8 +9818,25 @@
     "eje": "— — El conocimiento y la ciencia",
     "texto": "El conocimiento. Posibilidad, fuentes y alcances. Distintas concepciones. Verdad y conocimiento. Enfoques epistemológicos y perspectivas tradicionales y contemporáneas."
    },
-   "candidatos": [],
-   "estadoMotor": "unmatched"
+   "candidatos": [
+    {
+     "id": "fgv103:77b382d789afad9c",
+     "origen": "revision-curricular",
+     "texto": "El conocimiento. Posibilidad, fuentes y alcances."
+    },
+    {
+     "id": "fgv103:be9238c29307fa16",
+     "origen": "revision-curricular",
+     "texto": "Distintas concepciones."
+    },
+    {
+     "id": "fgv103:d9d3707e14fa472c",
+     "origen": "revision-curricular",
+     "texto": "Verdad y conocimiento. Enfoques epistemológicos y perspectivas tradicionales y contemporáneas."
+    }
+   ],
+   "estadoMotor": "unmatched",
+   "anioDestino": 5
   },
   "[\"Ciencias Sociales\",2,\"c712\"]": {
    "area": "Ciencias Sociales",
@@ -9805,7 +9982,10 @@
     "texto": "El diálogo, la negociación y la mediación como herramientas de abordaje de los conflictos."
    },
    "candidatos": [],
-   "estadoMotor": "unmatched"
+   "estadoMotor": "unmatched",
+   "analisis": {
+    "nota": "El V2 de Formación Ética y Ciudadana 2.º formula una expectativa de logro afín («Utiliza herramientas vinculadas a la negociación y el diálogo…»), pero no incluye la mediación ni tiene la forma de contenido. Requiere decisión del equipo."
+   }
   },
   "[\"Ciencias Sociales\",2,\"c736\"]": {
    "area": "Ciencias Sociales",
@@ -10023,7 +10203,10 @@
     "texto": "Los marcadores identitarios: la edad, los consumos culturales, el género. Los cambios en las representaciones sobre la niñez y la adolescencia. Los adolescentes como grupo de “consumidores” y como “sujeto de derechos”."
    },
    "candidatos": [],
-   "estadoMotor": "unmatched"
+   "estadoMotor": "unmatched",
+   "analisis": {
+    "nota": "Sin contenido V2 sobre marcadores identitarios y representaciones de la niñez y la adolescencia. Candidato a sin-correspondencia (recuperable)."
+   }
   },
   "[\"Ciencias Sociales\",2,\"c762\"]": {
    "area": "Ciencias Sociales",
@@ -10384,12 +10567,18 @@
    "areasAgrupamiento": [
     "Ciencias Sociales"
    ],
-   "decision": "pendiente",
-   "referenceIds": [],
-   "fundamento": "",
-   "fuente": null,
+   "decision": "equivalente-otro-anio",
+   "referenceIds": [
+    "fgv103:21db9c92fea8c4b7",
+    "fgv103:d3a2b71fc662d3a3"
+   ],
+   "fundamento": "Historia 1.º, «Los Estados en la Tardo Antigüedad»: el V2 separó el contenido en el Imperio romano de Oriente y los reinos romano-germánicos, y el imperio carolingio. En la ubicación histórica (2.º) corresponde al contenido V2 de 1.º año.",
+   "fuente": {
+    "documento": "Catálogo FG Secundaria Aprende V2 (fg-sec-aprende-v2/1) cotejado con la Matriz PCI histórica"
+   },
    "revision": {
-    "estado": "pendiente"
+    "estado": "propuesta",
+    "autor": "Claude · revisión curricular; requiere aprobación del equipo"
    },
    "uso": {
     "escuelas": 3
@@ -10399,8 +10588,20 @@
     "eje": "— — Los Estados en la Tardo Antigüedad",
     "texto": "El Imperio romano de Oriente. Reinos romanogermánicos. Un imperio cristiano en Europa occidental: Carlomagno."
    },
-   "candidatos": [],
-   "estadoMotor": "unmatched"
+   "candidatos": [
+    {
+     "id": "fgv103:21db9c92fea8c4b7",
+     "origen": "revision-curricular",
+     "texto": "El Imperio romano de Oriente. Reinos romano germánicos."
+    },
+    {
+     "id": "fgv103:d3a2b71fc662d3a3",
+     "origen": "revision-curricular",
+     "texto": "Un imperio cristiano en Europa occidental: Carlomagno."
+    }
+   ],
+   "estadoMotor": "unmatched",
+   "anioDestino": 1
   },
   "[\"Ciencias Sociales\",2,\"c814\"]": {
    "area": "Ciencias Sociales",
@@ -10490,12 +10691,19 @@
    "areasAgrupamiento": [
     "Ciencias Sociales"
    ],
-   "decision": "pendiente",
-   "referenceIds": [],
-   "fundamento": "",
-   "fuente": null,
+   "decision": "equivalente-otro-anio",
+   "referenceIds": [
+    "fgv103:77b382d789afad9c",
+    "fgv103:be9238c29307fa16",
+    "fgv103:d9d3707e14fa472c"
+   ],
+   "fundamento": "Filosofía 5.º, subeje «El conocimiento y la ciencia»: el V2 separó el contenido histórico en tres contenidos (posibilidad, fuentes y alcances; distintas concepciones; verdad, conocimiento y enfoques epistemológicos). En la ubicación histórica (3.º) corresponde al contenido V2 de 5.º año.",
+   "fuente": {
+    "documento": "Catálogo FG Secundaria Aprende V2 (fg-sec-aprende-v2/1) cotejado con la Matriz PCI histórica"
+   },
    "revision": {
-    "estado": "pendiente"
+    "estado": "propuesta",
+    "autor": "Claude · revisión curricular; requiere aprobación del equipo"
    },
    "uso": {
     "escuelas": 1
@@ -10505,8 +10713,25 @@
     "eje": "— — El conocimiento y la ciencia",
     "texto": "El conocimiento. Posibilidad, fuentes y alcances. Distintas concepciones. Verdad y conocimiento. Enfoques epistemológicos y perspectivas tradicionales y contemporáneas."
    },
-   "candidatos": [],
-   "estadoMotor": "unmatched"
+   "candidatos": [
+    {
+     "id": "fgv103:77b382d789afad9c",
+     "origen": "revision-curricular",
+     "texto": "El conocimiento. Posibilidad, fuentes y alcances."
+    },
+    {
+     "id": "fgv103:be9238c29307fa16",
+     "origen": "revision-curricular",
+     "texto": "Distintas concepciones."
+    },
+    {
+     "id": "fgv103:d9d3707e14fa472c",
+     "origen": "revision-curricular",
+     "texto": "Verdad y conocimiento. Enfoques epistemológicos y perspectivas tradicionales y contemporáneas."
+    }
+   ],
+   "estadoMotor": "unmatched",
+   "anioDestino": 5
   },
   "[\"Ciencias Sociales\",3,\"c725\"]": {
    "area": "Ciencias Sociales",
@@ -10613,7 +10838,10 @@
     "texto": "La convivencia y el conflicto en el grupo de pares, la escuela y la comunidad."
    },
    "candidatos": [],
-   "estadoMotor": "unmatched"
+   "estadoMotor": "unmatched",
+   "analisis": {
+    "nota": "Sin contenido V2 sobre convivencia y conflicto en el grupo de pares, la escuela y la comunidad. Candidato a sin-correspondencia (recuperable)."
+   }
   },
   "[\"Ciencias Sociales\",3,\"c739\"]": {
    "area": "Ciencias Sociales",
@@ -10799,7 +11027,10 @@
     "texto": "Los marcadores identitarios: la edad, los consumos culturales, el género. Los cambios en las representaciones sobre la niñez y la adolescencia. Los adolescentes como grupo de “consumidores” y como “sujeto de derechos”."
    },
    "candidatos": [],
-   "estadoMotor": "unmatched"
+   "estadoMotor": "unmatched",
+   "analisis": {
+    "nota": "Sin contenido V2 sobre marcadores identitarios y representaciones de la niñez y la adolescencia. Candidato a sin-correspondencia (recuperable)."
+   }
   },
   "[\"Ciencias Sociales\",3,\"c758\"]": {
    "area": "Ciencias Sociales",
@@ -11358,12 +11589,19 @@
    "areasAgrupamiento": [
     "Ciencias Sociales"
    ],
-   "decision": "pendiente",
-   "referenceIds": [],
-   "fundamento": "",
-   "fuente": null,
+   "decision": "equivalente-otro-anio",
+   "referenceIds": [
+    "fgv103:e413252be2460fe7",
+    "fgv103:e526fe8d347f99df",
+    "fgv103:7cf25ac4c44d079e"
+   ],
+   "fundamento": "Filosofía 5.º, subeje «La existencia humana»: el V2 separó el contenido histórico en tres contenidos (lo humano y sus concepciones; la dimensión corpórea; la reflexión sobre la propia existencia). En la ubicación histórica (4.º) corresponde al contenido V2 de 5.º año.",
+   "fuente": {
+    "documento": "Catálogo FG Secundaria Aprende V2 (fg-sec-aprende-v2/1) cotejado con la Matriz PCI histórica"
+   },
    "revision": {
-    "estado": "pendiente"
+    "estado": "propuesta",
+    "autor": "Claude · revisión curricular; requiere aprobación del equipo"
    },
    "uso": {
     "escuelas": 1
@@ -11373,8 +11611,25 @@
     "eje": "— — La existencia humana",
     "texto": "Lo humano. Distintas concepciones. La dimensión corpórea de la existencia. La reflexión sobre la propia existencia: construcción de sí mismo e identidad."
    },
-   "candidatos": [],
-   "estadoMotor": "unmatched"
+   "candidatos": [
+    {
+     "id": "fgv103:e413252be2460fe7",
+     "origen": "revision-curricular",
+     "texto": "Lo humano. Distintas concepciones."
+    },
+    {
+     "id": "fgv103:e526fe8d347f99df",
+     "origen": "revision-curricular",
+     "texto": "La dimensión corpórea de la existencia."
+    },
+    {
+     "id": "fgv103:7cf25ac4c44d079e",
+     "origen": "revision-curricular",
+     "texto": "La reflexión sobre la propia existencia: construcción de sí mismo e identidad."
+    }
+   ],
+   "estadoMotor": "unmatched",
+   "anioDestino": 5
   },
   "[\"Ciencias Sociales\",4,\"c736\"]": {
    "area": "Ciencias Sociales",
@@ -11603,7 +11858,10 @@
     "texto": "Los marcadores identitarios: la edad, los consumos culturales, el género. Los cambios en las representaciones sobre la niñez y la adolescencia. Los adolescentes como grupo de “consumidores” y como “sujeto de derechos”."
    },
    "candidatos": [],
-   "estadoMotor": "unmatched"
+   "estadoMotor": "unmatched",
+   "analisis": {
+    "nota": "Sin contenido V2 sobre marcadores identitarios y representaciones de la niñez y la adolescencia. Candidato a sin-correspondencia (recuperable)."
+   }
   },
   "[\"Ciencias Sociales\",4,\"c758\"]": {
    "area": "Ciencias Sociales",
@@ -12051,12 +12309,19 @@
    "areasAgrupamiento": [
     "Ciencias Sociales"
    ],
-   "decision": "pendiente",
-   "referenceIds": [],
-   "fundamento": "",
-   "fuente": null,
+   "decision": "desagregado",
+   "referenceIds": [
+    "fgv103:4a555a430cd4818d",
+    "fgv103:e181e9c8ec62d435",
+    "fgv103:823ca34b3e59c809"
+   ],
+   "fundamento": "Geografía 4.º, «Espacios urbanos y procesos productivos en la Argentina»: el V2 separó los grandes aglomerados, las ciudades intermedias y las ciudades pequeñas y pueblos. El texto difiere solo por errores de digitalización del documento fuente.",
+   "fuente": {
+    "documento": "Catálogo FG Secundaria Aprende V2 (fg-sec-aprende-v2/1) cotejado con la Matriz PCI histórica"
+   },
    "revision": {
-    "estado": "pendiente"
+    "estado": "propuesta",
+    "autor": "Claude · revisión curricular; requiere aprobación del equipo"
    },
    "uso": {
     "escuelas": 2
@@ -12194,12 +12459,19 @@
    "areasAgrupamiento": [
     "Ciencias Sociales"
    ],
-   "decision": "pendiente",
-   "referenceIds": [],
-   "fundamento": "",
-   "fuente": null,
+   "decision": "desagregado",
+   "referenceIds": [
+    "fgv103:e413252be2460fe7",
+    "fgv103:e526fe8d347f99df",
+    "fgv103:7cf25ac4c44d079e"
+   ],
+   "fundamento": "Filosofía 5.º, subeje «La existencia humana»: el V2 separó el contenido histórico en tres contenidos (lo humano y sus concepciones; la dimensión corpórea; la reflexión sobre la propia existencia).",
+   "fuente": {
+    "documento": "Catálogo FG Secundaria Aprende V2 (fg-sec-aprende-v2/1) cotejado con la Matriz PCI histórica"
+   },
    "revision": {
-    "estado": "pendiente"
+    "estado": "propuesta",
+    "autor": "Claude · revisión curricular; requiere aprobación del equipo"
    },
    "uso": {
     "escuelas": 2
@@ -12235,12 +12507,19 @@
    "areasAgrupamiento": [
     "Ciencias Sociales"
    ],
-   "decision": "pendiente",
-   "referenceIds": [],
-   "fundamento": "",
-   "fuente": null,
+   "decision": "desagregado",
+   "referenceIds": [
+    "fgv103:77b382d789afad9c",
+    "fgv103:be9238c29307fa16",
+    "fgv103:d9d3707e14fa472c"
+   ],
+   "fundamento": "Filosofía 5.º, subeje «El conocimiento y la ciencia»: el V2 separó el contenido histórico en tres contenidos (posibilidad, fuentes y alcances; distintas concepciones; verdad, conocimiento y enfoques epistemológicos).",
+   "fuente": {
+    "documento": "Catálogo FG Secundaria Aprende V2 (fg-sec-aprende-v2/1) cotejado con la Matriz PCI histórica"
+   },
    "revision": {
-    "estado": "pendiente"
+    "estado": "propuesta",
+    "autor": "Claude · revisión curricular; requiere aprobación del equipo"
    },
    "uso": {
     "escuelas": 2
@@ -12748,12 +13027,19 @@
    "areasAgrupamiento": [
     "Ciencias Sociales"
    ],
-   "decision": "pendiente",
-   "referenceIds": [],
-   "fundamento": "",
-   "fuente": null,
+   "decision": "equivalente-otro-anio",
+   "referenceIds": [
+    "fgv103:4a555a430cd4818d",
+    "fgv103:e181e9c8ec62d435",
+    "fgv103:823ca34b3e59c809"
+   ],
+   "fundamento": "Geografía 4.º, «Espacios urbanos y procesos productivos en la Argentina»: el V2 separó los grandes aglomerados, las ciudades intermedias y las ciudades pequeñas y pueblos. El texto difiere solo por errores de digitalización del documento fuente. En la ubicación histórica (5.º) corresponde al contenido V2 de 4.º año.",
+   "fuente": {
+    "documento": "Catálogo FG Secundaria Aprende V2 (fg-sec-aprende-v2/1) cotejado con la Matriz PCI histórica"
+   },
    "revision": {
-    "estado": "pendiente"
+    "estado": "propuesta",
+    "autor": "Claude · revisión curricular; requiere aprobación del equipo"
    },
    "uso": {
     "escuelas": 2
@@ -12763,8 +13049,25 @@
     "eje": "— — Espacios urbanos y procesos productivos en la Argentina",
     "texto": "El Aglomerado Gran Buenos Aires, el Gran Rosario oel Gran Córdoba. Las ciudades intermedias, su crecimiento reciente y la variedad de funciones. Las ciudades pequeñas, los pueblos y sus relaciones con sus áreas de influencia."
    },
-   "candidatos": [],
-   "estadoMotor": "unmatched"
+   "candidatos": [
+    {
+     "id": "fgv103:4a555a430cd4818d",
+     "origen": "revision-curricular",
+     "texto": "El Aglomerado Gran Buenos Aires, el Gran Rosario o el Gran Córdoba."
+    },
+    {
+     "id": "fgv103:e181e9c8ec62d435",
+     "origen": "revision-curricular",
+     "texto": "Las ciudades intermedias, su crecimiento reciente y la variedad de funciones."
+    },
+    {
+     "id": "fgv103:823ca34b3e59c809",
+     "origen": "revision-curricular",
+     "texto": "Las ciudades pequeñas, los pueblos y sus relaciones con sus áreas de influencia."
+    }
+   ],
+   "estadoMotor": "unmatched",
+   "anioDestino": 4
   },
   "[\"Ciencias Sociales\",5,\"c857\"]": {
    "area": "Ciencias Sociales",
@@ -13060,12 +13363,15 @@
    "areasAgrupamiento": [
     "Educación Física"
    ],
-   "decision": "pendiente",
-   "referenceIds": [],
-   "fundamento": "",
+   "decision": "equivalente-parcial",
+   "referenceIds": [
+    "fgv103:6e814cd349e68d90"
+   ],
+   "fundamento": "Las oraciones del contenido histórico figuran textualmente en el contenido V2 de 2.º año (el contenido estaba ubicado en 1.º; el mismo texto figura en 2, 3, 4, 5.º y se propone el año más próximo a la ubicación), que incluye además 1 oración(es) que la escuela no trabajó. Acredita cobertura parcial; la cobertura completa requiere los demás componentes.",
    "fuente": null,
    "revision": {
-    "estado": "pendiente"
+    "estado": "propuesta",
+    "autor": "Claude · análisis estructural; requiere aprobación del equipo"
    },
    "uso": {
     "escuelas": 2
@@ -13080,18 +13386,15 @@
      "id": "fgv103:5f1bd4a63974a679",
      "origen": "sugerencia-del-motor",
      "texto": "Variables físicas de las acciones motrices. Utilización del espacio."
+    },
+    {
+     "id": "fgv103:6e814cd349e68d90",
+     "origen": "identidad-de-oraciones",
+     "texto": "Variables físicas de las acciones motrices. Utilización del espacio."
     }
    ],
    "estadoMotor": "proposed-single",
-   "analisis": {
-    "tipo": "oraciones-en-varios-anios",
-    "anios": [
-     2,
-     3,
-     4,
-     5
-    ]
-   }
+   "anioDestino": 2
   },
   "[\"Educación Física\",1,\"c352\"]": {
    "area": "Educación Física",
@@ -13202,12 +13505,15 @@
    "areasAgrupamiento": [
     "Educación Física"
    ],
-   "decision": "pendiente",
-   "referenceIds": [],
-   "fundamento": "",
+   "decision": "equivalente-otro-anio",
+   "referenceIds": [
+    "fgv103:a4dbc5d7d0897883"
+   ],
+   "fundamento": "Cada oración del contenido histórico coincide con el contenido V2 de 2.º año (el contenido estaba ubicado en 1.º; el mismo texto figura en 2, 5.º y se propone el año más próximo a la ubicación), sin agregados. Requiere confirmar el traslado de año.",
    "fuente": null,
    "revision": {
-    "estado": "pendiente"
+    "estado": "propuesta",
+    "autor": "Claude · análisis estructural; requiere aprobación del equipo"
    },
    "uso": {
     "escuelas": 1
@@ -13222,16 +13528,15 @@
      "id": "fgv103:5a7e3ff24dbbeea2",
      "origen": "sugerencia-del-motor",
      "texto": "Acuerdos grupales para el cuidado propio y de los compañeros en ámbitos no habituales. El cuidado del medio natural."
+    },
+    {
+     "id": "fgv103:a4dbc5d7d0897883",
+     "origen": "identidad-de-oraciones",
+     "texto": "Acuerdos grupales para el cuidado propio y de los compañeros."
     }
    ],
    "estadoMotor": "proposed-single",
-   "analisis": {
-    "tipo": "oraciones-en-varios-anios",
-    "anios": [
-     2,
-     5
-    ]
-   }
+   "anioDestino": 2
   },
   "[\"Educación Física\",1,\"c386\"]": {
    "area": "Educación Física",
@@ -13240,12 +13545,15 @@
    "areasAgrupamiento": [
     "Educación Física"
    ],
-   "decision": "pendiente",
-   "referenceIds": [],
-   "fundamento": "",
+   "decision": "equivalente-parcial",
+   "referenceIds": [
+    "fgv103:6e814cd349e68d90"
+   ],
+   "fundamento": "Las oraciones del contenido histórico figuran textualmente en el contenido V2 de 2.º año (el contenido estaba ubicado en 1.º; el mismo texto figura en 2, 3, 4, 5.º y se propone el año más próximo a la ubicación), que incluye además 1 oración(es) que la escuela no trabajó. Acredita cobertura parcial; la cobertura completa requiere los demás componentes.",
    "fuente": null,
    "revision": {
-    "estado": "pendiente"
+    "estado": "propuesta",
+    "autor": "Claude · análisis estructural; requiere aprobación del equipo"
    },
    "uso": {
     "escuelas": 1
@@ -13260,18 +13568,15 @@
      "id": "fgv103:5f1bd4a63974a679",
      "origen": "sugerencia-del-motor",
      "texto": "Variables físicas de las acciones motrices. Utilización del espacio."
+    },
+    {
+     "id": "fgv103:6e814cd349e68d90",
+     "origen": "identidad-de-oraciones",
+     "texto": "Variables físicas de las acciones motrices. Utilización del espacio."
     }
    ],
    "estadoMotor": "proposed-single",
-   "analisis": {
-    "tipo": "oraciones-en-varios-anios",
-    "anios": [
-     2,
-     3,
-     4,
-     5
-    ]
-   }
+   "anioDestino": 2
   },
   "[\"Educación Física\",1,\"c405\"]": {
    "area": "Educación Física",
@@ -13315,12 +13620,15 @@
    "areasAgrupamiento": [
     "Educación Física"
    ],
-   "decision": "pendiente",
-   "referenceIds": [],
-   "fundamento": "",
+   "decision": "equivalente-otro-anio",
+   "referenceIds": [
+    "fgv103:3e1ee33a2cdf0498"
+   ],
+   "fundamento": "Cada oración del contenido histórico coincide con el contenido V2 de 3.º año (el contenido estaba ubicado en 1.º; se elige ese año porque el destino pertenece al mismo subeje que el contenido histórico), sin agregados. Requiere confirmar el traslado de año.",
    "fuente": null,
    "revision": {
-    "estado": "pendiente"
+    "estado": "propuesta",
+    "autor": "Claude · análisis estructural; requiere aprobación del equipo"
    },
    "uso": {
     "escuelas": 1
@@ -13330,17 +13638,15 @@
     "eje": "Núcleo: DEPORTES ABIERTOS (voleibol, básquetbol, cestobol, handball, hockey, fútbol, rugby, softbol) — El cuerpo y el medio físico",
     "texto": "Variables físicas de movimiento."
    },
-   "candidatos": [],
+   "candidatos": [
+    {
+     "id": "fgv103:3e1ee33a2cdf0498",
+     "origen": "identidad-de-oraciones",
+     "texto": "Variables físicas de movimiento."
+    }
+   ],
    "estadoMotor": "unmatched",
-   "analisis": {
-    "tipo": "oraciones-en-varios-anios",
-    "anios": [
-     2,
-     3,
-     4,
-     5
-    ]
-   }
+   "anioDestino": 3
   },
   "[\"Educación Física\",1,\"c414\"]": {
    "area": "Educación Física",
@@ -13384,12 +13690,15 @@
    "areasAgrupamiento": [
     "Educación Física"
    ],
-   "decision": "pendiente",
-   "referenceIds": [],
-   "fundamento": "",
+   "decision": "equivalente-otro-anio",
+   "referenceIds": [
+    "fgv103:df2ef1ba2bc1b398"
+   ],
+   "fundamento": "Cada oración del contenido histórico coincide con el contenido V2 de 3.º año (el contenido estaba ubicado en 1.º; el mismo texto figura en 3, 4, 5.º y se propone el año más próximo a la ubicación), sin agregados. Requiere confirmar el traslado de año.",
    "fuente": null,
    "revision": {
-    "estado": "pendiente"
+    "estado": "propuesta",
+    "autor": "Claude · análisis estructural; requiere aprobación del equipo"
    },
    "uso": {
     "escuelas": 2
@@ -13399,16 +13708,15 @@
     "eje": "Núcleo: GIMNASIA PARA LA FORMACIÓN CORPORAL — El cuerpo y el medio físico",
     "texto": "Uso y aprovechamiento del espacio y los elementos para el mejoramiento de las capacidades motoras."
    },
-   "candidatos": [],
+   "candidatos": [
+    {
+     "id": "fgv103:df2ef1ba2bc1b398",
+     "origen": "identidad-de-oraciones",
+     "texto": "Uso y aprovechamiento del espacio y los elementos para el mejoramiento de las capacidades motoras."
+    }
+   ],
    "estadoMotor": "unmatched",
-   "analisis": {
-    "tipo": "oraciones-en-varios-anios",
-    "anios": [
-     3,
-     4,
-     5
-    ]
-   }
+   "anioDestino": 3
   },
   "[\"Educación Física\",1,\"c445\"]": {
    "area": "Educación Física",
@@ -13439,7 +13747,10 @@
      "texto": "El cuerpo y el medio social Juegos atléticos."
     }
    ],
-   "estadoMotor": "proposed-single"
+   "estadoMotor": "proposed-single",
+   "analisis": {
+    "nota": "El texto histórico «El cuerpo y el medio social» es un subnúcleo que en el V2 encabeza varios contenidos; no es un contenido en sí. Requiere decisión del equipo."
+   }
   },
   "[\"Educación Física\",1,\"c455\"]": {
    "area": "Educación Física",
@@ -13448,12 +13759,15 @@
    "areasAgrupamiento": [
     "Educación Física"
    ],
-   "decision": "pendiente",
-   "referenceIds": [],
-   "fundamento": "",
+   "decision": "equivalente-otro-anio",
+   "referenceIds": [
+    "fgv103:ddeb2690b286f412"
+   ],
+   "fundamento": "Cada oración del contenido histórico coincide con el contenido V2 de 3.º año (el contenido estaba ubicado en 1.º; el mismo texto figura en 3, 4, 5.º y se propone el año más próximo a la ubicación), sin agregados. Requiere confirmar el traslado de año.",
    "fuente": null,
    "revision": {
-    "estado": "pendiente"
+    "estado": "propuesta",
+    "autor": "Claude · análisis estructural; requiere aprobación del equipo"
    },
    "uso": {
     "escuelas": 1
@@ -13468,17 +13782,15 @@
      "id": "fgv103:09a5e2a07561ec9b",
      "origen": "sugerencia-del-motor",
      "texto": "Nociones espaciales y temporales en las trayectorias y los desplazamientos."
+    },
+    {
+     "id": "fgv103:ddeb2690b286f412",
+     "origen": "identidad-de-oraciones",
+     "texto": "Nociones espaciales y temporales en las trayectorias y desplazamientos."
     }
    ],
    "estadoMotor": "proposed-single",
-   "analisis": {
-    "tipo": "oraciones-en-varios-anios",
-    "anios": [
-     3,
-     4,
-     5
-    ]
-   }
+   "anioDestino": 3
   },
   "[\"Educación Física\",1,\"c477\"]": {
    "area": "Educación Física",
@@ -13538,7 +13850,10 @@
     "texto": "Normas y valores."
    },
    "candidatos": [],
-   "estadoMotor": "unmatched"
+   "estadoMotor": "unmatched",
+   "analisis": {
+    "nota": "El V2 solo trae «Reglas, normas y valores. Juego limpio.» en 4.º y 5.º, con alcance mayor. Requiere decisión del equipo sobre año y cobertura."
+   }
   },
   "[\"Educación Física\",1,\"c513\"]": {
    "area": "Educación Física",
@@ -13547,12 +13862,15 @@
    "areasAgrupamiento": [
     "Educación Física"
    ],
-   "decision": "pendiente",
-   "referenceIds": [],
-   "fundamento": "",
+   "decision": "equivalente-otro-anio",
+   "referenceIds": [
+    "fgv103:b0b6496535be8a96"
+   ],
+   "fundamento": "Cada oración del contenido histórico coincide con el contenido V2 de 3.º año (el contenido estaba ubicado en 1.º; el mismo texto figura en 3, 4, 5.º y se propone el año más próximo a la ubicación), sin agregados. Requiere confirmar el traslado de año.",
    "fuente": null,
    "revision": {
-    "estado": "pendiente"
+    "estado": "propuesta",
+    "autor": "Claude · análisis estructural; requiere aprobación del equipo"
    },
    "uso": {
     "escuelas": 2
@@ -13562,16 +13880,15 @@
     "eje": "Núcleo: DEPORTES ABIERTOS (voleibol, básquetbol, cestobol, handball, hockey, fútbol, rugby, softbol) — El propio cuerpo",
     "texto": "Habilidades motoras específicas de los deportes abiertos."
    },
-   "candidatos": [],
+   "candidatos": [
+    {
+     "id": "fgv103:b0b6496535be8a96",
+     "origen": "identidad-de-oraciones",
+     "texto": "Habilidades motoras específicas de los deportes abiertos."
+    }
+   ],
    "estadoMotor": "unmatched",
-   "analisis": {
-    "tipo": "oraciones-en-varios-anios",
-    "anios": [
-     3,
-     4,
-     5
-    ]
-   }
+   "anioDestino": 3
   },
   "[\"Educación Física\",1,\"c521\"]": {
    "area": "Educación Física",
@@ -13580,12 +13897,15 @@
    "areasAgrupamiento": [
     "Educación Física"
    ],
-   "decision": "pendiente",
-   "referenceIds": [],
-   "fundamento": "",
+   "decision": "equivalente-parcial",
+   "referenceIds": [
+    "fgv103:52b62dbfa1398a9c"
+   ],
+   "fundamento": "Las oraciones del contenido histórico figuran textualmente en el contenido V2 de 4.º año (el contenido estaba ubicado en 1.º; el mismo texto figura en 4, 5.º y se propone el año más próximo a la ubicación), que incluye además 2 oración(es) que la escuela no trabajó. Acredita cobertura parcial; la cobertura completa requiere los demás componentes.",
    "fuente": null,
    "revision": {
-    "estado": "pendiente"
+    "estado": "propuesta",
+    "autor": "Claude · análisis estructural; requiere aprobación del equipo"
    },
    "uso": {
     "escuelas": 1
@@ -13595,15 +13915,15 @@
     "eje": "Núcleo: DEPORTES ABIERTOS (voleibol, básquetbol, cestobol, handball, hockey, fútbol, rugby, softbol) — El cuerpo y el medio social",
     "texto": "Reglas, normas y valores."
    },
-   "candidatos": [],
+   "candidatos": [
+    {
+     "id": "fgv103:52b62dbfa1398a9c",
+     "origen": "identidad-de-oraciones",
+     "texto": "Sistemas de juego. Reglas, normas y valores. Juego limpio."
+    }
+   ],
    "estadoMotor": "unmatched",
-   "analisis": {
-    "tipo": "oraciones-en-varios-anios",
-    "anios": [
-     4,
-     5
-    ]
-   }
+   "anioDestino": 4
   },
   "[\"Educación Física\",1,\"c563\"]": {
    "area": "Educación Física",
@@ -13612,12 +13932,15 @@
    "areasAgrupamiento": [
     "Educación Física"
    ],
-   "decision": "pendiente",
-   "referenceIds": [],
-   "fundamento": "",
+   "decision": "equivalente-otro-anio",
+   "referenceIds": [
+    "fgv103:3e1ee33a2cdf0498"
+   ],
+   "fundamento": "Cada oración del contenido histórico coincide con el contenido V2 de 3.º año (el contenido estaba ubicado en 1.º; se elige ese año porque el destino pertenece al mismo subeje que el contenido histórico), sin agregados. Requiere confirmar el traslado de año.",
    "fuente": null,
    "revision": {
-    "estado": "pendiente"
+    "estado": "propuesta",
+    "autor": "Claude · análisis estructural; requiere aprobación del equipo"
    },
    "uso": {
     "escuelas": 1
@@ -13627,17 +13950,15 @@
     "eje": "Núcleo: DEPORTES ABIERTOS (voleibol, básquetbol, cestobol, handball, hockey, fútbol, rugby, softbol) — El cuerpo y el medio físico",
     "texto": "Variables físicas de movimiento."
    },
-   "candidatos": [],
+   "candidatos": [
+    {
+     "id": "fgv103:3e1ee33a2cdf0498",
+     "origen": "identidad-de-oraciones",
+     "texto": "Variables físicas de movimiento."
+    }
+   ],
    "estadoMotor": "unmatched",
-   "analisis": {
-    "tipo": "oraciones-en-varios-anios",
-    "anios": [
-     2,
-     3,
-     4,
-     5
-    ]
-   }
+   "anioDestino": 3
   },
   "[\"Educación Física\",2,\"c346\"]": {
    "area": "Educación Física",
@@ -14021,12 +14342,15 @@
    "areasAgrupamiento": [
     "Educación Física"
    ],
-   "decision": "pendiente",
-   "referenceIds": [],
-   "fundamento": "",
+   "decision": "equivalente-parcial",
+   "referenceIds": [
+    "fgv103:83e6ca4157ef94fe"
+   ],
+   "fundamento": "Las oraciones del contenido histórico figuran textualmente en el contenido V2 de 3.º año (el contenido estaba ubicado en 2.º; el mismo texto figura en 3, 4, 5.º y se propone el año más próximo a la ubicación), que incluye además 1 oración(es) que la escuela no trabajó. Acredita cobertura parcial; la cobertura completa requiere los demás componentes.",
    "fuente": null,
    "revision": {
-    "estado": "pendiente"
+    "estado": "propuesta",
+    "autor": "Claude · análisis estructural; requiere aprobación del equipo"
    },
    "uso": {
     "escuelas": 1
@@ -14041,17 +14365,15 @@
      "id": "fgv103:dfe8a8dae23a1283",
      "origen": "sugerencia-del-motor",
      "texto": "Habilidades motoras específicas del atletismo. Pruebas atléticas."
+    },
+    {
+     "id": "fgv103:83e6ca4157ef94fe",
+     "origen": "identidad-de-oraciones",
+     "texto": "Habilidades motoras específicas propias del atletismo. Pruebas atléticas."
     }
    ],
    "estadoMotor": "proposed-single",
-   "analisis": {
-    "tipo": "oraciones-en-varios-anios",
-    "anios": [
-     3,
-     4,
-     5
-    ]
-   }
+   "anioDestino": 3
   },
   "[\"Educación Física\",2,\"c513\"]": {
    "area": "Educación Física",
@@ -14060,12 +14382,15 @@
    "areasAgrupamiento": [
     "Educación Física"
    ],
-   "decision": "pendiente",
-   "referenceIds": [],
-   "fundamento": "",
+   "decision": "equivalente-otro-anio",
+   "referenceIds": [
+    "fgv103:b0b6496535be8a96"
+   ],
+   "fundamento": "Cada oración del contenido histórico coincide con el contenido V2 de 3.º año (el contenido estaba ubicado en 2.º; el mismo texto figura en 3, 4, 5.º y se propone el año más próximo a la ubicación), sin agregados. Requiere confirmar el traslado de año.",
    "fuente": null,
    "revision": {
-    "estado": "pendiente"
+    "estado": "propuesta",
+    "autor": "Claude · análisis estructural; requiere aprobación del equipo"
    },
    "uso": {
     "escuelas": 1
@@ -14075,16 +14400,15 @@
     "eje": "Núcleo: DEPORTES ABIERTOS (voleibol, básquetbol, cestobol, handball, hockey, fútbol, rugby, softbol) — El propio cuerpo",
     "texto": "Habilidades motoras específicas de los deportes abiertos."
    },
-   "candidatos": [],
+   "candidatos": [
+    {
+     "id": "fgv103:b0b6496535be8a96",
+     "origen": "identidad-de-oraciones",
+     "texto": "Habilidades motoras específicas de los deportes abiertos."
+    }
+   ],
    "estadoMotor": "unmatched",
-   "analisis": {
-    "tipo": "oraciones-en-varios-anios",
-    "anios": [
-     3,
-     4,
-     5
-    ]
-   }
+   "anioDestino": 3
   },
   "[\"Educación Física\",2,\"c522\"]": {
    "area": "Educación Física",
@@ -14127,12 +14451,15 @@
    "areasAgrupamiento": [
     "Educación Física"
    ],
-   "decision": "pendiente",
-   "referenceIds": [],
-   "fundamento": "",
+   "decision": "equivalente-otro-anio",
+   "referenceIds": [
+    "fgv103:b0b6496535be8a96"
+   ],
+   "fundamento": "Cada oración del contenido histórico coincide con el contenido V2 de 3.º año (el contenido estaba ubicado en 2.º; el mismo texto figura en 3, 4, 5.º y se propone el año más próximo a la ubicación), sin agregados. Requiere confirmar el traslado de año.",
    "fuente": null,
    "revision": {
-    "estado": "pendiente"
+    "estado": "propuesta",
+    "autor": "Claude · análisis estructural; requiere aprobación del equipo"
    },
    "uso": {
     "escuelas": 1
@@ -14142,16 +14469,15 @@
     "eje": "Núcleo: DEPORTES ABIERTOS (voleibol, básquetbol, cestobol, handball, hockey, fútbol, rugby, softbol) — El propio cuerpo",
     "texto": "Habilidades motoras específicas de los deportes abiertos."
    },
-   "candidatos": [],
+   "candidatos": [
+    {
+     "id": "fgv103:b0b6496535be8a96",
+     "origen": "identidad-de-oraciones",
+     "texto": "Habilidades motoras específicas de los deportes abiertos."
+    }
+   ],
    "estadoMotor": "unmatched",
-   "analisis": {
-    "tipo": "oraciones-en-varios-anios",
-    "anios": [
-     3,
-     4,
-     5
-    ]
-   }
+   "anioDestino": 3
   },
   "[\"Educación Física\",2,\"c564\"]": {
    "area": "Educación Física",
@@ -14160,12 +14486,15 @@
    "areasAgrupamiento": [
     "Educación Física"
    ],
-   "decision": "pendiente",
-   "referenceIds": [],
-   "fundamento": "",
+   "decision": "equivalente-otro-anio",
+   "referenceIds": [
+    "fgv103:41870e4125d625d1"
+   ],
+   "fundamento": "Cada oración del contenido histórico coincide con el contenido V2 de 3.º año (el contenido estaba ubicado en 2.º; se elige ese año porque el destino pertenece al mismo subeje que el contenido histórico), sin agregados. Requiere confirmar el traslado de año.",
    "fuente": null,
    "revision": {
-    "estado": "pendiente"
+    "estado": "propuesta",
+    "autor": "Claude · análisis estructural; requiere aprobación del equipo"
    },
    "uso": {
     "escuelas": 1
@@ -14180,17 +14509,15 @@
      "id": "fgv103:8efa1ceea5104ac3",
      "origen": "sugerencia-del-motor",
      "texto": "Uso del espacio del juego con sentido táctico. El cuerpo y el medio social"
+    },
+    {
+     "id": "fgv103:41870e4125d625d1",
+     "origen": "identidad-de-oraciones",
+     "texto": "Uso del espacio de juego con sentido táctico."
     }
    ],
    "estadoMotor": "proposed-single",
-   "analisis": {
-    "tipo": "oraciones-en-varios-anios",
-    "anios": [
-     3,
-     4,
-     5
-    ]
-   }
+   "anioDestino": 3
   },
   "[\"Educación Física\",2,\"c570\"]": {
    "area": "Educación Física",
@@ -14199,12 +14526,15 @@
    "areasAgrupamiento": [
     "Educación Física"
    ],
-   "decision": "pendiente",
-   "referenceIds": [],
-   "fundamento": "",
+   "decision": "equivalente-parcial",
+   "referenceIds": [
+    "fgv103:52b62dbfa1398a9c"
+   ],
+   "fundamento": "Las oraciones del contenido histórico figuran textualmente en el contenido V2 de 4.º año (el contenido estaba ubicado en 2.º; el mismo texto figura en 4, 5.º y se propone el año más próximo a la ubicación), que incluye además 2 oración(es) que la escuela no trabajó. Acredita cobertura parcial; la cobertura completa requiere los demás componentes.",
    "fuente": null,
    "revision": {
-    "estado": "pendiente"
+    "estado": "propuesta",
+    "autor": "Claude · análisis estructural; requiere aprobación del equipo"
    },
    "uso": {
     "escuelas": 1
@@ -14214,15 +14544,15 @@
     "eje": "Núcleo: DEPORTES ABIERTOS (voleibol, básquetbol, cestobol, handball, hockey, fútbol, rugby, softbol) — El cuerpo y el medio social",
     "texto": "Reglas, normas y valores."
    },
-   "candidatos": [],
+   "candidatos": [
+    {
+     "id": "fgv103:52b62dbfa1398a9c",
+     "origen": "identidad-de-oraciones",
+     "texto": "Sistemas de juego. Reglas, normas y valores. Juego limpio."
+    }
+   ],
    "estadoMotor": "unmatched",
-   "analisis": {
-    "tipo": "oraciones-en-varios-anios",
-    "anios": [
-     4,
-     5
-    ]
-   }
+   "anioDestino": 4
   },
   "[\"Educación Física\",3,\"c340\"]": {
    "area": "Educación Física",
@@ -14265,12 +14595,15 @@
    "areasAgrupamiento": [
     "Educación Física"
    ],
-   "decision": "pendiente",
-   "referenceIds": [],
-   "fundamento": "",
+   "decision": "equivalente-parcial",
+   "referenceIds": [
+    "fgv103:8efa1ceea5104ac3"
+   ],
+   "fundamento": "Las oraciones del contenido histórico figuran textualmente en el contenido V2 de 2.º año (el contenido estaba ubicado en 3.º; el mismo texto figura en 1, 2.º y se propone el año más próximo a la ubicación), que incluye además 1 oración(es) que la escuela no trabajó. Acredita cobertura parcial; la cobertura completa requiere los demás componentes.",
    "fuente": null,
    "revision": {
-    "estado": "pendiente"
+    "estado": "propuesta",
+    "autor": "Claude · análisis estructural; requiere aprobación del equipo"
    },
    "uso": {
     "escuelas": 1
@@ -14285,16 +14618,15 @@
      "id": "fgv103:41870e4125d625d1",
      "origen": "sugerencia-del-motor",
      "texto": "Uso del espacio de juego con sentido táctico."
+    },
+    {
+     "id": "fgv103:8efa1ceea5104ac3",
+     "origen": "identidad-de-oraciones",
+     "texto": "Uso del espacio del juego con sentido táctico. El cuerpo y el medio social"
     }
    ],
    "estadoMotor": "proposed-single",
-   "analisis": {
-    "tipo": "oraciones-en-varios-anios",
-    "anios": [
-     1,
-     2
-    ]
-   }
+   "anioDestino": 2
   },
   "[\"Educación Física\",3,\"c401\"]": {
    "area": "Educación Física",
@@ -14337,12 +14669,15 @@
    "areasAgrupamiento": [
     "Educación Física"
    ],
-   "decision": "pendiente",
-   "referenceIds": [],
-   "fundamento": "",
+   "decision": "equivalente-parcial",
+   "referenceIds": [
+    "fgv103:8efa1ceea5104ac3"
+   ],
+   "fundamento": "Las oraciones del contenido histórico figuran textualmente en el contenido V2 de 2.º año (el contenido estaba ubicado en 3.º; el mismo texto figura en 1, 2.º y se propone el año más próximo a la ubicación), que incluye además 1 oración(es) que la escuela no trabajó. Acredita cobertura parcial; la cobertura completa requiere los demás componentes.",
    "fuente": null,
    "revision": {
-    "estado": "pendiente"
+    "estado": "propuesta",
+    "autor": "Claude · análisis estructural; requiere aprobación del equipo"
    },
    "uso": {
     "escuelas": 1
@@ -14357,16 +14692,15 @@
      "id": "fgv103:41870e4125d625d1",
      "origen": "sugerencia-del-motor",
      "texto": "Uso del espacio de juego con sentido táctico."
+    },
+    {
+     "id": "fgv103:8efa1ceea5104ac3",
+     "origen": "identidad-de-oraciones",
+     "texto": "Uso del espacio del juego con sentido táctico. El cuerpo y el medio social"
     }
    ],
    "estadoMotor": "proposed-single",
-   "analisis": {
-    "tipo": "oraciones-en-varios-anios",
-    "anios": [
-     1,
-     2
-    ]
-   }
+   "anioDestino": 2
   },
   "[\"Educación Física\",3,\"c409\"]": {
    "area": "Educación Física",
@@ -14375,12 +14709,15 @@
    "areasAgrupamiento": [
     "Educación Física"
    ],
-   "decision": "pendiente",
-   "referenceIds": [],
-   "fundamento": "",
+   "decision": "equivalente-parcial",
+   "referenceIds": [
+    "fgv103:57bf42c6ae0b941f"
+   ],
+   "fundamento": "Las oraciones del contenido histórico figuran textualmente en el contenido V2 de 1.º año (el contenido estaba ubicado en 3.º; se elige ese año porque el destino pertenece al mismo subeje que el contenido histórico), que incluye además 1 oración(es) que la escuela no trabajó. Acredita cobertura parcial; la cobertura completa requiere los demás componentes.",
    "fuente": null,
    "revision": {
-    "estado": "pendiente"
+    "estado": "propuesta",
+    "autor": "Claude · análisis estructural; requiere aprobación del equipo"
    },
    "uso": {
     "escuelas": 1
@@ -14390,17 +14727,15 @@
     "eje": "Núcleo: DEPORTES ABIERTOS (voleibol, básquetbol, cestobol, handball, hockey, fútbol, rugby, softbol) — El cuerpo y el medio social",
     "texto": "Táctica individual y colectiva."
    },
-   "candidatos": [],
+   "candidatos": [
+    {
+     "id": "fgv103:57bf42c6ae0b941f",
+     "origen": "identidad-de-oraciones",
+     "texto": "Táctica individual y colectiva. Principios."
+    }
+   ],
    "estadoMotor": "unmatched",
-   "analisis": {
-    "tipo": "oraciones-en-varios-anios",
-    "anios": [
-     1,
-     2,
-     4,
-     5
-    ]
-   }
+   "anioDestino": 1
   },
   "[\"Educación Física\",3,\"c411\"]": {
    "area": "Educación Física",
@@ -14409,12 +14744,15 @@
    "areasAgrupamiento": [
     "Educación Física"
    ],
-   "decision": "pendiente",
-   "referenceIds": [],
-   "fundamento": "",
+   "decision": "equivalente-parcial",
+   "referenceIds": [
+    "fgv103:ba2bdead33556483"
+   ],
+   "fundamento": "Las oraciones del contenido histórico figuran textualmente en el contenido V2 de 1.º año (el contenido estaba ubicado en 3.º; se elige ese año porque el destino pertenece al mismo subeje que el contenido histórico), que incluye además 1 oración(es) que la escuela no trabajó. Acredita cobertura parcial; la cobertura completa requiere los demás componentes.",
    "fuente": null,
    "revision": {
-    "estado": "pendiente"
+    "estado": "propuesta",
+    "autor": "Claude · análisis estructural; requiere aprobación del equipo"
    },
    "uso": {
     "escuelas": 1
@@ -14424,17 +14762,15 @@
     "eje": "Núcleo: DEPORTES ABIERTOS (voleibol, básquetbol, cestobol, handball, hockey, fútbol, rugby, softbol) — El cuerpo y el medio social",
     "texto": "Sistemas de juego."
    },
-   "candidatos": [],
+   "candidatos": [
+    {
+     "id": "fgv103:ba2bdead33556483",
+     "origen": "identidad-de-oraciones",
+     "texto": "Sistemas de juego. Juego limpio."
+    }
+   ],
    "estadoMotor": "unmatched",
-   "analisis": {
-    "tipo": "oraciones-en-varios-anios",
-    "anios": [
-     1,
-     2,
-     4,
-     5
-    ]
-   }
+   "anioDestino": 1
   },
   "[\"Educación Física\",3,\"c414\"]": {
    "area": "Educación Física",
@@ -14477,12 +14813,15 @@
    "areasAgrupamiento": [
     "Educación Física"
    ],
-   "decision": "pendiente",
-   "referenceIds": [],
-   "fundamento": "",
+   "decision": "equivalente-otro-anio",
+   "referenceIds": [
+    "fgv103:74464119e4064af9"
+   ],
+   "fundamento": "Cada oración del contenido histórico coincide con el contenido V2 de 4.º año (el contenido estaba ubicado en 3.º; el mismo texto figura en 4, 5.º y se propone el año más próximo a la ubicación), sin agregados. Requiere confirmar el traslado de año.",
    "fuente": null,
    "revision": {
-    "estado": "pendiente"
+    "estado": "propuesta",
+    "autor": "Claude · análisis estructural; requiere aprobación del equipo"
    },
    "uso": {
     "escuelas": 1
@@ -14492,15 +14831,15 @@
     "eje": "Núcleo: GIMNASIA PARA LA FORMACIÓN CORPORAL — El propio cuerpo",
     "texto": "El valor de la actividad motriz en los hábitos de vida sana."
    },
-   "candidatos": [],
+   "candidatos": [
+    {
+     "id": "fgv103:74464119e4064af9",
+     "origen": "identidad-de-oraciones",
+     "texto": "El valor de la actividad motriz en los hábitos de vida sana."
+    }
+   ],
    "estadoMotor": "unmatched",
-   "analisis": {
-    "tipo": "oraciones-en-varios-anios",
-    "anios": [
-     4,
-     5
-    ]
-   }
+   "anioDestino": 4
   },
   "[\"Educación Física\",3,\"c477\"]": {
    "area": "Educación Física",
@@ -14544,12 +14883,15 @@
    "areasAgrupamiento": [
     "Educación Física"
    ],
-   "decision": "pendiente",
-   "referenceIds": [],
-   "fundamento": "",
+   "decision": "equivalente-otro-anio",
+   "referenceIds": [
+    "fgv103:57bf42c6ae0b941f"
+   ],
+   "fundamento": "Cada oración del contenido histórico coincide con el contenido V2 de 1.º año (el contenido estaba ubicado en 3.º; se elige ese año porque el destino pertenece al mismo subeje que el contenido histórico), sin agregados. Requiere confirmar el traslado de año.",
    "fuente": null,
    "revision": {
-    "estado": "pendiente"
+    "estado": "propuesta",
+    "autor": "Claude · análisis estructural; requiere aprobación del equipo"
    },
    "uso": {
     "escuelas": 1
@@ -14559,17 +14901,15 @@
     "eje": "Núcleo: DEPORTES ABIERTOS (voleibol, básquetbol, cestobol, handball, hockey, fútbol, rugby, softbol) — El cuerpo y el medio social",
     "texto": "Táctica individual y colectiva. Principios."
    },
-   "candidatos": [],
+   "candidatos": [
+    {
+     "id": "fgv103:57bf42c6ae0b941f",
+     "origen": "identidad-de-oraciones",
+     "texto": "Táctica individual y colectiva. Principios."
+    }
+   ],
    "estadoMotor": "unmatched",
-   "analisis": {
-    "tipo": "oraciones-en-varios-anios",
-    "anios": [
-     1,
-     2,
-     4,
-     5
-    ]
-   }
+   "anioDestino": 1
   },
   "[\"Educación Física\",3,\"c519\"]": {
    "area": "Educación Física",
@@ -14578,12 +14918,15 @@
    "areasAgrupamiento": [
     "Educación Física"
    ],
-   "decision": "pendiente",
-   "referenceIds": [],
-   "fundamento": "",
+   "decision": "equivalente-parcial",
+   "referenceIds": [
+    "fgv103:8462a616bdb5d92c"
+   ],
+   "fundamento": "Las oraciones del contenido histórico figuran textualmente en el contenido V2 de 4.º año (el contenido estaba ubicado en 3.º; el mismo texto figura en 4, 5.º y se propone el año más próximo a la ubicación), que incluye además 1 oración(es) que la escuela no trabajó. Acredita cobertura parcial; la cobertura completa requiere los demás componentes.",
    "fuente": null,
    "revision": {
-    "estado": "pendiente"
+    "estado": "propuesta",
+    "autor": "Claude · análisis estructural; requiere aprobación del equipo"
    },
    "uso": {
     "escuelas": 1
@@ -14593,15 +14936,15 @@
     "eje": "Núcleo: DEPORTES ABIERTOS (voleibol, básquetbol, cestobol, handball, hockey, fútbol, rugby, softbol) — El cuerpo y el medio social",
     "texto": "Principios tácticos defensivos."
    },
-   "candidatos": [],
+   "candidatos": [
+    {
+     "id": "fgv103:8462a616bdb5d92c",
+     "origen": "identidad-de-oraciones",
+     "texto": "Principios tácticos (conservación-progresión-finalización). Principios tácticos defensivos."
+    }
+   ],
    "estadoMotor": "unmatched",
-   "analisis": {
-    "tipo": "oraciones-en-varios-anios",
-    "anios": [
-     4,
-     5
-    ]
-   }
+   "anioDestino": 4
   },
   "[\"Educación Física\",3,\"c520\"]": {
    "area": "Educación Física",
@@ -14610,12 +14953,15 @@
    "areasAgrupamiento": [
     "Educación Física"
    ],
-   "decision": "pendiente",
-   "referenceIds": [],
-   "fundamento": "",
+   "decision": "equivalente-parcial",
+   "referenceIds": [
+    "fgv103:ba2bdead33556483"
+   ],
+   "fundamento": "Las oraciones del contenido histórico figuran textualmente en el contenido V2 de 1.º año (el contenido estaba ubicado en 3.º; se elige ese año porque el destino pertenece al mismo subeje que el contenido histórico), que incluye además 1 oración(es) que la escuela no trabajó. Acredita cobertura parcial; la cobertura completa requiere los demás componentes.",
    "fuente": null,
    "revision": {
-    "estado": "pendiente"
+    "estado": "propuesta",
+    "autor": "Claude · análisis estructural; requiere aprobación del equipo"
    },
    "uso": {
     "escuelas": 1
@@ -14625,17 +14971,15 @@
     "eje": "Núcleo: DEPORTES ABIERTOS (voleibol, básquetbol, cestobol, handball, hockey, fútbol, rugby, softbol) — El cuerpo y el medio social",
     "texto": "Sistemas de juego."
    },
-   "candidatos": [],
+   "candidatos": [
+    {
+     "id": "fgv103:ba2bdead33556483",
+     "origen": "identidad-de-oraciones",
+     "texto": "Sistemas de juego. Juego limpio."
+    }
+   ],
    "estadoMotor": "unmatched",
-   "analisis": {
-    "tipo": "oraciones-en-varios-anios",
-    "anios": [
-     1,
-     2,
-     4,
-     5
-    ]
-   }
+   "anioDestino": 1
   },
   "[\"Educación Física\",3,\"c521\"]": {
    "area": "Educación Física",
@@ -14644,12 +14988,15 @@
    "areasAgrupamiento": [
     "Educación Física"
    ],
-   "decision": "pendiente",
-   "referenceIds": [],
-   "fundamento": "",
+   "decision": "equivalente-parcial",
+   "referenceIds": [
+    "fgv103:52b62dbfa1398a9c"
+   ],
+   "fundamento": "Las oraciones del contenido histórico figuran textualmente en el contenido V2 de 4.º año (el contenido estaba ubicado en 3.º; el mismo texto figura en 4, 5.º y se propone el año más próximo a la ubicación), que incluye además 2 oración(es) que la escuela no trabajó. Acredita cobertura parcial; la cobertura completa requiere los demás componentes.",
    "fuente": null,
    "revision": {
-    "estado": "pendiente"
+    "estado": "propuesta",
+    "autor": "Claude · análisis estructural; requiere aprobación del equipo"
    },
    "uso": {
     "escuelas": 1
@@ -14659,15 +15006,15 @@
     "eje": "Núcleo: DEPORTES ABIERTOS (voleibol, básquetbol, cestobol, handball, hockey, fútbol, rugby, softbol) — El cuerpo y el medio social",
     "texto": "Reglas, normas y valores."
    },
-   "candidatos": [],
+   "candidatos": [
+    {
+     "id": "fgv103:52b62dbfa1398a9c",
+     "origen": "identidad-de-oraciones",
+     "texto": "Sistemas de juego. Reglas, normas y valores. Juego limpio."
+    }
+   ],
    "estadoMotor": "unmatched",
-   "analisis": {
-    "tipo": "oraciones-en-varios-anios",
-    "anios": [
-     4,
-     5
-    ]
-   }
+   "anioDestino": 4
   },
   "[\"Educación Física\",3,\"c526\"]": {
    "area": "Educación Física",
@@ -14676,12 +15023,15 @@
    "areasAgrupamiento": [
     "Educación Física"
    ],
-   "decision": "pendiente",
-   "referenceIds": [],
-   "fundamento": "",
+   "decision": "equivalente-otro-anio",
+   "referenceIds": [
+    "fgv103:74464119e4064af9"
+   ],
+   "fundamento": "Cada oración del contenido histórico coincide con el contenido V2 de 4.º año (el contenido estaba ubicado en 3.º; el mismo texto figura en 4, 5.º y se propone el año más próximo a la ubicación), sin agregados. Requiere confirmar el traslado de año.",
    "fuente": null,
    "revision": {
-    "estado": "pendiente"
+    "estado": "propuesta",
+    "autor": "Claude · análisis estructural; requiere aprobación del equipo"
    },
    "uso": {
     "escuelas": 1
@@ -14691,15 +15041,15 @@
     "eje": "Núcleo: GIMNASIA PARA LA FORMACIÓN CORPORAL — El propio cuerpo",
     "texto": "El valor de la actividad motriz en los hábitos de vida sana."
    },
-   "candidatos": [],
+   "candidatos": [
+    {
+     "id": "fgv103:74464119e4064af9",
+     "origen": "identidad-de-oraciones",
+     "texto": "El valor de la actividad motriz en los hábitos de vida sana."
+    }
+   ],
    "estadoMotor": "unmatched",
-   "analisis": {
-    "tipo": "oraciones-en-varios-anios",
-    "anios": [
-     4,
-     5
-    ]
-   }
+   "anioDestino": 4
   },
   "[\"Educación Física\",3,\"c553\"]": {
    "area": "Educación Física",
@@ -14742,12 +15092,15 @@
    "areasAgrupamiento": [
     "Educación Física"
    ],
-   "decision": "pendiente",
-   "referenceIds": [],
-   "fundamento": "",
+   "decision": "equivalente-parcial",
+   "referenceIds": [
+    "fgv103:ba2bdead33556483"
+   ],
+   "fundamento": "Las oraciones del contenido histórico figuran textualmente en el contenido V2 de 1.º año (el contenido estaba ubicado en 3.º; se elige ese año porque el destino pertenece al mismo subeje que el contenido histórico), que incluye además 1 oración(es) que la escuela no trabajó. Acredita cobertura parcial; la cobertura completa requiere los demás componentes.",
    "fuente": null,
    "revision": {
-    "estado": "pendiente"
+    "estado": "propuesta",
+    "autor": "Claude · análisis estructural; requiere aprobación del equipo"
    },
    "uso": {
     "escuelas": 1
@@ -14757,17 +15110,15 @@
     "eje": "Núcleo: DEPORTES ABIERTOS (voleibol, básquetbol, cestobol, handball, hockey, fútbol, rugby, softbol) — El cuerpo y el medio social",
     "texto": "Juego limpio."
    },
-   "candidatos": [],
+   "candidatos": [
+    {
+     "id": "fgv103:ba2bdead33556483",
+     "origen": "identidad-de-oraciones",
+     "texto": "Sistemas de juego. Juego limpio."
+    }
+   ],
    "estadoMotor": "unmatched",
-   "analisis": {
-    "tipo": "oraciones-en-varios-anios",
-    "anios": [
-     1,
-     2,
-     4,
-     5
-    ]
-   }
+   "anioDestino": 1
   },
   "[\"Educación Física\",4,\"c355\"]": {
    "area": "Educación Física",
@@ -14878,12 +15229,15 @@
    "areasAgrupamiento": [
     "Educación Física"
    ],
-   "decision": "pendiente",
-   "referenceIds": [],
-   "fundamento": "",
+   "decision": "equivalente-parcial",
+   "referenceIds": [
+    "fgv103:8efa1ceea5104ac3"
+   ],
+   "fundamento": "Las oraciones del contenido histórico figuran textualmente en el contenido V2 de 2.º año (el contenido estaba ubicado en 4.º; el mismo texto figura en 1, 2.º y se propone el año más próximo a la ubicación), que incluye además 1 oración(es) que la escuela no trabajó. Acredita cobertura parcial; la cobertura completa requiere los demás componentes.",
    "fuente": null,
    "revision": {
-    "estado": "pendiente"
+    "estado": "propuesta",
+    "autor": "Claude · análisis estructural; requiere aprobación del equipo"
    },
    "uso": {
     "escuelas": 1
@@ -14898,16 +15252,15 @@
      "id": "fgv103:f7bd2e3246e3bf65",
      "origen": "sugerencia-del-motor",
      "texto": "Uso del espacio de juego con sentido táctico. El cuerpo y el medio social"
+    },
+    {
+     "id": "fgv103:8efa1ceea5104ac3",
+     "origen": "identidad-de-oraciones",
+     "texto": "Uso del espacio del juego con sentido táctico. El cuerpo y el medio social"
     }
    ],
    "estadoMotor": "proposed-single",
-   "analisis": {
-    "tipo": "oraciones-en-varios-anios",
-    "anios": [
-     1,
-     2
-    ]
-   }
+   "anioDestino": 2
   },
   "[\"Educación Física\",4,\"c410\"]": {
    "area": "Educación Física",
@@ -15222,12 +15575,15 @@
    "areasAgrupamiento": [
     "Educación Física"
    ],
-   "decision": "pendiente",
-   "referenceIds": [],
-   "fundamento": "",
+   "decision": "equivalente-otro-anio",
+   "referenceIds": [
+    "fgv103:c9271242fde6a635"
+   ],
+   "fundamento": "Cada oración del contenido histórico coincide con el contenido V2 de 5.º año (el contenido estaba ubicado en 4.º; el mismo texto figura en 2, 5.º y se propone el año más próximo a la ubicación), sin agregados. Requiere confirmar el traslado de año.",
    "fuente": null,
    "revision": {
-    "estado": "pendiente"
+    "estado": "propuesta",
+    "autor": "Claude · análisis estructural; requiere aprobación del equipo"
    },
    "uso": {
     "escuelas": 1
@@ -15237,15 +15593,15 @@
     "eje": "Núcleo: DEPORTES CERRADOS - ATLETISMO — El cuerpo y el medio social",
     "texto": "Acuerdos grupales para el cuidado propio y de los compañeros."
    },
-   "candidatos": [],
+   "candidatos": [
+    {
+     "id": "fgv103:c9271242fde6a635",
+     "origen": "identidad-de-oraciones",
+     "texto": "Acuerdos grupales para el cuidado propio y de los compañeros."
+    }
+   ],
    "estadoMotor": "unmatched",
-   "analisis": {
-    "tipo": "oraciones-en-varios-anios",
-    "anios": [
-     2,
-     5
-    ]
-   }
+   "anioDestino": 5
   },
   "[\"Educación Física\",4,\"c562\"]": {
    "area": "Educación Física",
@@ -15288,12 +15644,17 @@
    "areasAgrupamiento": [
     "Educación Física"
    ],
-   "decision": "pendiente",
-   "referenceIds": [],
-   "fundamento": "",
-   "fuente": null,
+   "decision": "equivalente-parcial",
+   "referenceIds": [
+    "fgv103:8462a616bdb5d92c"
+   ],
+   "fundamento": "En 4.º el V2 agrega a los principios tácticos de conservación, progresión y finalización los principios tácticos defensivos. Cobertura parcial.",
+   "fuente": {
+    "documento": "Catálogo FG Secundaria Aprende V2 (fg-sec-aprende-v2/1) cotejado con la Matriz PCI histórica"
+   },
    "revision": {
-    "estado": "pendiente"
+    "estado": "propuesta",
+    "autor": "Claude · revisión curricular; requiere aprobación del equipo"
    },
    "uso": {
     "escuelas": 1
@@ -15303,7 +15664,13 @@
     "eje": "Núcleo: DEPORTES ABIERTOS (voleibol, básquetbol, cestobol, handball, hockey, fútbol, rugby, softbol) — El cuerpo y el medio social",
     "texto": "Principios tácticos (conservación-progresiónfinalización)."
    },
-   "candidatos": [],
+   "candidatos": [
+    {
+     "id": "fgv103:8462a616bdb5d92c",
+     "origen": "revision-curricular",
+     "texto": "Principios tácticos (conservación-progresión-finalización). Principios tácticos defensivos."
+    }
+   ],
    "estadoMotor": "unmatched"
   },
   "[\"Educación Física\",4,\"c568\"]": {
@@ -15941,12 +16308,17 @@
    "areasAgrupamiento": [
     "Educación Física"
    ],
-   "decision": "pendiente",
-   "referenceIds": [],
-   "fundamento": "",
-   "fuente": null,
+   "decision": "equivalente",
+   "referenceIds": [
+    "fgv103:c7f139d0bd263f14"
+   ],
+   "fundamento": "Mismo contenido de Deportes abiertos: principios tácticos de conservación, progresión y finalización. El texto difiere solo por errores de digitalización del documento fuente.",
+   "fuente": {
+    "documento": "Catálogo FG Secundaria Aprende V2 (fg-sec-aprende-v2/1) cotejado con la Matriz PCI histórica"
+   },
    "revision": {
-    "estado": "pendiente"
+    "estado": "propuesta",
+    "autor": "Claude · revisión curricular; requiere aprobación del equipo"
    },
    "uso": {
     "escuelas": 2
@@ -16167,12 +16539,18 @@
    "areasAgrupamiento": [
     "Lengua y Literatura"
    ],
-   "decision": "pendiente",
-   "referenceIds": [],
-   "fundamento": "",
-   "fuente": null,
+   "decision": "equivalente-otro-anio",
+   "referenceIds": [
+    "fgv103:bcb0add34eec93da",
+    "fgv103:ce31836ce5a997e7"
+   ],
+   "fundamento": "Contextos de estudio, 2.º: el contenido histórico une, sin punto, dos contenidos V2: lectura y comentario de textos expositivos, y producción de escritos personales de trabajo para registrar información. En la ubicación histórica (1.º) corresponde al contenido V2 de 2.º año.",
+   "fuente": {
+    "documento": "Catálogo FG Secundaria Aprende V2 (fg-sec-aprende-v2/1) cotejado con la Matriz PCI histórica"
+   },
    "revision": {
-    "estado": "pendiente"
+    "estado": "propuesta",
+    "autor": "Claude · revisión curricular; requiere aprobación del equipo"
    },
    "uso": {
     "escuelas": 1
@@ -16182,8 +16560,20 @@
     "eje": "Eje: Contextos de estudio — —",
     "texto": "Lectura y comentario de textos expositivos Producción de escritos personales de trabajo para registrar la información"
    },
-   "candidatos": [],
-   "estadoMotor": "unmatched"
+   "candidatos": [
+    {
+     "id": "fgv103:bcb0add34eec93da",
+     "origen": "revision-curricular",
+     "texto": "Lectura y comentario de textos expositivos."
+    },
+    {
+     "id": "fgv103:ce31836ce5a997e7",
+     "origen": "revision-curricular",
+     "texto": "Producción de escritos personales de trabajo para registrar la información."
+    }
+   ],
+   "estadoMotor": "unmatched",
+   "anioDestino": 2
   },
   "[\"Lengua y Literatura\",1,\"c882\"]": {
    "area": "Lengua y Literatura",
@@ -16337,12 +16727,17 @@
    "areasAgrupamiento": [
     "Lengua y Literatura"
    ],
-   "decision": "pendiente",
-   "referenceIds": [],
-   "fundamento": "",
-   "fuente": null,
+   "decision": "equivalente-otro-anio",
+   "referenceIds": [
+    "fgv103:9691883a244be698"
+   ],
+   "fundamento": "Contextos de estudio, 3.º: el V2 tomó la primera parte del texto histórico como subeje («Producción de breves escritos de trabajo personales para reelaborar información») y dejó como contenido la enumeración (esquemas, redes conceptuales, cuadros y resúmenes). En la ubicación histórica (1.º) corresponde al contenido V2 de 3.º año.",
+   "fuente": {
+    "documento": "Catálogo FG Secundaria Aprende V2 (fg-sec-aprende-v2/1) cotejado con la Matriz PCI histórica"
+   },
    "revision": {
-    "estado": "pendiente"
+    "estado": "propuesta",
+    "autor": "Claude · revisión curricular; requiere aprobación del equipo"
    },
    "uso": {
     "escuelas": 2
@@ -16357,9 +16752,15 @@
      "id": "fgv103:26c28aa5bb6aed12",
      "origen": "sugerencia-del-motor",
      "texto": "Producción de escritos personales de trabajo: toma de notas, fichas, cuadros sinópticos, resúmenes."
+    },
+    {
+     "id": "fgv103:9691883a244be698",
+     "origen": "revision-curricular",
+     "texto": "Esquemas, redes conceptuales, cuadros y resúmenes para sí mismos y para otros."
     }
    ],
-   "estadoMotor": "proposed-single"
+   "estadoMotor": "proposed-single",
+   "anioDestino": 3
   },
   "[\"Lengua y Literatura\",1,\"c899\"]": {
    "area": "Lengua y Literatura",
@@ -16489,12 +16890,15 @@
    "areasAgrupamiento": [
     "Lengua y Literatura"
    ],
-   "decision": "pendiente",
-   "referenceIds": [],
-   "fundamento": "",
+   "decision": "equivalente-otro-anio",
+   "referenceIds": [
+    "fgv103:322bb075b67af562"
+   ],
+   "fundamento": "Cada oración del contenido histórico coincide con el contenido V2 de 4.º año (el contenido estaba ubicado en 1.º; el mismo texto figura en 4, 5.º y se propone el año más próximo a la ubicación), sin agregados. Requiere confirmar el traslado de año.",
    "fuente": null,
    "revision": {
-    "estado": "pendiente"
+    "estado": "propuesta",
+    "autor": "Claude · análisis estructural; requiere aprobación del equipo"
    },
    "uso": {
     "escuelas": 1
@@ -16509,16 +16913,15 @@
      "id": "fgv103:a835a09036a8d58d",
      "origen": "sugerencia-del-motor",
      "texto": "Producción de recomendaciones orales y escritas de obras leídas."
+    },
+    {
+     "id": "fgv103:322bb075b67af562",
+     "origen": "identidad-de-oraciones",
+     "texto": "Producción de recomendaciones y reseñas orales y escritas de obras leídas."
     }
    ],
    "estadoMotor": "proposed-single",
-   "analisis": {
-    "tipo": "oraciones-en-varios-anios",
-    "anios": [
-     4,
-     5
-    ]
-   }
+   "anioDestino": 4
   },
   "[\"Lengua y Literatura\",1,\"c920\"]": {
    "area": "Lengua y Literatura",
@@ -16690,12 +17093,18 @@
    "areasAgrupamiento": [
     "Lengua y Literatura"
    ],
-   "decision": "pendiente",
-   "referenceIds": [],
-   "fundamento": "",
-   "fuente": null,
+   "decision": "desagregado",
+   "referenceIds": [
+    "fgv103:bcb0add34eec93da",
+    "fgv103:ce31836ce5a997e7"
+   ],
+   "fundamento": "Contextos de estudio, 2.º: el contenido histórico une, sin punto, dos contenidos V2: lectura y comentario de textos expositivos, y producción de escritos personales de trabajo para registrar información.",
+   "fuente": {
+    "documento": "Catálogo FG Secundaria Aprende V2 (fg-sec-aprende-v2/1) cotejado con la Matriz PCI histórica"
+   },
    "revision": {
-    "estado": "pendiente"
+    "estado": "propuesta",
+    "autor": "Claude · revisión curricular; requiere aprobación del equipo"
    },
    "uso": {
     "escuelas": 4
@@ -16864,12 +17273,17 @@
    "areasAgrupamiento": [
     "Lengua y Literatura"
    ],
-   "decision": "pendiente",
-   "referenceIds": [],
-   "fundamento": "",
-   "fuente": null,
+   "decision": "equivalente-otro-anio",
+   "referenceIds": [
+    "fgv103:9691883a244be698"
+   ],
+   "fundamento": "Contextos de estudio, 3.º: el V2 tomó la primera parte del texto histórico como subeje («Producción de breves escritos de trabajo personales para reelaborar información») y dejó como contenido la enumeración (esquemas, redes conceptuales, cuadros y resúmenes). En la ubicación histórica (2.º) corresponde al contenido V2 de 3.º año.",
+   "fuente": {
+    "documento": "Catálogo FG Secundaria Aprende V2 (fg-sec-aprende-v2/1) cotejado con la Matriz PCI histórica"
+   },
    "revision": {
-    "estado": "pendiente"
+    "estado": "propuesta",
+    "autor": "Claude · revisión curricular; requiere aprobación del equipo"
    },
    "uso": {
     "escuelas": 3
@@ -16884,9 +17298,15 @@
      "id": "fgv103:ce31836ce5a997e7",
      "origen": "sugerencia-del-motor",
      "texto": "Producción de escritos personales de trabajo para registrar la información."
+    },
+    {
+     "id": "fgv103:9691883a244be698",
+     "origen": "revision-curricular",
+     "texto": "Esquemas, redes conceptuales, cuadros y resúmenes para sí mismos y para otros."
     }
    ],
-   "estadoMotor": "proposed-single"
+   "estadoMotor": "proposed-single",
+   "anioDestino": 3
   },
   "[\"Lengua y Literatura\",2,\"c899\"]": {
    "area": "Lengua y Literatura",
@@ -17011,12 +17431,17 @@
    "areasAgrupamiento": [
     "Lengua y Literatura"
    ],
-   "decision": "pendiente",
-   "referenceIds": [],
-   "fundamento": "",
-   "fuente": null,
+   "decision": "equivalente-otro-anio",
+   "referenceIds": [
+    "fgv103:f70ae985279ba043"
+   ],
+   "fundamento": "Literatura, 4.º: mismo contenido y mismo subeje que el histórico (énfasis en literatura latinoamericana). El texto difiere solo por errores de digitalización del documento fuente. En la ubicación histórica (2.º) corresponde al contenido V2 de 4.º año.",
+   "fuente": {
+    "documento": "Catálogo FG Secundaria Aprende V2 (fg-sec-aprende-v2/1) cotejado con la Matriz PCI histórica"
+   },
    "revision": {
-    "estado": "pendiente"
+    "estado": "propuesta",
+    "autor": "Claude · revisión curricular; requiere aprobación del equipo"
    },
    "uso": {
     "escuelas": 1
@@ -17026,8 +17451,15 @@
     "eje": "Eje: Literatura — Lectura y comentario de obras literarias de distintas épocas, movimientos y géneros (con énfasis en literatura latinoamericana)",
     "texto": "Vinculaciones con otros discursos sociales: artísticos, científicos, técnicos, entre otros, que configuran oprefiguran modos de pensar la realidad o de representarla."
    },
-   "candidatos": [],
-   "estadoMotor": "unmatched"
+   "candidatos": [
+    {
+     "id": "fgv103:f70ae985279ba043",
+     "origen": "revision-curricular",
+     "texto": "Vinculaciones con otros discursos sociales: artísticos, científicos, técnicos, entre otros, que configuran o prefiguran modos de pensar la realidad o de representarla."
+    }
+   ],
+   "estadoMotor": "unmatched",
+   "anioDestino": 4
   },
   "[\"Lengua y Literatura\",2,\"c905\"]": {
    "area": "Lengua y Literatura",
@@ -17036,12 +17468,15 @@
    "areasAgrupamiento": [
     "Lengua y Literatura"
    ],
-   "decision": "pendiente",
-   "referenceIds": [],
-   "fundamento": "",
+   "decision": "equivalente-otro-anio",
+   "referenceIds": [
+    "fgv103:322bb075b67af562"
+   ],
+   "fundamento": "Cada oración del contenido histórico coincide con el contenido V2 de 4.º año (el contenido estaba ubicado en 2.º; el mismo texto figura en 4, 5.º y se propone el año más próximo a la ubicación), sin agregados. Requiere confirmar el traslado de año.",
    "fuente": null,
    "revision": {
-    "estado": "pendiente"
+    "estado": "propuesta",
+    "autor": "Claude · análisis estructural; requiere aprobación del equipo"
    },
    "uso": {
     "escuelas": 1
@@ -17051,15 +17486,15 @@
     "eje": "Eje: Literatura — —",
     "texto": "Producción de recomendaciones y reseñas orales y escritas de obras leídas"
    },
-   "candidatos": [],
+   "candidatos": [
+    {
+     "id": "fgv103:322bb075b67af562",
+     "origen": "identidad-de-oraciones",
+     "texto": "Producción de recomendaciones y reseñas orales y escritas de obras leídas."
+    }
+   ],
    "estadoMotor": "unmatched",
-   "analisis": {
-    "tipo": "oraciones-en-varios-anios",
-    "anios": [
-     4,
-     5
-    ]
-   }
+   "anioDestino": 4
   },
   "[\"Lengua y Literatura\",2,\"c912\"]": {
    "area": "Lengua y Literatura",
@@ -17197,12 +17632,18 @@
    "areasAgrupamiento": [
     "Lengua y Literatura"
    ],
-   "decision": "pendiente",
-   "referenceIds": [],
-   "fundamento": "",
-   "fuente": null,
+   "decision": "equivalente-otro-anio",
+   "referenceIds": [
+    "fgv103:bcb0add34eec93da",
+    "fgv103:ce31836ce5a997e7"
+   ],
+   "fundamento": "Contextos de estudio, 2.º: el contenido histórico une, sin punto, dos contenidos V2: lectura y comentario de textos expositivos, y producción de escritos personales de trabajo para registrar información. En la ubicación histórica (3.º) corresponde al contenido V2 de 2.º año.",
+   "fuente": {
+    "documento": "Catálogo FG Secundaria Aprende V2 (fg-sec-aprende-v2/1) cotejado con la Matriz PCI histórica"
+   },
    "revision": {
-    "estado": "pendiente"
+    "estado": "propuesta",
+    "autor": "Claude · revisión curricular; requiere aprobación del equipo"
    },
    "uso": {
     "escuelas": 2
@@ -17212,8 +17653,20 @@
     "eje": "Eje: Contextos de estudio — —",
     "texto": "Lectura y comentario de textos expositivos Producción de escritos personales de trabajo para registrar la información"
    },
-   "candidatos": [],
-   "estadoMotor": "unmatched"
+   "candidatos": [
+    {
+     "id": "fgv103:bcb0add34eec93da",
+     "origen": "revision-curricular",
+     "texto": "Lectura y comentario de textos expositivos."
+    },
+    {
+     "id": "fgv103:ce31836ce5a997e7",
+     "origen": "revision-curricular",
+     "texto": "Producción de escritos personales de trabajo para registrar la información."
+    }
+   ],
+   "estadoMotor": "unmatched",
+   "anioDestino": 2
   },
   "[\"Lengua y Literatura\",3,\"c883\"]": {
    "area": "Lengua y Literatura",
@@ -17325,12 +17778,17 @@
    "areasAgrupamiento": [
     "Lengua y Literatura"
    ],
-   "decision": "pendiente",
-   "referenceIds": [],
-   "fundamento": "",
-   "fuente": null,
+   "decision": "equivalente",
+   "referenceIds": [
+    "fgv103:9691883a244be698"
+   ],
+   "fundamento": "Contextos de estudio, 3.º: el V2 tomó la primera parte del texto histórico como subeje («Producción de breves escritos de trabajo personales para reelaborar información») y dejó como contenido la enumeración (esquemas, redes conceptuales, cuadros y resúmenes).",
+   "fuente": {
+    "documento": "Catálogo FG Secundaria Aprende V2 (fg-sec-aprende-v2/1) cotejado con la Matriz PCI histórica"
+   },
    "revision": {
-    "estado": "pendiente"
+    "estado": "propuesta",
+    "autor": "Claude · revisión curricular; requiere aprobación del equipo"
    },
    "uso": {
     "escuelas": 3
@@ -17464,12 +17922,17 @@
    "areasAgrupamiento": [
     "Lengua y Literatura"
    ],
-   "decision": "pendiente",
-   "referenceIds": [],
-   "fundamento": "",
-   "fuente": null,
+   "decision": "equivalente-otro-anio",
+   "referenceIds": [
+    "fgv103:f70ae985279ba043"
+   ],
+   "fundamento": "Literatura, 4.º: mismo contenido y mismo subeje que el histórico (énfasis en literatura latinoamericana). El texto difiere solo por errores de digitalización del documento fuente. En la ubicación histórica (3.º) corresponde al contenido V2 de 4.º año.",
+   "fuente": {
+    "documento": "Catálogo FG Secundaria Aprende V2 (fg-sec-aprende-v2/1) cotejado con la Matriz PCI histórica"
+   },
    "revision": {
-    "estado": "pendiente"
+    "estado": "propuesta",
+    "autor": "Claude · revisión curricular; requiere aprobación del equipo"
    },
    "uso": {
     "escuelas": 1
@@ -17479,8 +17942,15 @@
     "eje": "Eje: Literatura — Lectura y comentario de obras literarias de distintas épocas, movimientos y géneros (con énfasis en literatura latinoamericana)",
     "texto": "Vinculaciones con otros discursos sociales: artísticos, científicos, técnicos, entre otros, que configuran oprefiguran modos de pensar la realidad o de representarla."
    },
-   "candidatos": [],
-   "estadoMotor": "unmatched"
+   "candidatos": [
+    {
+     "id": "fgv103:f70ae985279ba043",
+     "origen": "revision-curricular",
+     "texto": "Vinculaciones con otros discursos sociales: artísticos, científicos, técnicos, entre otros, que configuran o prefiguran modos de pensar la realidad o de representarla."
+    }
+   ],
+   "estadoMotor": "unmatched",
+   "anioDestino": 4
   },
   "[\"Lengua y Literatura\",3,\"c905\"]": {
    "area": "Lengua y Literatura",
@@ -17489,12 +17959,15 @@
    "areasAgrupamiento": [
     "Lengua y Literatura"
    ],
-   "decision": "pendiente",
-   "referenceIds": [],
-   "fundamento": "",
+   "decision": "equivalente-otro-anio",
+   "referenceIds": [
+    "fgv103:322bb075b67af562"
+   ],
+   "fundamento": "Cada oración del contenido histórico coincide con el contenido V2 de 4.º año (el contenido estaba ubicado en 3.º; el mismo texto figura en 4, 5.º y se propone el año más próximo a la ubicación), sin agregados. Requiere confirmar el traslado de año.",
    "fuente": null,
    "revision": {
-    "estado": "pendiente"
+    "estado": "propuesta",
+    "autor": "Claude · análisis estructural; requiere aprobación del equipo"
    },
    "uso": {
     "escuelas": 1
@@ -17509,16 +17982,15 @@
      "id": "fgv103:b7e6b0f8d3698373",
      "origen": "sugerencia-del-motor",
      "texto": "Producción de reseñas literarias de las obras leídas."
+    },
+    {
+     "id": "fgv103:322bb075b67af562",
+     "origen": "identidad-de-oraciones",
+     "texto": "Producción de recomendaciones y reseñas orales y escritas de obras leídas."
     }
    ],
    "estadoMotor": "proposed-single",
-   "analisis": {
-    "tipo": "oraciones-en-varios-anios",
-    "anios": [
-     4,
-     5
-    ]
-   }
+   "anioDestino": 4
   },
   "[\"Lengua y Literatura\",3,\"c912\"]": {
    "area": "Lengua y Literatura",
@@ -17568,12 +18040,15 @@
    "areasAgrupamiento": [
     "Lengua y Literatura"
    ],
-   "decision": "pendiente",
-   "referenceIds": [],
-   "fundamento": "",
+   "decision": "equivalente-otro-anio",
+   "referenceIds": [
+    "fgv103:322bb075b67af562"
+   ],
+   "fundamento": "Cada oración del contenido histórico coincide con el contenido V2 de 4.º año (el contenido estaba ubicado en 3.º; el mismo texto figura en 4, 5.º y se propone el año más próximo a la ubicación), sin agregados. Requiere confirmar el traslado de año.",
    "fuente": null,
    "revision": {
-    "estado": "pendiente"
+    "estado": "propuesta",
+    "autor": "Claude · análisis estructural; requiere aprobación del equipo"
    },
    "uso": {
     "escuelas": 1
@@ -17588,16 +18063,15 @@
      "id": "fgv103:b7e6b0f8d3698373",
      "origen": "sugerencia-del-motor",
      "texto": "Producción de reseñas literarias de las obras leídas."
+    },
+    {
+     "id": "fgv103:322bb075b67af562",
+     "origen": "identidad-de-oraciones",
+     "texto": "Producción de recomendaciones y reseñas orales y escritas de obras leídas."
     }
    ],
    "estadoMotor": "proposed-single",
-   "analisis": {
-    "tipo": "oraciones-en-varios-anios",
-    "anios": [
-     4,
-     5
-    ]
-   }
+   "anioDestino": 4
   },
   "[\"Lengua y Literatura\",4,\"c862\"]": {
    "area": "Lengua y Literatura",
@@ -17653,12 +18127,18 @@
    "areasAgrupamiento": [
     "Lengua y Literatura"
    ],
-   "decision": "pendiente",
-   "referenceIds": [],
-   "fundamento": "",
-   "fuente": null,
+   "decision": "equivalente-otro-anio",
+   "referenceIds": [
+    "fgv103:bcb0add34eec93da",
+    "fgv103:ce31836ce5a997e7"
+   ],
+   "fundamento": "Contextos de estudio, 2.º: el contenido histórico une, sin punto, dos contenidos V2: lectura y comentario de textos expositivos, y producción de escritos personales de trabajo para registrar información. En la ubicación histórica (4.º) corresponde al contenido V2 de 2.º año.",
+   "fuente": {
+    "documento": "Catálogo FG Secundaria Aprende V2 (fg-sec-aprende-v2/1) cotejado con la Matriz PCI histórica"
+   },
    "revision": {
-    "estado": "pendiente"
+    "estado": "propuesta",
+    "autor": "Claude · revisión curricular; requiere aprobación del equipo"
    },
    "uso": {
     "escuelas": 2
@@ -17668,8 +18148,20 @@
     "eje": "Eje: Contextos de estudio — —",
     "texto": "Lectura y comentario de textos expositivos Producción de escritos personales de trabajo para registrar la información"
    },
-   "candidatos": [],
-   "estadoMotor": "unmatched"
+   "candidatos": [
+    {
+     "id": "fgv103:bcb0add34eec93da",
+     "origen": "revision-curricular",
+     "texto": "Lectura y comentario de textos expositivos."
+    },
+    {
+     "id": "fgv103:ce31836ce5a997e7",
+     "origen": "revision-curricular",
+     "texto": "Producción de escritos personales de trabajo para registrar la información."
+    }
+   ],
+   "estadoMotor": "unmatched",
+   "anioDestino": 2
   },
   "[\"Lengua y Literatura\",4,\"c891\"]": {
    "area": "Lengua y Literatura",
@@ -17713,12 +18205,17 @@
    "areasAgrupamiento": [
     "Lengua y Literatura"
    ],
-   "decision": "pendiente",
-   "referenceIds": [],
-   "fundamento": "",
-   "fuente": null,
+   "decision": "equivalente-otro-anio",
+   "referenceIds": [
+    "fgv103:9691883a244be698"
+   ],
+   "fundamento": "Contextos de estudio, 3.º: el V2 tomó la primera parte del texto histórico como subeje («Producción de breves escritos de trabajo personales para reelaborar información») y dejó como contenido la enumeración (esquemas, redes conceptuales, cuadros y resúmenes). En la ubicación histórica (4.º) corresponde al contenido V2 de 3.º año.",
+   "fuente": {
+    "documento": "Catálogo FG Secundaria Aprende V2 (fg-sec-aprende-v2/1) cotejado con la Matriz PCI histórica"
+   },
    "revision": {
-    "estado": "pendiente"
+    "estado": "propuesta",
+    "autor": "Claude · revisión curricular; requiere aprobación del equipo"
    },
    "uso": {
     "escuelas": 1
@@ -17728,8 +18225,15 @@
     "eje": "Eje: Contextos de estudio — —",
     "texto": "Producción de breves escritos de trabajo personales para reelaborar información (esquemas, redes conceptuales, cuadros, resúmenes para sí mismos y para otros)"
    },
-   "candidatos": [],
-   "estadoMotor": "unmatched"
+   "candidatos": [
+    {
+     "id": "fgv103:9691883a244be698",
+     "origen": "revision-curricular",
+     "texto": "Esquemas, redes conceptuales, cuadros y resúmenes para sí mismos y para otros."
+    }
+   ],
+   "estadoMotor": "unmatched",
+   "anioDestino": 3
   },
   "[\"Lengua y Literatura\",4,\"c900\"]": {
    "area": "Lengua y Literatura",
@@ -17814,12 +18318,17 @@
    "areasAgrupamiento": [
     "Lengua y Literatura"
    ],
-   "decision": "pendiente",
-   "referenceIds": [],
-   "fundamento": "",
-   "fuente": null,
+   "decision": "equivalente",
+   "referenceIds": [
+    "fgv103:f70ae985279ba043"
+   ],
+   "fundamento": "Literatura, 4.º: mismo contenido y mismo subeje que el histórico (énfasis en literatura latinoamericana). El texto difiere solo por errores de digitalización del documento fuente.",
+   "fuente": {
+    "documento": "Catálogo FG Secundaria Aprende V2 (fg-sec-aprende-v2/1) cotejado con la Matriz PCI histórica"
+   },
    "revision": {
-    "estado": "pendiente"
+    "estado": "propuesta",
+    "autor": "Claude · revisión curricular; requiere aprobación del equipo"
    },
    "uso": {
     "escuelas": 5
@@ -18028,12 +18537,17 @@
    "areasAgrupamiento": [
     "Lengua y Literatura"
    ],
-   "decision": "pendiente",
-   "referenceIds": [],
-   "fundamento": "",
-   "fuente": null,
+   "decision": "equivalente",
+   "referenceIds": [
+    "fgv103:6410348bd765d172"
+   ],
+   "fundamento": "Literatura, 5.º: el V2 repite el mismo contenido con énfasis en literatura argentina; el histórico indicaba énfasis latinoamericano. El equipo confirma si el cambio de corpus afecta la equivalencia. El texto difiere solo por errores de digitalización del documento fuente.",
+   "fuente": {
+    "documento": "Catálogo FG Secundaria Aprende V2 (fg-sec-aprende-v2/1) cotejado con la Matriz PCI histórica"
+   },
    "revision": {
-    "estado": "pendiente"
+    "estado": "propuesta",
+    "autor": "Claude · revisión curricular; requiere aprobación del equipo"
    },
    "uso": {
     "escuelas": 2
@@ -18321,7 +18835,10 @@
      "texto": "Producción oral de textos descriptivos y directivos."
     }
    ],
-   "estadoMotor": "proposed-multiple"
+   "estadoMotor": "proposed-multiple",
+   "analisis": {
+    "nota": "El V2 conserva los géneros textuales («diálogos, monólogos, presentaciones con apoyo visual») pero no la oración «Producción oral de textos descriptivos y directivos». Requiere decisión del equipo."
+   }
   },
   "[\"Lenguas Adicionales\",1,\"c931\"]": {
    "area": "Lenguas Adicionales",
@@ -18426,7 +18943,10 @@
     "texto": "Aspectos lingüísticos"
    },
    "candidatos": [],
-   "estadoMotor": "unmatched"
+   "estadoMotor": "unmatched",
+   "analisis": {
+    "nota": "«Aspectos lingüísticos» es el encabezado de un eje de reflexión sobre el lenguaje y no un contenido. Su alcance depende de lo que la escuela trabajó debajo."
+   }
   },
   "[\"Lenguas Adicionales\",1,\"c935\"]": {
    "area": "Lenguas Adicionales",
@@ -18554,12 +19074,16 @@
    "areasAgrupamiento": [
     "Lenguas Adicionales"
    ],
-   "decision": "pendiente",
-   "referenceIds": [],
-   "fundamento": "",
+   "decision": "equivalente-otro-anio",
+   "referenceIds": [
+    "fgv103:732618f06886ca72",
+    "fgv103:ed6b2608b8a7f0eb"
+   ],
+   "fundamento": "Cada oración del contenido histórico coincide con los contenidos V2 de 2.º año (el contenido estaba ubicado en 1.º; el mismo texto figura en 2, 3, 4.º y se propone el año más próximo a la ubicación), sin agregados. Requiere confirmar el traslado de año.",
    "fuente": null,
    "revision": {
-    "estado": "pendiente"
+    "estado": "propuesta",
+    "autor": "Claude · análisis estructural; requiere aprobación del equipo"
    },
    "uso": {
     "escuelas": 2
@@ -18579,17 +19103,20 @@
      "id": "fgv103:925b64c6c9fbc95c",
      "origen": "sugerencia-del-motor",
      "texto": "Producción oral de textos descriptivos y directivos."
+    },
+    {
+     "id": "fgv103:732618f06886ca72",
+     "origen": "identidad-de-oraciones",
+     "texto": "Producción oral de textos descriptivos, directivos y narrativos."
+    },
+    {
+     "id": "fgv103:ed6b2608b8a7f0eb",
+     "origen": "identidad-de-oraciones",
+     "texto": "Géneros textuales: diálogos, monólogos, presentaciones con apoyo visual, entre otros."
     }
    ],
    "estadoMotor": "proposed-multiple",
-   "analisis": {
-    "tipo": "oraciones-en-varios-anios",
-    "anios": [
-     2,
-     3,
-     4
-    ]
-   }
+   "anioDestino": 2
   },
   "[\"Lenguas Adicionales\",1,\"c948\"]": {
    "area": "Lenguas Adicionales",
@@ -18716,7 +19243,10 @@
     "texto": "Aspectos lingüísticos"
    },
    "candidatos": [],
-   "estadoMotor": "unmatched"
+   "estadoMotor": "unmatched",
+   "analisis": {
+    "nota": "«Aspectos lingüísticos» es el encabezado de un eje de reflexión sobre el lenguaje y no un contenido. Su alcance depende de lo que la escuela trabajó debajo."
+   }
   },
   "[\"Lenguas Adicionales\",1,\"c952\"]": {
    "area": "Lenguas Adicionales",
@@ -18845,12 +19375,16 @@
    "areasAgrupamiento": [
     "Lenguas Adicionales"
    ],
-   "decision": "pendiente",
-   "referenceIds": [],
-   "fundamento": "",
+   "decision": "equivalente-otro-anio",
+   "referenceIds": [
+    "fgv103:732618f06886ca72",
+    "fgv103:ed6b2608b8a7f0eb"
+   ],
+   "fundamento": "Cada oración del contenido histórico coincide con los contenidos V2 de 2.º año (el contenido estaba ubicado en 1.º; el mismo texto figura en 2, 3, 4.º y se propone el año más próximo a la ubicación), sin agregados. Requiere confirmar el traslado de año.",
    "fuente": null,
    "revision": {
-    "estado": "pendiente"
+    "estado": "propuesta",
+    "autor": "Claude · análisis estructural; requiere aprobación del equipo"
    },
    "uso": {
     "escuelas": 1
@@ -18870,17 +19404,20 @@
      "id": "fgv103:925b64c6c9fbc95c",
      "origen": "sugerencia-del-motor",
      "texto": "Producción oral de textos descriptivos y directivos."
+    },
+    {
+     "id": "fgv103:732618f06886ca72",
+     "origen": "identidad-de-oraciones",
+     "texto": "Producción oral de textos descriptivos, directivos y narrativos."
+    },
+    {
+     "id": "fgv103:ed6b2608b8a7f0eb",
+     "origen": "identidad-de-oraciones",
+     "texto": "Géneros textuales: diálogos, monólogos, presentaciones con apoyo visual, entre otros."
     }
    ],
    "estadoMotor": "proposed-multiple",
-   "analisis": {
-    "tipo": "oraciones-en-varios-anios",
-    "anios": [
-     2,
-     3,
-     4
-    ]
-   }
+   "anioDestino": 2
   },
   "[\"Lenguas Adicionales\",1,\"c965\"]": {
    "area": "Lenguas Adicionales",
@@ -19007,7 +19544,10 @@
     "texto": "Aspectos lingüísticos"
    },
    "candidatos": [],
-   "estadoMotor": "unmatched"
+   "estadoMotor": "unmatched",
+   "analisis": {
+    "nota": "«Aspectos lingüísticos» es el encabezado de un eje de reflexión sobre el lenguaje y no un contenido. Su alcance depende de lo que la escuela trabajó debajo."
+   }
   },
   "[\"Lenguas Adicionales\",1,\"c969\"]": {
    "area": "Lenguas Adicionales",
@@ -19134,12 +19674,15 @@
    "areasAgrupamiento": [
     "Lenguas Adicionales"
    ],
-   "decision": "pendiente",
-   "referenceIds": [],
-   "fundamento": "",
+   "decision": "equivalente-otro-anio",
+   "referenceIds": [
+    "fgv103:12681e09e00b66eb"
+   ],
+   "fundamento": "Cada oración del contenido histórico coincide con el contenido V2 de 3.º año (el contenido estaba ubicado en 1.º; el mismo texto figura en 3, 4, 5.º y se propone el año más próximo a la ubicación), sin agregados. Requiere confirmar el traslado de año.",
    "fuente": null,
    "revision": {
-    "estado": "pendiente"
+    "estado": "propuesta",
+    "autor": "Claude · análisis estructural; requiere aprobación del equipo"
    },
    "uso": {
     "escuelas": 1
@@ -19149,16 +19692,15 @@
     "eje": "Eje: Instancias de reflexión acerca del lenguaje — Lexicales",
     "texto": "Expresiones en la lengua adicional para el tratamiento de temas relacionados con la orientación."
    },
-   "candidatos": [],
+   "candidatos": [
+    {
+     "id": "fgv103:12681e09e00b66eb",
+     "origen": "identidad-de-oraciones",
+     "texto": "Expresiones en la lengua adicional para el tratamiento de temas relacionados con la orientación."
+    }
+   ],
    "estadoMotor": "unmatched",
-   "analisis": {
-    "tipo": "oraciones-en-varios-anios",
-    "anios": [
-     3,
-     4,
-     5
-    ]
-   }
+   "anioDestino": 3
   },
   "[\"Lenguas Adicionales\",1,\"c981\"]": {
    "area": "Lenguas Adicionales",
@@ -19167,12 +19709,16 @@
    "areasAgrupamiento": [
     "Lenguas Adicionales"
    ],
-   "decision": "pendiente",
-   "referenceIds": [],
-   "fundamento": "",
+   "decision": "equivalente-otro-anio",
+   "referenceIds": [
+    "fgv103:21006f3887afd956",
+    "fgv103:9b0f9fad044b1259"
+   ],
+   "fundamento": "Cada oración del contenido histórico coincide con los contenidos V2 de 4.º año (el contenido estaba ubicado en 1.º; el mismo texto figura en 4, 5.º y se propone el año más próximo a la ubicación), sin agregados. Requiere confirmar el traslado de año.",
    "fuente": null,
    "revision": {
-    "estado": "pendiente"
+    "estado": "propuesta",
+    "autor": "Claude · análisis estructural; requiere aprobación del equipo"
    },
    "uso": {
     "escuelas": 1
@@ -19187,16 +19733,20 @@
      "id": "fgv103:f8bfa07871dd262e",
      "origen": "sugerencia-del-motor",
      "texto": "Escucha de textos descriptivos y directivos."
+    },
+    {
+     "id": "fgv103:21006f3887afd956",
+     "origen": "identidad-de-oraciones",
+     "texto": "Escucha de textos descriptivos, directivos y narrativos."
+    },
+    {
+     "id": "fgv103:9b0f9fad044b1259",
+     "origen": "identidad-de-oraciones",
+     "texto": "Géneros textuales: diálogos, entrevistas, relatos ficcionales y no ficcionales, noticias, publicidades, entre otros."
     }
    ],
    "estadoMotor": "proposed-single",
-   "analisis": {
-    "tipo": "oraciones-en-varios-anios",
-    "anios": [
-     4,
-     5
-    ]
-   }
+   "anioDestino": 4
   },
   "[\"Lenguas Adicionales\",1,\"c982\"]": {
    "area": "Lenguas Adicionales",
@@ -19205,12 +19755,16 @@
    "areasAgrupamiento": [
     "Lenguas Adicionales"
    ],
-   "decision": "pendiente",
-   "referenceIds": [],
-   "fundamento": "",
+   "decision": "equivalente-otro-anio",
+   "referenceIds": [
+    "fgv103:732618f06886ca72",
+    "fgv103:ed6b2608b8a7f0eb"
+   ],
+   "fundamento": "Cada oración del contenido histórico coincide con los contenidos V2 de 2.º año (el contenido estaba ubicado en 1.º; el mismo texto figura en 2, 3, 4.º y se propone el año más próximo a la ubicación), sin agregados. Requiere confirmar el traslado de año.",
    "fuente": null,
    "revision": {
-    "estado": "pendiente"
+    "estado": "propuesta",
+    "autor": "Claude · análisis estructural; requiere aprobación del equipo"
    },
    "uso": {
     "escuelas": 1
@@ -19230,17 +19784,20 @@
      "id": "fgv103:925b64c6c9fbc95c",
      "origen": "sugerencia-del-motor",
      "texto": "Producción oral de textos descriptivos y directivos."
+    },
+    {
+     "id": "fgv103:732618f06886ca72",
+     "origen": "identidad-de-oraciones",
+     "texto": "Producción oral de textos descriptivos, directivos y narrativos."
+    },
+    {
+     "id": "fgv103:ed6b2608b8a7f0eb",
+     "origen": "identidad-de-oraciones",
+     "texto": "Géneros textuales: diálogos, monólogos, presentaciones con apoyo visual, entre otros."
     }
    ],
    "estadoMotor": "proposed-multiple",
-   "analisis": {
-    "tipo": "oraciones-en-varios-anios",
-    "anios": [
-     2,
-     3,
-     4
-    ]
-   }
+   "anioDestino": 2
   },
   "[\"Lenguas Adicionales\",1,\"c983\"]": {
    "area": "Lenguas Adicionales",
@@ -19357,7 +19914,10 @@
     "texto": "Aspectos lingüísticos"
    },
    "candidatos": [],
-   "estadoMotor": "unmatched"
+   "estadoMotor": "unmatched",
+   "analisis": {
+    "nota": "«Aspectos lingüísticos» es el encabezado de un eje de reflexión sobre el lenguaje y no un contenido. Su alcance depende de lo que la escuela trabajó debajo."
+   }
   },
   "[\"Lenguas Adicionales\",1,\"c987\"]": {
    "area": "Lenguas Adicionales",
@@ -19400,12 +19960,15 @@
    "areasAgrupamiento": [
     "Lenguas Adicionales"
    ],
-   "decision": "pendiente",
-   "referenceIds": [],
-   "fundamento": "",
+   "decision": "equivalente-otro-anio",
+   "referenceIds": [
+    "fgv103:12681e09e00b66eb"
+   ],
+   "fundamento": "Cada oración del contenido histórico coincide con el contenido V2 de 3.º año (el contenido estaba ubicado en 1.º; el mismo texto figura en 3, 4, 5.º y se propone el año más próximo a la ubicación), sin agregados. Requiere confirmar el traslado de año.",
    "fuente": null,
    "revision": {
-    "estado": "pendiente"
+    "estado": "propuesta",
+    "autor": "Claude · análisis estructural; requiere aprobación del equipo"
    },
    "uso": {
     "escuelas": 1
@@ -19415,16 +19978,15 @@
     "eje": "Eje: Instancias de reflexión acerca del lenguaje — Lexicales",
     "texto": "Expresiones en la lengua adicional para el tratamiento de temas relacionados con la orientación."
    },
-   "candidatos": [],
+   "candidatos": [
+    {
+     "id": "fgv103:12681e09e00b66eb",
+     "origen": "identidad-de-oraciones",
+     "texto": "Expresiones en la lengua adicional para el tratamiento de temas relacionados con la orientación."
+    }
+   ],
    "estadoMotor": "unmatched",
-   "analisis": {
-    "tipo": "oraciones-en-varios-anios",
-    "anios": [
-     3,
-     4,
-     5
-    ]
-   }
+   "anioDestino": 3
   },
   "[\"Lenguas Adicionales\",1,\"c994\"]": {
    "area": "Lenguas Adicionales",
@@ -19433,12 +19995,15 @@
    "areasAgrupamiento": [
     "Lenguas Adicionales"
    ],
-   "decision": "pendiente",
-   "referenceIds": [],
-   "fundamento": "",
+   "decision": "equivalente-otro-anio",
+   "referenceIds": [
+    "fgv103:4c854392845df8ad"
+   ],
+   "fundamento": "Cada oración del contenido histórico coincide con el contenido V2 de 4.º año (el contenido estaba ubicado en 1.º; el mismo texto figura en 4, 5.º y se propone el año más próximo a la ubicación), sin agregados. Requiere confirmar el traslado de año.",
    "fuente": null,
    "revision": {
-    "estado": "pendiente"
+    "estado": "propuesta",
+    "autor": "Claude · análisis estructural; requiere aprobación del equipo"
    },
    "uso": {
     "escuelas": 1
@@ -19453,16 +20018,15 @@
      "id": "fgv103:2a8dd685bd8cefe8",
      "origen": "sugerencia-del-motor",
      "texto": "Valor de conectores en la oralidad, la lectura y la escritura: conectores que expresan relación copulativa, adversativa y disyuntiva."
+    },
+    {
+     "id": "fgv103:4c854392845df8ad",
+     "origen": "identidad-de-oraciones",
+     "texto": "Organización textual: reconocimiento e interpretación de conectores que expresan relación copulativa, adversativa, disyuntiva, causa, comparación, hipótesis; interpretación de cohesión lexical."
     }
    ],
    "estadoMotor": "proposed-single",
-   "analisis": {
-    "tipo": "oraciones-en-varios-anios",
-    "anios": [
-     4,
-     5
-    ]
-   }
+   "anioDestino": 4
   },
   "[\"Lenguas Adicionales\",1,\"c995\"]": {
    "area": "Lenguas Adicionales",
@@ -19471,12 +20035,15 @@
    "areasAgrupamiento": [
     "Lenguas Adicionales"
    ],
-   "decision": "pendiente",
-   "referenceIds": [],
-   "fundamento": "",
+   "decision": "equivalente-otro-anio",
+   "referenceIds": [
+    "fgv103:de1490326ffc73d9"
+   ],
+   "fundamento": "Cada oración del contenido histórico coincide con el contenido V2 de 4.º año (el contenido estaba ubicado en 1.º; el mismo texto figura en 4, 5.º y se propone el año más próximo a la ubicación), sin agregados. Requiere confirmar el traslado de año.",
    "fuente": null,
    "revision": {
-    "estado": "pendiente"
+    "estado": "propuesta",
+    "autor": "Claude · análisis estructural; requiere aprobación del equipo"
    },
    "uso": {
     "escuelas": 1
@@ -19491,16 +20058,15 @@
      "id": "fgv103:cfc1c232ac4021b5",
      "origen": "sugerencia-del-motor",
      "texto": "Reglas sociales y normas de interacción en interacciones cotidianas (saludos, pedido de información, de disculpas, etcétera)."
+    },
+    {
+     "id": "fgv103:de1490326ffc73d9",
+     "origen": "identidad-de-oraciones",
+     "texto": "Reglas sociales y normas de interacción en interacciones cotidianas (pedido de información, de ayuda, etcétera)."
     }
    ],
    "estadoMotor": "proposed-single",
-   "analisis": {
-    "tipo": "oraciones-en-varios-anios",
-    "anios": [
-     4,
-     5
-    ]
-   }
+   "anioDestino": 4
   },
   "[\"Lenguas Adicionales\",1,\"c999\"]": {
    "area": "Lenguas Adicionales",
@@ -19509,12 +20075,16 @@
    "areasAgrupamiento": [
     "Lenguas Adicionales"
    ],
-   "decision": "pendiente",
-   "referenceIds": [],
-   "fundamento": "",
+   "decision": "equivalente-otro-anio",
+   "referenceIds": [
+    "fgv103:21006f3887afd956",
+    "fgv103:9b0f9fad044b1259"
+   ],
+   "fundamento": "Cada oración del contenido histórico coincide con los contenidos V2 de 4.º año (el contenido estaba ubicado en 1.º; el mismo texto figura en 4, 5.º y se propone el año más próximo a la ubicación), sin agregados. Requiere confirmar el traslado de año.",
    "fuente": null,
    "revision": {
-    "estado": "pendiente"
+    "estado": "propuesta",
+    "autor": "Claude · análisis estructural; requiere aprobación del equipo"
    },
    "uso": {
     "escuelas": 2
@@ -19529,16 +20099,20 @@
      "id": "fgv103:f8bfa07871dd262e",
      "origen": "sugerencia-del-motor",
      "texto": "Escucha de textos descriptivos y directivos."
+    },
+    {
+     "id": "fgv103:21006f3887afd956",
+     "origen": "identidad-de-oraciones",
+     "texto": "Escucha de textos descriptivos, directivos y narrativos."
+    },
+    {
+     "id": "fgv103:9b0f9fad044b1259",
+     "origen": "identidad-de-oraciones",
+     "texto": "Géneros textuales: diálogos, entrevistas, relatos ficcionales y no ficcionales, noticias, publicidades, entre otros."
     }
    ],
    "estadoMotor": "proposed-single",
-   "analisis": {
-    "tipo": "oraciones-en-varios-anios",
-    "anios": [
-     4,
-     5
-    ]
-   }
+   "anioDestino": 4
   },
   "[\"Lenguas Adicionales\",1,\"c1000\"]": {
    "area": "Lenguas Adicionales",
@@ -19706,7 +20280,10 @@
     "texto": "Aspectos lingüísticos"
    },
    "candidatos": [],
-   "estadoMotor": "unmatched"
+   "estadoMotor": "unmatched",
+   "analisis": {
+    "nota": "«Aspectos lingüísticos» es el encabezado de un eje de reflexión sobre el lenguaje y no un contenido. Su alcance depende de lo que la escuela trabajó debajo."
+   }
   },
   "[\"Lenguas Adicionales\",1,\"c1005\"]": {
    "area": "Lenguas Adicionales",
@@ -19784,12 +20361,15 @@
    "areasAgrupamiento": [
     "Lenguas Adicionales"
    ],
-   "decision": "pendiente",
-   "referenceIds": [],
-   "fundamento": "",
+   "decision": "equivalente-otro-anio",
+   "referenceIds": [
+    "fgv103:12681e09e00b66eb"
+   ],
+   "fundamento": "Cada oración del contenido histórico coincide con el contenido V2 de 3.º año (el contenido estaba ubicado en 1.º; el mismo texto figura en 3, 4, 5.º y se propone el año más próximo a la ubicación), sin agregados. Requiere confirmar el traslado de año.",
    "fuente": null,
    "revision": {
-    "estado": "pendiente"
+    "estado": "propuesta",
+    "autor": "Claude · análisis estructural; requiere aprobación del equipo"
    },
    "uso": {
     "escuelas": 2
@@ -19799,16 +20379,15 @@
     "eje": "Eje: Instancias de reflexión acerca del lenguaje — Lexicales",
     "texto": "Expresiones en la lengua adicional para el tratamiento de temas relacionados con la orientación."
    },
-   "candidatos": [],
+   "candidatos": [
+    {
+     "id": "fgv103:12681e09e00b66eb",
+     "origen": "identidad-de-oraciones",
+     "texto": "Expresiones en la lengua adicional para el tratamiento de temas relacionados con la orientación."
+    }
+   ],
    "estadoMotor": "unmatched",
-   "analisis": {
-    "tipo": "oraciones-en-varios-anios",
-    "anios": [
-     3,
-     4,
-     5
-    ]
-   }
+   "anioDestino": 3
   },
   "[\"Lenguas Adicionales\",1,\"c1012\"]": {
    "area": "Lenguas Adicionales",
@@ -19817,12 +20396,15 @@
    "areasAgrupamiento": [
     "Lenguas Adicionales"
    ],
-   "decision": "pendiente",
-   "referenceIds": [],
-   "fundamento": "",
+   "decision": "equivalente-otro-anio",
+   "referenceIds": [
+    "fgv103:4c854392845df8ad"
+   ],
+   "fundamento": "Cada oración del contenido histórico coincide con el contenido V2 de 4.º año (el contenido estaba ubicado en 1.º; el mismo texto figura en 4, 5.º y se propone el año más próximo a la ubicación), sin agregados. Requiere confirmar el traslado de año.",
    "fuente": null,
    "revision": {
-    "estado": "pendiente"
+    "estado": "propuesta",
+    "autor": "Claude · análisis estructural; requiere aprobación del equipo"
    },
    "uso": {
     "escuelas": 1
@@ -19837,16 +20419,15 @@
      "id": "fgv103:2a8dd685bd8cefe8",
      "origen": "sugerencia-del-motor",
      "texto": "Valor de conectores en la oralidad, la lectura y la escritura: conectores que expresan relación copulativa, adversativa y disyuntiva."
+    },
+    {
+     "id": "fgv103:4c854392845df8ad",
+     "origen": "identidad-de-oraciones",
+     "texto": "Organización textual: reconocimiento e interpretación de conectores que expresan relación copulativa, adversativa, disyuntiva, causa, comparación, hipótesis; interpretación de cohesión lexical."
     }
    ],
    "estadoMotor": "proposed-single",
-   "analisis": {
-    "tipo": "oraciones-en-varios-anios",
-    "anios": [
-     4,
-     5
-    ]
-   }
+   "anioDestino": 4
   },
   "[\"Lenguas Adicionales\",1,\"c1013\"]": {
    "area": "Lenguas Adicionales",
@@ -19855,12 +20436,15 @@
    "areasAgrupamiento": [
     "Lenguas Adicionales"
    ],
-   "decision": "pendiente",
-   "referenceIds": [],
-   "fundamento": "",
+   "decision": "equivalente-otro-anio",
+   "referenceIds": [
+    "fgv103:de1490326ffc73d9"
+   ],
+   "fundamento": "Cada oración del contenido histórico coincide con el contenido V2 de 4.º año (el contenido estaba ubicado en 1.º; el mismo texto figura en 4, 5.º y se propone el año más próximo a la ubicación), sin agregados. Requiere confirmar el traslado de año.",
    "fuente": null,
    "revision": {
-    "estado": "pendiente"
+    "estado": "propuesta",
+    "autor": "Claude · análisis estructural; requiere aprobación del equipo"
    },
    "uso": {
     "escuelas": 1
@@ -19875,16 +20459,15 @@
      "id": "fgv103:cfc1c232ac4021b5",
      "origen": "sugerencia-del-motor",
      "texto": "Reglas sociales y normas de interacción en interacciones cotidianas (saludos, pedido de información, de disculpas, etcétera)."
+    },
+    {
+     "id": "fgv103:de1490326ffc73d9",
+     "origen": "identidad-de-oraciones",
+     "texto": "Reglas sociales y normas de interacción en interacciones cotidianas (pedido de información, de ayuda, etcétera)."
     }
    ],
    "estadoMotor": "proposed-single",
-   "analisis": {
-    "tipo": "oraciones-en-varios-anios",
-    "anios": [
-     4,
-     5
-    ]
-   }
+   "anioDestino": 4
   },
   "[\"Lenguas Adicionales\",2,\"c929\"]": {
    "area": "Lenguas Adicionales",
@@ -19971,7 +20554,10 @@
      "texto": "Producción oral de textos descriptivos, directivos y narrativos."
     }
    ],
-   "estadoMotor": "proposed-multiple"
+   "estadoMotor": "proposed-multiple",
+   "analisis": {
+    "nota": "El V2 conserva los géneros textuales («diálogos, monólogos, presentaciones con apoyo visual») pero no la oración «Producción oral de textos descriptivos y directivos». Requiere decisión del equipo."
+   }
   },
   "[\"Lenguas Adicionales\",2,\"c931\"]": {
    "area": "Lenguas Adicionales",
@@ -20207,7 +20793,10 @@
     "texto": "Aspectos lingüísticos"
    },
    "candidatos": [],
-   "estadoMotor": "unmatched"
+   "estadoMotor": "unmatched",
+   "analisis": {
+    "nota": "«Aspectos lingüísticos» es el encabezado de un eje de reflexión sobre el lenguaje y no un contenido. Su alcance depende de lo que la escuela trabajó debajo."
+   }
   },
   "[\"Lenguas Adicionales\",2,\"c952\"]": {
    "area": "Lenguas Adicionales",
@@ -20460,7 +21049,10 @@
     "texto": "Aspectos lingüísticos"
    },
    "candidatos": [],
-   "estadoMotor": "unmatched"
+   "estadoMotor": "unmatched",
+   "analisis": {
+    "nota": "«Aspectos lingüísticos» es el encabezado de un eje de reflexión sobre el lenguaje y no un contenido. Su alcance depende de lo que la escuela trabajó debajo."
+   }
   },
   "[\"Lenguas Adicionales\",3,\"c969\"]": {
    "area": "Lenguas Adicionales",
@@ -20658,7 +21250,10 @@
      "texto": "Producción oral de textos descriptivos, directivos y narrativos."
     }
    ],
-   "estadoMotor": "proposed-multiple"
+   "estadoMotor": "proposed-multiple",
+   "analisis": {
+    "nota": "El V2 conserva los géneros textuales («diálogos, monólogos, presentaciones con apoyo visual») pero no la oración «Producción oral de textos descriptivos y directivos». Requiere decisión del equipo."
+   }
   },
   "[\"Lenguas Adicionales\",4,\"c931\"]": {
    "area": "Lenguas Adicionales",
@@ -20734,7 +21329,10 @@
     "texto": "Aspectos lingüísticos"
    },
    "candidatos": [],
-   "estadoMotor": "unmatched"
+   "estadoMotor": "unmatched",
+   "analisis": {
+    "nota": "«Aspectos lingüísticos» es el encabezado de un eje de reflexión sobre el lenguaje y no un contenido. Su alcance depende de lo que la escuela trabajó debajo."
+   }
   },
   "[\"Lenguas Adicionales\",4,\"c935\"]": {
    "area": "Lenguas Adicionales",
@@ -20953,7 +21551,10 @@
     "texto": "Aspectos lingüísticos"
    },
    "candidatos": [],
-   "estadoMotor": "unmatched"
+   "estadoMotor": "unmatched",
+   "analisis": {
+    "nota": "«Aspectos lingüísticos» es el encabezado de un eje de reflexión sobre el lenguaje y no un contenido. Su alcance depende de lo que la escuela trabajó debajo."
+   }
   },
   "[\"Lenguas Adicionales\",4,\"c987\"]": {
    "area": "Lenguas Adicionales",
@@ -21074,7 +21675,10 @@
      "texto": "Producción oral de textos descriptivos, directivos y narrativos."
     }
    ],
-   "estadoMotor": "proposed-multiple"
+   "estadoMotor": "proposed-multiple",
+   "analisis": {
+    "nota": "El V2 conserva los géneros textuales («diálogos, monólogos, presentaciones con apoyo visual») pero no la oración «Producción oral de textos descriptivos y directivos». Requiere decisión del equipo."
+   }
   },
   "[\"Lenguas Adicionales\",5,\"c931\"]": {
    "area": "Lenguas Adicionales",
@@ -21566,7 +22170,10 @@
     "texto": "Aspectos lingüísticos"
    },
    "candidatos": [],
-   "estadoMotor": "unmatched"
+   "estadoMotor": "unmatched",
+   "analisis": {
+    "nota": "«Aspectos lingüísticos» es el encabezado de un eje de reflexión sobre el lenguaje y no un contenido. Su alcance depende de lo que la escuela trabajó debajo."
+   }
   },
   "[\"Lenguas Adicionales\",5,\"c1005\"]": {
    "area": "Lenguas Adicionales",
@@ -22827,7 +23434,10 @@
     "texto": "Factorización. Teorema del resto."
    },
    "candidatos": [],
-   "estadoMotor": "unmatched"
+   "estadoMotor": "unmatched",
+   "analisis": {
+    "nota": "Sin contenido V2 de factorización y teorema del resto. Candidato a sin-correspondencia (recuperable)."
+   }
   },
   "[\"Matemática\",4,\"c1033\"]": {
    "area": "Matemática",
@@ -23074,7 +23684,10 @@
     "texto": "Factorización. Teorema del resto."
    },
    "candidatos": [],
-   "estadoMotor": "unmatched"
+   "estadoMotor": "unmatched",
+   "analisis": {
+    "nota": "Sin contenido V2 de factorización y teorema del resto. Candidato a sin-correspondencia (recuperable)."
+   }
   },
   "[\"Matemática\",4,\"c1061\"]": {
    "area": "Matemática",
@@ -23083,12 +23696,17 @@
    "areasAgrupamiento": [
     "Matemática"
    ],
-   "decision": "pendiente",
-   "referenceIds": [],
-   "fundamento": "",
-   "fuente": null,
+   "decision": "equivalente",
+   "referenceIds": [
+    "fgv103:fba4c1882eb3b08d"
+   ],
+   "fundamento": "Funciones y álgebra, 4.º: modelización con funciones y = k/g(x) con g(x) lineal y asíntotas; mismo contenido. El texto difiere solo por errores de digitalización del documento fuente.",
+   "fuente": {
+    "documento": "Catálogo FG Secundaria Aprende V2 (fg-sec-aprende-v2/1) cotejado con la Matriz PCI histórica"
+   },
    "revision": {
-    "estado": "pendiente"
+    "estado": "propuesta",
+    "autor": "Claude · revisión curricular; requiere aprobación del equipo"
    },
    "uso": {
     "escuelas": 4
@@ -23271,12 +23889,17 @@
    "areasAgrupamiento": [
     "Matemática"
    ],
-   "decision": "pendiente",
-   "referenceIds": [],
-   "fundamento": "",
-   "fuente": null,
+   "decision": "equivalente-otro-anio",
+   "referenceIds": [
+    "fgv103:fba4c1882eb3b08d"
+   ],
+   "fundamento": "Funciones y álgebra, 4.º: modelización con funciones y = k/g(x) con g(x) lineal y asíntotas; mismo contenido. El texto difiere solo por errores de digitalización del documento fuente. En la ubicación histórica (5.º) corresponde al contenido V2 de 4.º año.",
+   "fuente": {
+    "documento": "Catálogo FG Secundaria Aprende V2 (fg-sec-aprende-v2/1) cotejado con la Matriz PCI histórica"
+   },
    "revision": {
-    "estado": "pendiente"
+    "estado": "propuesta",
+    "autor": "Claude · revisión curricular; requiere aprobación del equipo"
    },
    "uso": {
     "escuelas": 3
@@ -23291,9 +23914,15 @@
      "id": "fgv103:a719544b6d4c637b",
      "origen": "sugerencia-del-motor",
      "texto": "Modelización de situaciones mediante funciones racionales."
+    },
+    {
+     "id": "fgv103:fba4c1882eb3b08d",
+     "origen": "revision-curricular",
+     "texto": "Modelización de situaciones que involucren funciones de la forma y= klg(x), siendo g(x) un polinomio de grado uno de la forma ax + b, con a y b reales y a'#: O. Caso particular: situaciones que involucren funciones de la forma y= klx. Concepto de asíntota."
     }
    ],
-   "estadoMotor": "proposed-single"
+   "estadoMotor": "proposed-single",
+   "anioDestino": 4
   },
   "[\"Tecnologías\",1,\"c576\"]": {
    "area": "Tecnologías",

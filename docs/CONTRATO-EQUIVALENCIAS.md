@@ -137,17 +137,21 @@ Las propuestas surgen de **identidad de oraciones**, no de similitud. Una oraci�
 
 | Área | equivalente | desagregado | otro año | parcial | incompatible | dato corrupto | pendiente | Total |
 |---|---|---|---|---|---|---|---|---|
-| Artes | 5 | 2 | 1 | 20 | 21 | 0 | 8 | 57 |
-| Ciencias Naturales | 16 | 8 | 18 | 153 | 0 | 4 | 6 | 205 |
-| Ciencias Sociales | 0 | 27 | 40 | 13 | 0 | 1 | 19 | 100 |
-| Educación Física | 4 | 0 | 2 | 58 | 0 | 0 | 31 | 95 |
-| Lengua y Literatura | 0 | 6 | 13 | 24 | 0 | 1 | 16 | 60 |
-| Lenguas Adicionales | 3 | 19 | 20 | 19 | 0 | 0 | 26 | 87 |
-| Matemática | 0 | 10 | 18 | 11 | 0 | 0 | 4 | 43 |
+| Artes | 6 | 2 | 5 | 20 | 21 | 0 | 3 | 57 |
+| Ciencias Naturales | 16 | 8 | 18 | 157 | 0 | 4 | 2 | 205 |
+| Ciencias Sociales | 0 | 31 | 48 | 13 | 0 | 1 | 7 | 100 |
+| Educación Física | 5 | 0 | 15 | 73 | 0 | 0 | 2 | 95 |
+| Lengua y Literatura | 3 | 7 | 25 | 24 | 0 | 1 | 0 | 60 |
+| Lenguas Adicionales | 3 | 19 | 32 | 19 | 0 | 0 | 14 | 87 |
+| Matemática | 1 | 10 | 19 | 11 | 0 | 0 | 2 | 43 |
 | Tecnologías | 7 | 0 | 0 | 24 | 0 | 0 | 0 | 31 |
-| **Total** | **35** | **72** | **112** | **322** | **21** | **6** | **110** | **678** |
+| **Total** | **41** | **77** | **162** | **341** | **21** | **6** | **30** | **678** |
 
-Ninguna entrada está aprobada. Las 322 parciales (150 hacia otro año) suman 1.013 asignaciones en las escuelas. Si se aprobaran todas, 80 destinos V2 podrían completarse por conjunto de componentes.
+Ninguna entrada está aprobada. Las 648 propuestas pasan la validación del motor si se aprueban tal como están. Las 341 parciales (166 hacia otro año) suman 1.051 asignaciones; si se aprobaran todas, 80 destinos V2 podrían completarse por conjunto de componentes. Las 30 pendientes tienen una nota con la decisión que debe tomar el equipo (encabezados guardados como contenido, contenidos sin destino V2 y traslados entre materias).
+
+### Criterio de año
+
+Cuando el mismo texto figura en varios años del V2 y ninguno coincide con la ubicación histórica, se propone, en este orden: el año cuyo destino pertenece al mismo subeje que el contenido histórico; si no, el único año más próximo. Con empate, la entrada queda pendiente. El fundamento de cada propuesta indica el criterio usado.
 
 ## Tablas independientes de Tutoría y Técnica
 

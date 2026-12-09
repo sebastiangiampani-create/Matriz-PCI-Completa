@@ -165,5 +165,6 @@ test('Las propuestas del análisis no se apoyan en encabezados de enumeración n
     assert.ok(/^Claude · /.test(e.revision.autor), 'autoría técnica explícita');
   }
   const encabezados = Object.values(TABLA.entradas).filter(e => e.analisis?.tipo === 'solo-encabezado');
-  assert.ok(encabezados.every(e => e.decision === 'pendiente'));
+  // Un encabezado nunca acredita un destino completo: queda pendiente o como parte.
+  assert.ok(encabezados.length && encabezados.every(e => ['pendiente', 'equivalente-parcial'].includes(e.decision)));
 });
