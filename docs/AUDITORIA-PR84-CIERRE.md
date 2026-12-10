@@ -480,3 +480,10 @@ El validador entraba con `view=desarrollo`, donde `#offer` está oculto (`displa
   - 57/57 escuelas validables OK, con el PDF del Mapa de la Oferta en 1 hoja y sin hojas sobrantes en cada una.
   - Los 6 flujos de CI en verde.
   - Una corrida intermedia mostró una diferencia de `bagYear` (año seleccionado en el panel de contenidos, estado de pantalla, no contenido). Se debía a que el validador recargaba en el Constructor después del PDF. Ahora vuelve a la vista del recorrido.
+
+## Bloque 13 · Control de altas apagado por defecto
+
+- Decisión de Sebastián: la conducción de cada escuela (clave DIR) crea sus PCI, sin habilitación central.
+- La carga del secreto `PCI_RELEASE_ENFORCED=0` desde el celular no pudo confirmarse. Por eso el valor por defecto vuelve a ser el previo a esta rama: el control solo se enciende con `PCI_RELEASE_ENFORCED='1'`. No hace falta configurar nada en Supabase.
+- Crear PCI sigue reservado a la conducción y a la administración. Los duplicados siguen bloqueados por la comprobación previa, la RPC y el índice único.
+- Regresión agregada en `pci-multipci-edge.test.mjs`: sin secreto o con `0`, crea; con `1`, aplica el control.

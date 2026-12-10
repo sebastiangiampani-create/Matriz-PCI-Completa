@@ -15,9 +15,10 @@ const secret=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
 if(!endpoint||!secret)throw Error('Faltan credenciales de servicio del proyecto.');
 const db=createClient(endpoint,secret,{auth:{persistSession:false,autoRefreshToken:false}});
 const encoder=new TextEncoder(),decoder=new TextDecoder();
-// La liberación general requiere aprobación explícita; configuración ausente falla cerrada.
-// El modo observación sólo se habilita explícitamente en un entorno de prueba.
-const RELEASE_ENFORCED=Deno.env.get('PCI_RELEASE_ENFORCED')!=='0';
+// Control de altas por escuela (pilotos): DESACTIVADO salvo PCI_RELEASE_ENFORCED='1'.
+// Decisión de Sebastián (2026-12-10): la conducción de cada escuela (clave DIR) crea sus PCI;
+// no se requiere habilitación central. Los duplicados siguen bloqueados (índice y RPC).
+const RELEASE_ENFORCED=Deno.env.get('PCI_RELEASE_ENFORCED')==='1';
 const ALLOWED_MODELS=['comun','tecnica','ba15'];
 const ALLOWED_SHIFTS=['manana','tarde','vespertino','noche'];
 // Clave canónica de PCI: copia literal de src/aplicacion-v2/clave-pci.mjs (verificada por prueba).

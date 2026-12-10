@@ -214,3 +214,14 @@ test('Compatibilidad durante el cambio de versión: la página anterior crea otr
   const nueva = await crear(a, { title: '1C Economía' });
   assert.equal(nueva.status, 409, 'la página nueva sí exige confirmar'); assert.equal(nueva.cuerpo.code, 'PCI_DIVISION_REQUIERE_CONFIRMACION');
 });
+
+test('Control de altas: apagado por defecto (la conducción crea); solo se enciende con PCI_RELEASE_ENFORCED=1', async () => {
+  const p = pciBase();
+  const libre = await crearArnes({ pcis: [p], liberacion: null });
+  assert.equal((await crear(libre, { title: '1B Economía', confirmar_division: true })).status, 201, 'sin secreto: crea');
+  const cero = await crearArnes({ pcis: [p], liberacion: '0' });
+  assert.equal((await crear(cero, { title: '1B Economía', confirmar_division: true })).status, 201);
+  const activo = await crearArnes({ pcis: [p], liberacion: '1' });
+  const r = await crear(activo, { title: '1B Economía', confirmar_division: true });
+  assert.equal(r.status, 201, 'escuela piloto sin cambios: crea');
+});
