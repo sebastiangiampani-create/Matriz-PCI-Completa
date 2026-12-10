@@ -428,14 +428,15 @@ Deno.serve(async req=>{
       code:'PCI_DIVISION_REQUIERE_CONFIRMACION',existentes:hermanos.map(x=>({pci_id:x.pci_id,title:x.title}))},409);
    let newPci;
    try{
-    newPci=await rpc('pci_workspace_create_pci_v2',{
+    newPci=await rpc('pci_workspace_create_pci_confirmed_v1',{
      p_school_id:sid,p_orientation_id:orientation,p_title:title,p_actor:actor(s),
-     p_model:model,p_shift_id:shift,p_specialty_name:specialty});
+     p_model:model,p_shift_id:shift,p_specialty_name:specialty,p_confirmar_division:body.confirmar_division===true});
    }catch(error){
     if(/\(23505\)/.test(String(error?.message||'')))
      return json({error:'Ya existe un PCI con ese nombre para esa modalidad, orientación y turno. Abrí el existente o usá otro nombre (por ejemplo, la división).',code:'PCI_DUPLICADO'},409);
     throw error;
    }
+   if(newPci?.ok===false&&['PCI_DUPLICADO','PCI_DIVISION_REQUIERE_CONFIRMACION'].includes(newPci.code))return json(newPci,409);
    return json(newPci,201);
   }
   if(action==='get-school-pci'){
@@ -471,16 +472,17 @@ Deno.serve(async req=>{
    const todos=segmentos=>segmentos.flatMap(x=>x.lista);
    const idValido=x=>typeof x==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(x);
    if(action==='list-school-pci-conflict-backups'){
-    // Paginado del más reciente al más antiguo; nunca se descartan referencias.
-    const lista=todos(await leerIndice()).reverse(),total=lista.length;
-    const desde=Math.max(0,Number.isSafeInteger(Number(body.cursor))?Number(body.cursor):0);
-    const limite=Math.min(100,Math.max(1,Number.isSafeInteger(Number(body.limit))?Number(body.limit):20));
-    const pagina=lista.slice(desde,desde+limite);
-    return json({school_id:sid,pci_id:p.pci_id,total,resguardos:pagina,siguiente:desde+limite<total?desde+limite:null});
-   }
-   if(!idValido(body.backup_id))return err('Identificador de resguardo inválido.');
+    // Fuente autoritativa: historial de unidades reales, independiente del índice auxiliar.
+     const cursor=Math.max(0,Number.isSafeInteger(Number(body.cursor))?Number(body.cursor):0);
+     const limite=Math.min(100,Math.max(1,Number.isSafeInteger(Number(body.limit))?Number(body.limit):20));
+     const pagina=await rpc('pci_collab_list_conflict_backups_v1',{p_school_id:sid,p_orientation_id:p.orientation_id,
+       p_process_id:p.process_id,p_base_version:v2Base,p_cursor:cursor,p_limit:limite});
+     return json({school_id:sid,pci_id:p.pci_id,...pagina});
+    }
+    if(!idValido(body.backup_id))return err('Identificador de resguardo inválido.');
    const backupId=body.backup_id.toLowerCase(),unitId='resguardo-conflicto-v1/'+backupId;
    const registrar=async(revisionBase)=>{
+     try {
     const entrada={backup_id:backupId,fecha:new Date().toISOString(),actor:actor(s),
       revision_base:Number.isSafeInteger(Number(revisionBase))?Number(revisionBase):null};
     for(let intento=0;intento<6;intento++){
@@ -493,8 +495,9 @@ Deno.serve(async req=>{
      if(r?.ok===true)return true;
     }
     return false;
-   };
-   const actual=await rpc('pci_collab_get_unit_v1',unidad(unitId));
+     } catch { return false; } // Metadata auxiliar: nunca invalida el documento confirmado.
+    };
+    const actual=await rpc('pci_collab_get_unit_v1',unidad(unitId));
    if(action==='get-school-pci-conflict-backup'){
     if(!actual?.exists)return err('Resguardo inexistente.',404);
     return json({school_id:sid,pci_id:p.pci_id,backup_id:backupId,revision:Number(actual.revision),
@@ -517,7 +520,7 @@ Deno.serve(async req=>{
     // Reintento tras una respuesta perdida: mismo documento ya confirmado → éxito idempotente.
     if(actual?.exists&&expected===vigente-1&&canon(actual.document)===canon(body.document)){
      const indexado=await registrar(body.base_revision);
-     return json({ok:true,revision:vigente,backup_id:backupId,repetido:true,indexado});
+     return json({ok:true,revision:vigente,backup_id:backupId,repetido:true,indexado,localizable:true});
     }
     if(actual?.exists)await registrar(body.base_revision);
     return json({ok:false,status:409,code:'stale_revision',current_revision:vigente,backup_id:backupId},409);
@@ -528,7 +531,7 @@ Deno.serve(async req=>{
    if(result?.ok!==true)return err('El servidor no confirmó el resguardo.',409);
    // El documento ya está a salvo; el índice se repara aquí o en el próximo intento.
    const indexado=await registrar(body.base_revision);
-   return json({...result,backup_id:backupId,indexado});
+   return json({...result,backup_id:backupId,indexado,localizable:true});
   }
   if(action==='get-school-pci-unit'||action==='save-school-pci-unit'){
    const saving=action==='save-school-pci-unit';
