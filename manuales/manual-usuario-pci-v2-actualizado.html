@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Manual de usuario · Matriz PCI V2</title>
+<link rel="stylesheet" href="../assets/fonts/archivo-caveat.css">
+<style>
+:root{--ink:#12395c;--deep:#0d3550;--blue:#2c5da6;--muted:#5f7382;--line:#d8e1e8;--band:#edf3f8;--mint:#e7f8f5}
+*{box-sizing:border-box}html{background:#e7edf2}body{margin:0;color:var(--ink);font-family:Archivo,Arial,sans-serif;font-size:12pt;line-height:1.38}strong{font-weight:700}
+.sheet{width:210mm;height:297mm;background:white;margin:12px auto;position:relative;overflow:hidden;padding:14mm 17mm 23mm;box-shadow:0 2px 16px #12395c18;break-after:page;page-break-after:always}
+.sheet:last-child{break-after:auto;page-break-after:auto}
+.brand{height:15mm;display:flex;align-items:center;justify-content:space-between;gap:8mm;border-bottom:1px solid var(--line);padding-bottom:4mm}
+.brand img:first-child{width:76mm;height:auto}.brand img:last-child{width:54mm;height:auto}
+.kicker{font-size:9.5pt;font-weight:700;color:var(--blue);letter-spacing:.055em;margin:8mm 0 2mm;text-transform:uppercase}
+h1{font-size:25pt;line-height:1.07;letter-spacing:-.035em;margin:0 0 3mm;font-weight:800}
+.intro{font-size:12pt;color:var(--muted);margin:0 0 5mm}
+.steps{display:grid;gap:3.3mm;margin:4mm 0}
+.step{display:grid;grid-template-columns:10mm 1fr;gap:3mm;align-items:start;break-inside:avoid}
+.num{background:var(--blue);color:#fff;font-size:14pt;font-weight:800;width:9mm;height:9mm;border-radius:50%;display:grid;place-items:center;margin-top:.5mm}
+h2{font-size:13pt;font-weight:800;line-height:1.25;margin:0 0 1mm}
+.step p,.note p,.role p,.model p{margin:0;font-size:11.25pt;line-height:1.35}
+.note{background:var(--band);border-left:3px solid var(--blue);border-radius:0 2mm 2mm 0;padding:3.4mm 4mm;margin:4mm 0;break-inside:avoid}
+.note h2{font-size:12pt}.note.mint{background:var(--mint)}
+.roles{display:grid;grid-template-columns:1fr 1fr;gap:4mm;margin:5mm 0 6mm}
+.role{border:1px solid var(--line);border-radius:3mm;background:#f6f9fb;padding:4mm}
+.role b{font-size:21pt;color:var(--blue);line-height:1.1;display:block;margin-bottom:1mm}
+.role h2{font-size:13pt}.role p{font-size:11pt}
+.models{display:grid;gap:3mm;margin:4mm 0}
+.model{padding:3.4mm 4mm;border:1px solid var(--line);border-radius:2.5mm;break-inside:avoid}
+.model h2{display:flex;align-items:baseline;justify-content:space-between;gap:3mm}
+.model h2 small{font-size:10pt;color:var(--blue);font-weight:600}
+.link{font-size:9.75pt;color:var(--muted);margin:5mm 0 0}
+a{color:var(--blue);text-decoration:underline;text-underline-offset:2px}
+.foot{position:absolute;bottom:0;left:0;right:0;height:16mm;padding:3mm 17mm;display:flex;align-items:center;justify-content:space-between;gap:4mm;background:var(--deep);color:white;border-radius:3mm 3mm 0 0}
+.foot img{width:79mm;height:auto}.foot .meta{font-size:9pt;text-align:right;white-space:nowrap;line-height:1.25}
+@page{size:A4;margin:0}
+@media print{html{background:white}.sheet{box-shadow:none;margin:0;print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+@media screen and (max-width:820px){.sheet{width:100%;height:auto;min-height:297mm;margin:0;padding:8mm 6mm 25mm}.brand img:first-child{width:51%}.brand img:last-child{width:40%}.foot{padding:3mm 6mm}.foot img{width:55%}.foot .meta{font-size:8pt}.roles{gap:2mm}.model h2{flex-wrap:wrap}}
+
+.fig{margin:3.5mm 0;break-inside:avoid}
+.fig img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:2.5mm;box-shadow:0 1.5mm 4mm #12395c14}
+.fig figcaption{font-size:9pt;color:var(--muted);margin-top:1.4mm;line-height:1.3}
+.fig.w80{width:80%;margin-left:auto;margin-right:auto}.fig.w70{width:70%;margin-left:auto;margin-right:auto}.fig.w60{width:60%;margin-left:auto;margin-right:auto}
+.fig.w50{width:50%;margin-left:auto;margin-right:auto}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:5mm;align-items:start}
+.duo.t{grid-template-columns:47% 1fr;align-items:center}
+.sheet h1{font-size:22pt}.kicker{margin-top:6mm}
+.models{grid-template-columns:1fr 1fr 1fr}.model p{font-size:10pt}.model h2{display:block}.model h2 small{display:block}
+.note.warn{background:#fff6e5;border-left-color:#d08a00}
+.demo{font-size:8.5pt;color:var(--muted);margin:2mm 0 0;font-style:italic}
+@media screen and (max-width:820px){.duo,.duo.t,.models{grid-template-columns:1fr}.fig.w80,.fig.w70,.fig.w60,.fig.w50{width:100%}.sheet h1{font-size:19pt}}
+</style>
+</head>
+<body>
+<section class="sheet">
+<header class="brand"><img src="../assets/em-logo-header.svg" alt="Escuela de Maestros"><img src="../assets/secundaria-aprende-logo.svg" alt="Secundaria aprende"></header>
+<p class="kicker">01 / Ingresar y organizar</p>
+<h1>Manual de usuario · Matriz PCI V2</h1>
+<p class="intro">Guía de la nueva actualización. Cada escuela puede construir varios proyectos curriculares (PCI), por modalidad, orientación o especialidad, turno y división.</p>
+<div class="roles"><div class="role"><b>DIR</b><h2>Equipo de conducción</h2><p>Configura la oferta curricular, crea los PCI y asigna el trabajo anterior.</p></div><div class="role"><b>PCI</b><h2>Equipo curricular</h2><p>Construye el mapa, asigna contenidos y desarrolla los planes.</p></div></div>
+<figure class="fig "><img src="img/portada.jpg" alt="Pantalla de inicio. Cada clave tiene su propio acceso: Panel institucional · DIR y Constructor curricular · clave PCI."><figcaption>Pantalla de inicio. Cada clave tiene su propio acceso: Panel institucional · DIR y Constructor curricular · clave PCI.</figcaption></figure><figure class="fig "><img src="img/nueva-actualizacion.jpg" alt="Recuadro «Nueva actualización»: desde aquí se abre este manual en pantalla o se descarga en PDF."><figcaption>Recuadro «Nueva actualización»: desde aquí se descarga este manual.</figcaption></figure><p class="demo">Las imágenes corresponden a una escuela de demostración con datos ficticios.</p>
+<footer class="foot"><img src="../assets/ministerio-footer.svg" alt="Ministerio de Educación · Buenos Aires Ciudad"><span class="meta">Actualización · diciembre 2026<br>1 / 10</span></footer>
+</section>
+<section class="sheet">
+<header class="brand"><img src="../assets/em-logo-header.svg" alt="Escuela de Maestros"><img src="../assets/secundaria-aprende-logo.svg" alt="Secundaria aprende"></header>
+<p class="kicker">01 / Ingresar y organizar · clave DIR</p><h1>Organización curricular de la escuela</h1><figure class="fig w80"><img src="img/organizacion.jpg" alt="Con la clave DIR se ven todos los PCI de la escuela y las herramientas para el trabajo anterior."><figcaption>Con la clave DIR se ven todos los PCI de la escuela y las herramientas para el trabajo anterior.</figcaption></figure><div class="steps"><div class="step"><span class="num">1</span><div><h2>Revisá los PCI que ya existen</h2><p>Antes de crear uno nuevo, verificá la lista. No vuelvas a crear un proyecto existente.</p></div></div><div class="step"><span class="num">2</span><div><h2>Creá solo los PCI que falten</h2><p>Presioná <strong>+ Agregar PCI</strong>. Elegí modelo curricular, orientación o especialidad, turno y título.</p></div></div></div><figure class="fig "><img src="img/agregar-pci.jpg" alt="Formulario para agregar un PCI."><figcaption>Formulario para agregar un PCI.</figcaption></figure><div class="note mint"><h2>Dos divisiones con la misma orientación y turno</h2><p>Por ejemplo, 1A y 1B. Usá un título distinto para cada una (<strong>1A · …</strong> y <strong>1B · …</strong>) y confirmá la creación cuando el sistema lo pida. Si el título es igual a uno existente, el PCI no se crea.</p></div>
+<footer class="foot"><img src="../assets/ministerio-footer.svg" alt="Ministerio de Educación · Buenos Aires Ciudad"><span class="meta">Actualización · diciembre 2026<br>2 / 10</span></footer>
+</section>
+<section class="sheet">
+<header class="brand"><img src="../assets/em-logo-header.svg" alt="Escuela de Maestros"><img src="../assets/secundaria-aprende-logo.svg" alt="Secundaria aprende"></header>
+<p class="kicker">01 / Ingresar y organizar · clave PCI</p><h1>Abrir el proyecto en el que vas a trabajar</h1><div class="duo t"><figure class="fig "><img src="img/acceso-pci.jpg" alt="Acceso con la clave PCI."><figcaption>Acceso con la clave PCI.</figcaption></figure><div><div class="steps"><div class="step"><span class="num">3</span><div><h2>Ingresá con la clave PCI</h2><p>Volvé al inicio y entrá por <strong>Constructor curricular · clave PCI</strong>.</p></div></div></div></div></div><div class="steps"><div class="step"><span class="num">4</span><div><h2>Elegí el PCI y la fase</h2><p>Cada tarjeta indica modalidad, turno, orientación y división. <strong>1 · Constructor curricular</strong> abre el Mapa de la oferta (Fase 1). <strong>2 · Desarrollo curricular</strong> abre contenidos y planes (Fase 2).</p></div></div></div><figure class="fig w80"><img src="img/tarjetas-pci.jpg" alt="Tarjetas de dos PCI de la misma escuela: 1A por la mañana y 1B por la tarde."><figcaption>Tarjetas de dos PCI de la misma escuela: 1A por la mañana y 1B por la tarde.</figcaption></figure><div class="note "><h2>¿La escuela ya tiene trabajo curricular?</h2><p>Seguí las páginas 4 y 5 para recuperar contenidos y planes anteriores. Si empieza desde cero, pasá directamente a la página 6.</p></div>
+<footer class="foot"><img src="../assets/ministerio-footer.svg" alt="Ministerio de Educación · Buenos Aires Ciudad"><span class="meta">Actualización · diciembre 2026<br>3 / 10</span></footer>
+</section>
+<section class="sheet">
+<header class="brand"><img src="../assets/em-logo-header.svg" alt="Escuela de Maestros"><img src="../assets/secundaria-aprende-logo.svg" alt="Secundaria aprende"></header>
+<p class="kicker">02 / Transferir el trabajo anterior · clave DIR</p><h1>No vuelvas a cargar todo</h1>
+<p class="intro">Primero se indica a qué PCI pertenece el trabajo anterior; después se verifica su incorporación. El original se conserva.</p><div class="steps"><div class="step"><span class="num">1</span><div><h2>Descargá una copia</h2><p>En Organización curricular, usá <strong>Descargar FG anterior</strong>.</p></div></div></div><figure class="fig "><img src="img/trabajo-anterior.jpg" alt="Recuadros para descargar y asignar el trabajo anterior."><figcaption>Recuadros para descargar y asignar el trabajo anterior.</figcaption></figure><div class="steps"><div class="step"><span class="num">2</span><div><h2>Elegí a qué PCI va el trabajo</h2><p>Abrí <strong>Asignar trabajo anterior</strong>. Seleccioná área o agrupamiento, indicá si es Formación General, orientada o técnica y marcá los PCI destinatarios.</p></div></div><div class="step"><span class="num">3</span><div><h2>Confirmá la asignación</h2><p>Presioná <strong>Guardar asignaciones</strong>. Se guardan los vínculos sin borrar ni reemplazar el trabajo anterior.</p></div></div></div><figure class="fig "><img src="img/asignar-editor.jpg" alt="Asignación por área: cada agrupamiento se vincula con uno o varios PCI."><figcaption>Asignación por área: cada agrupamiento se vincula con uno o varios PCI.</figcaption></figure><div class="note "><h2>Ejemplo: dos orientaciones, el mismo trabajo de Matemática</h2><p>Marcá ambos PCI. Si toda el área es FG, usá <strong>FG de esta área → PCI seleccionados</strong>. Si corresponde a una sola orientación, asignalo solo a ella.</p></div>
+<footer class="foot"><img src="../assets/ministerio-footer.svg" alt="Ministerio de Educación · Buenos Aires Ciudad"><span class="meta">Actualización · diciembre 2026<br>4 / 10</span></footer>
+</section>
+<section class="sheet">
+<header class="brand"><img src="../assets/em-logo-header.svg" alt="Escuela de Maestros"><img src="../assets/secundaria-aprende-logo.svg" alt="Secundaria aprende"></header>
+<p class="kicker">02 / Transferir el trabajo anterior · clave PCI</p><h1>Incorporar y revisar</h1><div class="steps"><div class="step"><span class="num">4</span><div><h2>Abrí el PCI destinatario y revisá el aviso</h2><p>Aparece <strong>Incorporar el trabajo anterior a este PCI</strong>. Revisá y presioná <strong>Incorporar al borrador</strong>. En Técnica, el aviso aparece solo en <strong>1 · Constructor curricular</strong>.</p></div></div></div><figure class="fig "><img src="img/aviso-incorporar.jpg" alt="Aviso de incorporación con los botones Incorporar al borrador y Cancelar."><figcaption>Aviso de incorporación con los botones Incorporar al borrador y Cancelar.</figcaption></figure><div class="steps"><div class="step"><span class="num">5</span><div><h2>Controlá lo que quedó sin ubicar</h2><p>Desplegá <strong>Ver agrupamientos, conflictos y pendientes</strong>. Allí figura el trabajo que no tiene lugar en el mapa: Otros formatos y espacios que la orientación no tiene.</p></div></div></div><figure class="fig w80"><img src="img/aviso-resumen.jpg" alt="Resumen de la migración desplegado: cantidades incorporadas, en conflicto, pendientes y sin ubicación."><figcaption>Resumen de la migración desplegado: cantidades incorporadas, en conflicto, pendientes y sin ubicación.</figcaption></figure><figure class="fig w70"><img src="img/incorporado.jpg" alt="Si dice «Incorporación ya registrada», no la repitas."><figcaption>Si dice «Incorporación ya registrada», no la repitas.</figcaption></figure><div class="note warn"><h2>Importante</h2><p>El trabajo de <strong>Otros formatos</strong> no se ubica solo: recrealo como espacio institucional y asignale el contenido. Si algo no aparece, no lo borres del original. BA +15 no incorpora automáticamente el histórico; Técnica requiere definir la especialidad.</p></div>
+<footer class="foot"><img src="../assets/ministerio-footer.svg" alt="Ministerio de Educación · Buenos Aires Ciudad"><span class="meta">Actualización · diciembre 2026<br>5 / 10</span></footer>
+</section>
+<section class="sheet">
+<header class="brand"><img src="../assets/em-logo-header.svg" alt="Escuela de Maestros"><img src="../assets/secundaria-aprende-logo.svg" alt="Secundaria aprende"></header>
+<p class="kicker">03 / Construir el mapa</p><h1>Fase 1. Mapa de la oferta</h1>
+<p class="intro">Se define qué materias forman cada espacio y en qué momento de la trayectoria se cursan. El armado del horario es una etapa distinta.</p><figure class="fig "><img src="img/mapa-oferta.jpg" alt="Constructor curricular: bolsa de materias a la izquierda y Mapa completo con los niveles y cuatrimestres."><figcaption>Constructor curricular: bolsa de materias a la izquierda y Mapa completo con los niveles y cuatrimestres.</figcaption></figure><div class="steps"><div class="step"><span class="num">1</span><div><h2>Verificá el PCI abierto</h2><p>Revisá modelo, orientación o especialidad, turno y división en el encabezado.</p></div></div><div class="step"><span class="num">2</span><div><h2>Arrastrá las materias desde la bolsa</h2><p>Ubicá cada materia en su agrupamiento. Si el sistema indica que no es compatible, revisá la regla antes de moverla.</p></div></div></div><div class="models"><div class="model"><h2>Media <small>5 años · 10 cuatrimestres</small></h2><p>Las materias de un agrupamiento son las mismas en los dos cuatrimestres del año.</p></div><div class="model"><h2>Técnica <small>6 años · 12 cuatrimestres</small></h2><p>La especialidad define la estructura. Revisá integración y prácticas profesionalizantes.</p></div><div class="model"><h2>BA +15 <small>4 niveles · 8 cuatrimestres</small></h2><p>Mapa por nivel. Lo presencial y asincrónico se define en el horario.</p></div></div>
+<footer class="foot"><img src="../assets/ministerio-footer.svg" alt="Ministerio de Educación · Buenos Aires Ciudad"><span class="meta">Actualización · diciembre 2026<br>6 / 10</span></footer>
+</section>
+<section class="sheet">
+<header class="brand"><img src="../assets/em-logo-header.svg" alt="Escuela de Maestros"><img src="../assets/secundaria-aprende-logo.svg" alt="Secundaria aprende"></header>
+<p class="kicker">03 / Construir el mapa</p><h1>Validar e imprimir el Mapa de la Oferta</h1><div class="steps"><div class="step"><span class="num">3</span><div><h2>Validá y revisá el mapa</h2><p>Usá el control de validación. Corregí las observaciones antes de dar por terminada la composición.</p></div></div><div class="step"><span class="num">4</span><div><h2>Descargá el mapa en PDF</h2><p>En Mapa completo, presioná <strong>Imprimir Mapa de la Oferta</strong>. Se abre la vista de impresión; elegí <strong>Guardar como PDF</strong> como destino.</p></div></div></div><figure class="fig "><img src="img/imprimir-mapa-boton.jpg" alt="Barra del Mapa completo con el botón Imprimir Mapa de la Oferta."><figcaption>Barra del Mapa completo con el botón Imprimir Mapa de la Oferta.</figcaption></figure><figure class="fig w80"><img src="img/pdf-mapa.jpg" alt="Vista de impresión del Mapa de la Oferta, lista para guardar en PDF."><figcaption>Vista de impresión del Mapa de la Oferta, lista para guardar en PDF.</figcaption></figure><div class="note mint"><h2>Después</h2><p>Con el mapa validado, pasá a <strong>Ir a Fase 2</strong> o abrí <strong>2 · Desarrollo curricular</strong> desde la tarjeta del PCI.</p></div>
+<footer class="foot"><img src="../assets/ministerio-footer.svg" alt="Ministerio de Educación · Buenos Aires Ciudad"><span class="meta">Actualización · diciembre 2026<br>7 / 10</span></footer>
+</section>
+<section class="sheet">
+<header class="brand"><img src="../assets/em-logo-header.svg" alt="Escuela de Maestros"><img src="../assets/secundaria-aprende-logo.svg" alt="Secundaria aprende"></header>
+<p class="kicker">04 / Desarrollar y guardar</p><h1>Fase 2. Contenidos y planes</h1>
+<p class="intro">Se trabaja sobre los espacios definidos en el mapa. Se conservan los contenidos priorizados y el desarrollo propio de la escuela.</p><figure class="fig "><img src="img/desarrollo-areas.jpg" alt="Áreas heredadas de Fase 1, con el avance de desarrollo de cada una."><figcaption>Áreas heredadas de Fase 1, con el avance de desarrollo de cada una.</figcaption></figure><div class="steps"><div class="step"><span class="num">1</span><div><h2>Entrá al área y al espacio</h2><p>Elegí el agrupamiento. Filtrá la bolsa por nivel, materia o eje; arrastrá contenidos o usá <strong>Asignar seleccionados</strong>.</p></div></div></div><figure class="fig w70"><img src="img/area-espacios.jpg" alt="Área de Ciencias Sociales: bolsa de contenidos y espacios del área."><figcaption>Área de Ciencias Sociales: bolsa de contenidos y espacios del área.</figcaption></figure>
+<footer class="foot"><img src="../assets/ministerio-footer.svg" alt="Ministerio de Educación · Buenos Aires Ciudad"><span class="meta">Actualización · diciembre 2026<br>8 / 10</span></footer>
+</section>
+<section class="sheet">
+<header class="brand"><img src="../assets/em-logo-header.svg" alt="Escuela de Maestros"><img src="../assets/secundaria-aprende-logo.svg" alt="Secundaria aprende"></header>
+<p class="kicker">04 / Desarrollar y guardar</p><h1>Desarrollo y planes bimestrales</h1><div class="steps"><div class="step"><span class="num">2</span><div><h2>Completá el desarrollo</h2><p>Editá nombre, objetivos, contexto o práctica según el formato, y la sinopsis. Agregá contenidos propios si corresponde.</p></div></div><div class="step"><span class="num">3</span><div><h2>Abrí Planes bimestrales</h2><p>Hay 4 planes por espacio anual y 2 por espacio cuatrimestral. Cada plan se abre y se imprime por separado.</p></div></div></div><figure class="fig w80"><img src="img/planes.jpg" alt="Planes bimestrales de un espacio cuatrimestral: Plan 1 y Plan 2."><figcaption>Planes bimestrales de un espacio cuatrimestral: Plan 1 y Plan 2.</figcaption></figure><div class="duo t"><figure class="fig "><img src="img/plan-editor.jpg" alt="Editor del plan: nombre, sinopsis, cobertura y contenidos."><figcaption>Editor del plan: nombre, sinopsis, cobertura y contenidos.</figcaption></figure><div><div class="steps"><div class="step"><span class="num">4</span><div><h2>Seleccioná los contenidos del plan</h2><p>Marcá los contenidos que se trabajan en ese bimestre. La cobertura muestra cuánto del espacio queda abordado.</p></div></div></div><div class="note "><h2>¿Trasladar un contenido a otro agrupamiento?</h2><p>Primero asignalo al destino compatible y verificá que aparezca allí y en los planes; recién entonces retiralo del origen.</p></div></div></div>
+<footer class="foot"><img src="../assets/ministerio-footer.svg" alt="Ministerio de Educación · Buenos Aires Ciudad"><span class="meta">Actualización · diciembre 2026<br>9 / 10</span></footer>
+</section>
+<section class="sheet">
+<header class="brand"><img src="../assets/em-logo-header.svg" alt="Escuela de Maestros"><img src="../assets/secundaria-aprende-logo.svg" alt="Secundaria aprende"></header>
+<p class="kicker">04 / Desarrollar y guardar</p><h1>Revisar y confirmar el guardado</h1><div class="steps"><div class="step"><span class="num">5</span><div><h2>Revisá la cobertura</h2><p>Usá <strong>Matriz completa</strong>, <strong>Panel de cobertura curricular</strong> y <strong>Tabla de control de contenidos</strong>.</p></div></div></div><figure class="fig w60"><img src="img/desarrollo-botones.jpg" alt="Herramientas de revisión de la Fase 2."><figcaption>Herramientas de revisión de la Fase 2.</figcaption></figure><div class="steps"><div class="step"><span class="num">6</span><div><h2>Confirmá el guardado</h2><p>El encabezado indica el estado. Si aparece <strong>Guardar cambios</strong> o <strong>Reintentar guardado</strong>, usalo. Un borrador guardado solo en el navegador aún no está confirmado en línea.</p></div></div></div><figure class="fig w50"><img src="img/guardado.jpg" alt="Encabezado del PCI: «Conectado · los cambios se guardan en línea»."><figcaption>Encabezado del PCI: «Conectado · los cambios se guardan en línea».</figcaption></figure><div class="note warn"><h2>Dos personas trabajando a la vez</h2><p>Si guardan áreas distintas, no hay interferencia. Si guardan la misma área al mismo tiempo, aparece <strong>Cambios simultáneos detectados</strong>: el borrador abierto no se borra y el sistema conserva un resguardo de la versión en conflicto. Revisá ambas antes de volver a guardar.</p></div><div class="note mint"><h2>Antes de cerrar: volvé a abrir el mismo PCI</h2><p>Verificá materias, contenidos, objetivos y planes. Si hay un error, no borres la copia anterior ni los datos del navegador.</p></div>
+<footer class="foot"><img src="../assets/ministerio-footer.svg" alt="Ministerio de Educación · Buenos Aires Ciudad"><span class="meta">Actualización · diciembre 2026<br>10 / 10</span></footer>
+</section>
+</body>
+</html>
