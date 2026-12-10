@@ -31,7 +31,7 @@ test('éxito: solo número de escuela, OK y conteos; técnica pendiente; vacías
 test('falla: categoría genérica, sin reenviar nombres, objetivos ni contenidos', async () => {
   const r = correr({ PCI_VALIDACION_MUTAR: 'tests/fixtures/mutaciones/quitar-un-destino.mjs' });
   assert.equal(r.status, 1);
-  assert.match(r.stdout, /escuela 1999: conservación FALLA\(agrupamiento-sin-destino\)/);
+  assert.match(r.stdout, /escuela 1999: conservación FALLA\(agrupamiento-sin-destino · AssertionError en validar-conservacion-real\.mjs:\d+/);
   const { legado } = await import(resolve('tests/fixtures/legado-duplicado-mismo-nivel.mjs'));
   for (const t of textos(legado)) assert.ok(!(r.stdout + r.stderr).includes(t), 'no se publica: ' + t);
   assert.ok(!(r.stdout + r.stderr).includes('secreto'));
