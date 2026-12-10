@@ -119,6 +119,23 @@ try {
     await page.locator('#v2MigrationAccept').waitFor({ state: 'visible', timeout: 30000 });
     await page.locator('#v2MigrationAccept').click();
     await esperar(1);
+    // 2b · PDF del Mapa de la Oferta (vista «1 · Constructor curricular»): completo y sin hojas en blanco.
+    if (PCI === PCIS[0]) {
+      await page.goto(`${origin}/pci-orientaciones.html?school=${SCHOOL.school_id}&pci=${PCI.pci_id}&view=oferta`);
+      await listo();
+      await page.locator('#offer [data-map-print]').first().click();
+      await page.locator('#mapPrintModal.open').waitFor({ timeout: 15000 });
+      const alto = await page.evaluate(() => document.querySelector('#mapPrintPreview .map-print-sheet').getBoundingClientRect().height);
+      await page.evaluate(() => document.body.classList.add('print-map-mode'));
+      await page.emulateMedia({ media: 'print' });
+      const pdf = await page.pdf({ format: 'A4', landscape: true, printBackground: true, ...(process.env.PCI_PDF_DIR ? { path: `${process.env.PCI_PDF_DIR}/mapa-${SCHOOL.school_id}.pdf` } : {}) });
+      await page.emulateMedia({ media: 'screen' });
+      await page.evaluate(() => { document.body.classList.remove('print-map-mode'); document.querySelector('#mapPrintModal')?.classList.remove('open'); });
+      const hojas = (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length;
+      const esperadas = Math.max(1, Math.ceil(alto * 0.68 / 717));
+      assert.ok(hojas >= 1 && hojas <= esperadas, `pdf-mapa: ${hojas} hojas para un mapa que ocupa ${esperadas}`);
+      informe.pdfMapa = { hojas, esperadas, bytes: pdf.length };
+    }
     const m1 = doc();
     const r = { orientacion: PCI.orientation_id, activa: unidad.document.v2.active, revisionTrasIncorporar: unidad.revision };
     // 3 · Correspondencia uno a uno con original íntegro y procedencia exacta de cada selección.

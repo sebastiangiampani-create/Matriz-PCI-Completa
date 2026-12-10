@@ -468,3 +468,11 @@ El validador entraba con `view=desarrollo`, donde `#offer` está oculto (`displa
 - Control de altas (`PCI_RELEASE_ENFORCED`): en este código queda activo salvo que el secreto valga `0`.
 - Activo: solo las escuelas habilitadas como piloto desde el panel general, y sin cambios en su trabajo anterior desde la revisión, pueden crear PCI.
 - En cualquier caso, crear PCI sigue reservado a la conducción (clave DIR) y a la administración.
+
+## Bloque 12 · PDF del Mapa de la Oferta
+
+- Botón «Imprimir Mapa de la Oferta» en «1 · Constructor curricular» → vista previa → Imprimir / Guardar como PDF.
+- Verificado en Media (Oxford, Ciencias Sociales y Humanidades) y en Técnica (Computación, sintético): mapa completo en A4 apaisado, con título, niveles, cuatrimestres y todas las filas.
+- **Defecto corregido:** el PDF agregaba 2 hojas en blanco al final. El resto de la página quedaba solo invisible y seguía ocupando lugar. Se agregó en `runtime-v2.js` una regla exclusivamente de impresión del mapa (`body.print-map-mode`), que no cambia la pantalla ni toca vendor. Ahora se imprime 1 hoja.
+- Regresión: `validar-navegador-real` genera el PDF del mapa en cada recorrido y exige que no sobren hojas (`pdf-mapa`). Así también lo verifica el barrido de escuelas reales.
+- BA +15 no se verificó en esta etapa.

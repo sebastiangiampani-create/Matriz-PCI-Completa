@@ -344,6 +344,9 @@
       #v38modal .v38-pick p,#v38modal .v38-pick small,#v38modal .v38-top-actions>div{overflow-wrap:anywhere}
       #v38modal .v38-field input,#v38modal .v38-field textarea{min-width:0;max-width:100%}
       .screen>.back,#v2MigrationNotice button,#v2MigrationNotice summary{scroll-margin-top:calc(var(--pci-v2-header-height,68px) + 80px)!important}
+      /* PDF del Mapa de la Oferta: el resto de la página sólo estaba oculto (visibility) y seguía
+         ocupando lugar, lo que agregaba hojas en blanco. Solo afecta la impresión de ese mapa. */
+      @media print{body.print-map-mode>*:not(#mapPrintModal){display:none!important}html:has(body.print-map-mode),body.print-map-mode{height:auto!important;min-height:0!important;overflow:visible!important}}
       /* En escritorio, la navegación conserva su espacio y no flota encima
          de los títulos cuando Gestión desplaza la página hasta un módulo. */
       @media(min-width:761px){#pciGlobalDock{position:static;top:auto}}
