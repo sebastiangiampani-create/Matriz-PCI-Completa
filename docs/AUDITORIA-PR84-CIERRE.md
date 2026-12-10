@@ -204,12 +204,13 @@ Las 5 omitidas son la auditoría cruzada, que necesita `AUDITORIA_RAIZ` y se eje
 
 ### 2. PCI duplicados
 
-- **Edge Function:** responde 409 `PCI_DUPLICADO` si ya existe un PCI no archivado con igual modalidad, orientación o especialidad (sin mayúsculas) y turno. Lo hace antes del alta y también si la base rechaza un alta simultánea.
-- **Migración preparada y NO aplicada:** `supabase/migrations/20261209233000_pci_unico_vigente_v1.sql`. Crea un índice único parcial (`school_id, model, orientation_id, shift_id` con `status <> 'archivado'`) y aborta si existieran duplicados. Consulta de solo lectura en producción: **0 duplicados**.
-- **Portada:** usa el mismo criterio que el servidor.
+- **Criterio (ajustado a pedido):** una escuela puede tener varios PCI de la misma orientación y turno cuando son divisiones o comisiones con propuestas distintas (por ejemplo, 1A y 1B Economía). Lo que los distingue es el nombre del PCI.
+- **Edge Function:** responde 409 `PCI_DUPLICADO` solo si ya existe un PCI no archivado con igual modalidad, orientación o especialidad, turno **y nombre** (sin distinguir mayúsculas ni espacios). Lo hace antes del alta y también si la base rechaza un alta simultánea.
+- **Migración preparada y NO aplicada:** `supabase/migrations/20261209233000_pci_unico_vigente_v1.sql`. Crea un índice único parcial (`school_id, model, orientation_id, shift_id` y el nombre normalizado, con `status <> 'archivado'`) y aborta si existieran duplicados. Consulta de solo lectura en producción con esa clave: **0 duplicados**.
+- **Portada:** usa el mismo criterio que el servidor. Un nombre repetido se bloquea. Un segundo PCI de la misma orientación y turno con otro nombre pide confirmación: "¿Crear otro PCI para otra división o comisión…?".
 - **Pruebas:**
   - `pci-duplicados.test.mjs` (2).
-  - En el navegador (`pci-nueva-escuela`): una sesión DIR con la lista desactualizada intenta el mismo PCI que otra acaba de crear. El servidor lo rechaza, no se crea un segundo PCI y la sesión no se mueve. Con la lista al día, el formulario lo impide sin llamar al servidor.
+  - En el navegador (`pci-nueva-escuela`): una sesión DIR con la lista desactualizada intenta el mismo PCI que otra acaba de crear. El servidor lo rechaza, no se crea un segundo PCI y la sesión no se mueve. Con la lista al día, el formulario lo impide sin llamar al servidor. Con otro nombre ("… · 1B"), si no se confirma no se crea nada, y si se confirma queda un segundo PCI independiente.
 
 ### 3. Validación con datos reales en copia aislada (incluido Oxford)
 

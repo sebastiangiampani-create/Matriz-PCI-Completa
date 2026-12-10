@@ -13,7 +13,8 @@ test('Edge Function: rechaza duplicados vigentes antes de crear y ante altas sim
   assert.ok(alta.length > 0);
   assert.match(alta, /listPcisForLinks\(sid\)/, 'consulta los PCI de la escuela');
   assert.match(alta, /status!=='archivado'/, 'los archivados no cuentan');
-  assert.match(alta, /x\.model==='tecnica'\?clean\(x\.specialty_name\|\|'',150\)\.toLowerCase\(\)/, 'especialidad sin mayúsculas');
+  assert.match(alta, /const normal=x=>clean\(String\(x\|\|''\),150\)\.toLowerCase\(\)/, 'especialidad y nombre normalizados');
+  assert.match(alta, /x\.shift_id,normal\(x\.title\)\]/, 'el nombre distingue divisiones (1A, 1B)');
   assert.match(alta, /code:'PCI_DUPLICADO'/);
   assert.match(alta, /,409\)/, 'responde 409');
   assert.match(alta, /23505/, 'la violación del índice único también se informa como duplicado');
@@ -24,7 +25,8 @@ test('Migración: índice único parcial, con verificación previa y sin modific
   const nombre = readdirSync(new URL('../supabase/migrations/', import.meta.url)).find(f => f.endsWith('_pci_unico_vigente_v1.sql'));
   assert.ok(nombre, 'migración preparada');
   const sql = readFileSync(new URL('../supabase/migrations/' + nombre, import.meta.url), 'utf8');
-  assert.match(sql, /CREATE UNIQUE INDEX IF NOT EXISTS pcis_unico_vigente_v1\s+ON pci_workspace\.pcis \(school_id, model, orientation_id, shift_id\)\s+WHERE status <> 'archivado'/);
+  assert.ok(sql.includes("ON pci_workspace.pcis (school_id, model, orientation_id, shift_id, (lower(regexp_replace(btrim(title), '\\s+', ' ', 'g'))))"), 'incluye el nombre normalizado');
+  assert.match(sql, /WHERE status <> 'archivado';/);
   assert.match(sql, /RAISE EXCEPTION 'Hay PCI duplicados vigentes/, 'aborta si existieran duplicados');
   assert.doesNotMatch(sql, /\b(DELETE|UPDATE|DROP|TRUNCATE|ALTER TABLE)\b/i, 'no modifica ni borra datos');
   assert.match(sql, /NO APLICAR sin autorización/);

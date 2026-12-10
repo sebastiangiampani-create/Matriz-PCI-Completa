@@ -209,11 +209,16 @@ export function montarEscuela({contexto,escuelas=[],pcis=[],vinculos=null,client
       if(model==='tecnica'?!specialtyName:!ORIENTATIONS.some(item=>item.id===orientationId))
         throw Error('Seleccioná una orientación o especialidad del catálogo.');
       if(title.length<3||title.length>150)throw Error('Ingresá un nombre de entre 3 y 150 caracteres para identificar el PCI.');
-      // Mismo criterio que el servidor: no archivados; especialidad sin mayúsculas ni espacios extremos.
-      const especialidad=x=>String(x||'').trim().toLowerCase();
-      if(lista.some(p=>p.status!=='archivado'&&p.model===model&&p.shift_id===shiftId&&
-        (model==='tecnica'?especialidad(p.specialty_name)===especialidad(specialtyName):p.orientation_id===orientationId)))
-        throw Error('Esta orientación o especialidad ya tiene un PCI en ese turno. Abrí el existente.');
+      // Mismo criterio que el servidor: no archivados; se distinguen por el nombre del PCI
+      // (por ejemplo, la división: 1A, 1B). Un nombre repetido se bloquea; un segundo PCI
+      // de la misma orientación y turno con otro nombre requiere confirmación.
+      const normal=x=>String(x||'').trim().toLowerCase().replace(/\s+/g,' ');
+      const mismos=lista.filter(p=>p.status!=='archivado'&&p.model===model&&p.shift_id===shiftId&&
+        (model==='tecnica'?normal(p.specialty_name)===normal(specialtyName):p.orientation_id===orientationId));
+      if(mismos.some(p=>normal(p.title)===normal(title)))
+        throw Error('Ya existe un PCI con ese nombre para esta orientación y turno. Abrí el existente o usá otro nombre (por ejemplo, la división).');
+      if(mismos.length&&!confirm('Ya existe un PCI de esta orientación en este turno ('+mismos.map(p=>p.title).join(', ')+
+        '). ¿Crear otro PCI para otra división o comisión con el nombre «'+title+'»?'))return;
       setBusy(true);message('');status('Creando PCI…');
       const created=await cliente.crearPci(schoolId,{
         model,orientation_id:orientationId,specialty_name:specialtyName,shift_id:shiftId,title

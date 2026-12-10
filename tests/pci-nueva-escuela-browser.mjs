@@ -57,11 +57,12 @@ async function mockRoute(route){
  if(action==='create-school-pci'){
    if(role!=='school_admin'||!habilitada)return fulfill(route,{error:'Alta no autorizada'},403);
    // Mismo contrato que pci-multipci: un PCI vigente por modalidad, orientación y turno.
-   const clave=x=>[x.model,x.model==='tecnica'?String(x.specialty_name||'').trim().toLowerCase():x.orientation_id,x.shift_id].join('|');
+   const normal=x=>String(x||'').trim().toLowerCase().replace(/\s+/g,' ');
+   const clave=x=>[x.model,x.model==='tecnica'?normal(x.specialty_name):x.orientation_id,x.shift_id,normal(x.title)].join('|');
    if(pcis.some(x=>x.status!=='archivado'&&clave(x)===clave(b))){duplicadosRechazados++;
-     return fulfill(route,{error:'Ya existe un PCI para esa modalidad, orientación y turno. Abrí el existente para continuar el trabajo.',code:'PCI_DUPLICADO'},409);}
+     return fulfill(route,{error:'Ya existe un PCI con ese nombre para esa modalidad, orientación y turno. Abrí el existente o usá otro nombre (por ejemplo, la división).',code:'PCI_DUPLICADO'},409);}
    created++;lastCreate=structuredClone(b);
-   const p={pci_id:created===1?pciId:'10000000-0000-4000-8000-000000001236',
+   const p={pci_id:created===1?pciId:created===2?'10000000-0000-4000-8000-000000001236':'10000000-0000-4000-8000-00000000123'+(5+created),
      school_id:schoolId,model:b.model,orientation_id:b.orientation_id,shift_id:b.shift_id,
      title:b.title,specialty_name:b.specialty_name||null,status:'borrador',process_id:'process'+created,
      legacy_sha256:'a'.repeat(64),legacy_state:structuredClone(oldData)};
@@ -177,9 +178,24 @@ try{
  await dir2.selectOption('#orientation','comunicacion');
  await dir2.selectOption('#pciShift','tarde');
  await dir2.locator('#formCreatePci button[type="submit"]').click();
- await dir2.waitForFunction(()=>/ya tiene un PCI en ese turno/.test(document.body.innerText),null,{timeout:15000});
+ await dir2.waitForFunction(()=>/Ya existe un PCI con ese nombre/.test(document.body.innerText),null,{timeout:15000});
  assert.equal(duplicadosRechazados,1,'Con la lista al día no llega al servidor');
  assert.equal(created,2);
+ // Divisiones distintas del mismo turno (1A / 1B): otro nombre, con confirmación explícita.
+ const titulo=await dir2.locator('#pciTitleInput').inputValue();
+ await dir2.fill('#pciTitleInput',titulo+' · 1B');
+ let aviso='';
+ dir2.once('dialog',d=>{aviso=d.message();d.dismiss();});
+ await dir2.locator('#formCreatePci button[type="submit"]').click();
+ await dir2.waitForTimeout(800);
+ assert.match(aviso,/Ya existe un PCI de esta orientación en este turno.*otra división/s,'Se pide confirmación');
+ assert.equal(created,2,'Si no se confirma, no se crea');
+ dir2.once('dialog',d=>d.accept());
+ await dir2.locator('#formCreatePci button[type="submit"]').click();
+ await dir2.waitForURL(u=>u.searchParams.has('pci'),{timeout:20000});
+ assert.equal(created,3,'Con confirmación se crea el PCI de la otra división');
+ assert.equal(lastCreate.title,titulo+' · 1B');
+ assert.deepEqual(pcis.filter(p=>p.orientation_id==='comunicacion'&&p.shift_id==='tarde').map(p=>p.title),[titulo,titulo+' · 1B'],'Dos divisiones, dos PCI independientes');
  assert.equal(pcis[0].pci_id,pciId);
  assert.equal(JSON.stringify(oldData),originalSnapshot);
  assert.equal(saveLegacy,0);

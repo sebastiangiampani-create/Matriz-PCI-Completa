@@ -401,13 +401,15 @@ Deno.serve(async req=>{
    const specialty=model==='tecnica'?clean(body.specialty_name,150):null;
    if(model==='tecnica'&&(!specialty||specialty.length<3))return err('Seleccioná una especialidad.');
    if(model!=='tecnica'&&!/^[a-z][a-z0-9_]{2,79}$/.test(orientation))return err('Orientación inválida.');
-   // Un PCI por escuela, modalidad, orientación (o especialidad técnica) y turno,
-   // entre los no archivados: evita repartir el trabajo entre dos PCI iguales.
+   // Entre los no archivados, no se admite otro PCI con igual modalidad, orientación
+   // (o especialidad técnica), turno y nombre: evita repartir el trabajo entre dos PCI
+   // iguales creados por error. Sí se admiten divisiones distintas (1A, 1B) con otro nombre.
    // El índice único pcis_unico_vigente_v1 cubre además las altas simultáneas.
-   const clave=x=>[x.model,x.model==='tecnica'?clean(x.specialty_name||'',150).toLowerCase():String(x.orientation_id||''),x.shift_id].join('|');
-   const nueva=clave({model,orientation_id:orientation,specialty_name:specialty,shift_id:shift});
+   const normal=x=>clean(String(x||''),150).toLowerCase().replace(/\s+/g,' ');
+   const clave=x=>[x.model,x.model==='tecnica'?normal(x.specialty_name):String(x.orientation_id||''),x.shift_id,normal(x.title)].join('|');
+   const nueva=clave({model,orientation_id:orientation,specialty_name:specialty,shift_id:shift,title});
    const existente=(await listPcisForLinks(sid)).find(x=>x.status!=='archivado'&&clave(x)===nueva);
-   if(existente)return json({error:'Ya existe un PCI para esa modalidad, orientación y turno. Abrí el existente para continuar el trabajo.',
+   if(existente)return json({error:'Ya existe un PCI con ese nombre para esa modalidad, orientación y turno. Abrí el existente o usá otro nombre (por ejemplo, la división).',
      code:'PCI_DUPLICADO',pci_id:existente.pci_id},409);
    let newPci;
    try{
@@ -416,7 +418,7 @@ Deno.serve(async req=>{
      p_model:model,p_shift_id:shift,p_specialty_name:specialty});
    }catch(error){
     if(/\(23505\)/.test(String(error?.message||'')))
-     return json({error:'Ya existe un PCI para esa modalidad, orientación y turno. Abrí el existente para continuar el trabajo.',code:'PCI_DUPLICADO'},409);
+     return json({error:'Ya existe un PCI con ese nombre para esa modalidad, orientación y turno. Abrí el existente o usá otro nombre (por ejemplo, la división).',code:'PCI_DUPLICADO'},409);
     throw error;
    }
    return json(newPci,201);
