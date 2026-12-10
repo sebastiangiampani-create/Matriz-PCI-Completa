@@ -135,6 +135,9 @@ try {
       const esperadas = Math.max(1, Math.ceil(alto * 0.68 / 717));
       assert.ok(hojas >= 1 && hojas <= esperadas, `pdf-mapa: ${hojas} hojas para un mapa que ocupa ${esperadas}`);
       informe.pdfMapa = { hojas, esperadas, bytes: pdf.length };
+      // Volver a la vista del recorrido: la recarga final se compara en la misma vista que usa la escuela.
+      await page.goto(`${origin}/pci-orientaciones.html?school=${SCHOOL.school_id}&pci=${PCI.pci_id}&view=${vista}`);
+      await listo();
     }
     const m1 = doc();
     const r = { orientacion: PCI.orientation_id, activa: unidad.document.v2.active, revisionTrasIncorporar: unidad.revision };
