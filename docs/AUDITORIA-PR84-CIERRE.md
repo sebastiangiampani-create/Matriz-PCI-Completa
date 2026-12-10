@@ -279,4 +279,5 @@ Sin fusión, sin despliegue, sin migraciones aplicadas, sin escrituras en produc
 
 **Límites declarados:**
 - El catálogo de cada orientación en el navegador es el del motor real. El validador de conservación usa el catálogo de referencia completo, el mismo que valida la tabla publicada.
+- La comparación tras recargar ignora contenedores vacíos (`{}`, `[]`) que el motor inicializa al abrir, como `institutional.students`. No son contenido: cualquier dato distinto hace fallar la prueba.
 - PostgreSQL local (16, sin la configuración regional de producción) no reproduce todas las conversiones de mayúsculas y espacios. Por eso la equivalencia carácter por carácter se verificó contra producción, en solo lectura. La migración sigue sin aplicar.

@@ -184,12 +184,16 @@ try {
     await page.reload(); await listo(); await page.waitForTimeout(2000);
     assert.equal(unidad.revision, revAntes, 'reabrir no escribe');
     assert.equal(canon(unidad.document), docAntes);
-    const restaurado = await page.evaluate(() => PCIAplicacionV2.snapshot());
-    if (canon(restaurado) !== canon(unidad.document.v2)) {
+    // El motor puede inicializar contenedores vacíos ({} o []) después de abrir (p. ej. institutional.students):
+    // no son contenido. Se comparan ambos lados sin contenedores vacíos; cualquier dato distinto falla.
+    const podar = v => Array.isArray(v) ? v.map(podar) : v && typeof v === 'object'
+      ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, podar(x)]).filter(([, x]) => !(x && typeof x === 'object' && !Object.keys(x).length))) : v;
+    const restaurado = podar(await page.evaluate(() => PCIAplicacionV2.snapshot())), guardado = podar(unidad.document.v2);
+    if (canon(restaurado) !== canon(guardado)) {
       const dif = [], walk = (x, y, ruta) => { if (canon(x) === canon(y) || dif.length > 10) return;
         if (x && y && typeof x === 'object' && typeof y === 'object') for (const k of new Set([...Object.keys(x), ...Object.keys(y)])) walk(x[k], y[k], ruta + '.' + k);
         else dif.push(ruta + ': ' + JSON.stringify(x)?.slice(0, 120) + ' ≠ ' + JSON.stringify(y)?.slice(0, 120)); };
-      walk(restaurado, unidad.document.v2, 'estado');
+      walk(restaurado, guardado, 'estado');
       assert.fail('el estado restaurado tras recargar difiere del guardado: ' + dif.join(' | '));
     }
     r.restauracionCompleta = true; r.revisionFinal = unidad.revision;
