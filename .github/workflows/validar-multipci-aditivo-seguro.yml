@@ -263,6 +263,7 @@ jobs:
           node tests/browser-smoke-v2.mjs
           node scripts/validar-navegador-real.mjs tests/fixtures/legado-duplicado-mismo-nivel.mjs
           node scripts/validar-navegador-real.mjs tests/fixtures/legado-gemelos-identicos.mjs
+          node scripts/validar-navegador-real.mjs tests/fixtures/legado-tecnica-sintetico.mjs
       - name: Conservar captura del recorrido
         if: always()
         uses: actions/upload-artifact@v4

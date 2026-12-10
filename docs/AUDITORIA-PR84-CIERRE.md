@@ -288,3 +288,6 @@ Sin fusión, sin despliegue, sin migraciones aplicadas, sin escrituras en produc
 - H8: dos altas iniciales distintas podían superar simultáneamente la comprobación previa. La nueva RPC serializa por oferta, comprueba la confirmación y reutiliza la RPC de alta existente sin cambiar su firma.
 - La migración preparada, **NO APLICADA**, incluye las dos rutinas SECURITY INVOKER, de ejecución exclusiva por service_role, sin modificar permisos anteriores.
 - Regresiones incorporadas al arnés Edge y al cliente. Pendiente certificar SQL aislado y CI; no se da todavía por cerrado.
+
+- H5: se alineó también la limpieza de entrada, sin truncar títulos ni eliminar U+FEFF por el trim general de JS; el límite de longitud rechaza, no transforma.
+- H6/H7/H10: los validadores distinguen los vacíos por la misma función del motor, no admiten destinos huérfanos, exigen campos íntegros de planes y verifican selecciones efectivamente asignadas. Se añade el modo Técnica con especialidad explícita, sin aplicar equivalencias de Media. Regresión sintética, no una escuela real.

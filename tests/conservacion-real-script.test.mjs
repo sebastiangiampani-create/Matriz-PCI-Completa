@@ -53,3 +53,18 @@ test('validar-conservacion-real: exige el original íntegro y rechaza destinos s
     assert.match(huerfano.stderr, /cada destino histórico corresponde a un único agrupamiento original/);
   }
 });
+
+test('un destino sin grupoOriginal no puede ocultarse del inventario', () => {
+  const r = correr('legado-duplicado-mismo-nivel.mjs','destino-sin-grupo-original');
+  assert.notEqual(r.status,0);
+  assert.match(r.stderr,/cada destino histórico corresponde a un único agrupamiento original/);
+});
+test('Técnica usa su catálogo propio, sin reutilizar el contrato de Media', () => {
+  const r = correr('legado-tecnica-sintetico.mjs');
+  assert.equal(r.status,0,r.stderr);
+  const informe = JSON.parse(r.stdout.slice(0,r.stdout.lastIndexOf('CONSERVACIÓN')).trim());
+  assert.equal(informe.escuelas.length,1);
+  assert.equal(informe.escuelas[0].modalidad,'tecnica');
+  assert.equal(informe.escuelas[0].rehomologacion,null);
+  assert.equal(informe.escuelas[0].migrados + informe.escuelas[0].conservadosSinUbicar,2);
+});

@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { problemasProcedenciaPlan as p } from '../scripts/lib/procedencia-planes.mjs';
+import { problemasProcedenciaPlan as p, problemasCamposPlan } from '../scripts/lib/procedencia-planes.mjs';
 
 const plan = ids => ({ number: 1, contentIds: ids });
 test('misma selección o representada por su destino exacto: sin problemas', () => {
@@ -28,4 +28,14 @@ test('ambos validadores usan la verificación exacta y ya no aceptan por cantida
     assert.match(t, /problemasProcedenciaPlan\(\{ planOriginal: pl, planV2: pv/, f);
     assert.doesNotMatch(t, /contentIds\.length >=/, f);
   }
+});
+
+test('un destino que solo existe en metadata no acredita una selección; una parte asignada conserva su origen', () => {
+  assert.deepEqual(p({planOriginal:plan(['c1']),planV2:plan(['v9']),origenesContenido:{v9:['c1']},contenidosAsignados:[]}), ['falta la selección histórica c1','selección ajena v9']);
+  assert.deepEqual(p({planOriginal:plan(['c1']),planV2:plan(['parte']),contenidosAsignados:['parte'],partes:[{id:'parte',matrixId:'c1'}]}),[]);
+});
+test('no basta con conservar objetivos: la pérdida de una etapa o síntesis falla', () => {
+  const original={number:1,contentIds:['c1'],objectives:'o',synopsis:'s',stages:{inicio:{texto:'t'}}};
+  assert.deepEqual(problemasCamposPlan(original,{...original,contentIds:['v1'],extra:true}),[]);
+  assert.deepEqual(problemasCamposPlan(original,{...original,synopsis:'',stages:{inicio:{}}}),['synopsis','stages.inicio.texto']);
 });

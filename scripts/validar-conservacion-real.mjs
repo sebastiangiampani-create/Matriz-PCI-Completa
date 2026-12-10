@@ -19,12 +19,12 @@ import { pathToFileURL } from 'node:url';
 import { createHash } from 'node:crypto';
 
 const RAIZ = new URL('../', import.meta.url);
-const { problemasProcedenciaPlan } = await import(new URL('scripts/lib/procedencia-planes.mjs', RAIZ));
+const { problemasProcedenciaPlan, problemasCamposPlan } = await import(new URL('scripts/lib/procedencia-planes.mjs', RAIZ));
 const { loadMatrixContents, loadV2Fg } = await import(new URL('src/integracion-curricular/catalogos.js', RAIZ));
 const { mappingKey } = await import(new URL('src/integracion-curricular/homologaciones.js', RAIZ));
 const eq = await import(new URL('src/homologacion/equivalencias.mjs', RAIZ));
 const { prepararContratoEquivalencias, cargarContratoEquivalenciasFg, filtrarContratoPorMotor } = await import(new URL('src/migracion/contrato-equivalencias-v2.mjs', RAIZ));
-const { migrarLegadoFgAV2, materiasMotorMedia } = await import(new URL('src/migracion/legado-fg-a-v2.mjs', RAIZ));
+const { migrarLegadoFgAV2, materiasMotorMedia, agrupamientoVacio } = await import(new URL('src/migracion/legado-fg-a-v2.mjs', RAIZ));
 const { aplicarMigracionEnEstadoV2 } = await import(new URL('src/migracion/aplicar-en-v2.mjs', RAIZ));
 const { prepararRehomologacion, aplicarRehomologacion, revertirRehomologacion, canon } = await import(new URL('src/migracion/rehomologacion-v2.mjs', RAIZ));
 const { seleccionesHistoricas, combinarSeleccion } = await import(new URL('src/aplicacion-v2/planes-historicos.mjs', RAIZ));
@@ -41,6 +41,8 @@ const tablaHuella = createHash('sha256').update(readFileSync(new URL('data/homol
 const ORIENTACIONES = ['Ciencias Sociales y Humanidades', 'Economía y Administración', 'Ciencias Naturales'];
 const FECHA = '2026-12-09T18:00:00.000Z';
 const texto = v => typeof v === 'string' ? v.trim() : '';
+const { findSpecialty } = await import(new URL('src/tecnica/pautas-pci-20261005.mjs', RAIZ));
+const { loadTechnicalV2Profile } = await import(new URL('src/v2-familia/catalogos-modalidad.mjs', RAIZ));
 
 /** Contrato vigente: mismo cargador que la aplicación (tabla publicada y ámbitos), filtrado por el motor. */
 const contratoPublicado = async legado => filtrarContratoPorMotor(
@@ -58,18 +60,20 @@ async function contratoSimulado(legado) {
   return filtrarContratoPorMotor({ ...simulado, historicosAmbito: vigente.historicosAmbito, decisionesAmbito: vigente.decisionesAmbito }, v2FgRows);
 }
 
-async function validar(legado, orientacion) {
+async function validar(legado, orientacion, perfilTecnico = null) {
   const original = canon(legado);
-  const r = { orientacion, grupos: 0, vaciosOmitidos: 0, migrados: 0, conservadosSinUbicar: 0, items: 0, itemsRepresentados: 0, itemsPendientes: 0, itemsOtroAnio: 0,
+  const r = { orientacion, modalidad: perfilTecnico ? 'tecnica' : 'media', grupos: 0, vaciosOmitidos: 0, migrados: 0, conservadosSinUbicar: 0, items: 0, itemsRepresentados: 0, itemsPendientes: 0, itemsOtroAnio: 0,
     propios: 0, planes: 0, selecciones: 0, idsDuplicados: [], idsFueraDeCatalogo: 0, rehomologacion: null };
-  const migrar = extra => migrarLegadoFgAV2({ legacyState: { profile: 'comun', ...structuredClone(legado) }, matrixRows, v2FgRows,
-    model: { model: 'media', subjects }, orientationId: orientacion, ...extra });
-  const contrato = await contratoPublicado(legado);
-  r.contratoVigente = { aprobadas: Object.keys(contrato.approvedMappings).length, decisionesAmbito: Object.keys(contrato.decisionesAmbito || {}).length };
+  const migrar = extra => migrarLegadoFgAV2({ legacyState: { profile: 'comun', ...structuredClone(legado) }, matrixRows,
+    v2FgRows: perfilTecnico ? perfilTecnico.contents.fg : v2FgRows,
+    model: { model: perfilTecnico ? 'tecnica' : 'media', subjects: perfilTecnico ? perfilTecnico.subjects : subjects }, orientationId: orientacion, ...extra });
+  const contrato = perfilTecnico ? {} : await contratoPublicado(legado);
+  r.contratoVigente = { aprobadas: Object.keys(contrato.approvedMappings || {}).length, decisionesAmbito: Object.keys(contrato.decisionesAmbito || {}).length,
+    ambito: perfilTecnico ? 'Técnica (sin contrato de Media)' : 'Media' };
   const p = migrar(contrato);
   if (MUTAR) MUTAR(p);
   const v2 = Object.entries(p.groups);
-  const usadosBloqueados = new Set();
+  const usadosBloqueados = new Set(), usadosVacios = new Set();
   const usados = new Set(); // correspondencia uno a uno: un destino V2 no puede justificar dos agrupamientos
   const vistos = new Map(), catalogo = new Set(matrixRows.map(x => x.id));
 
@@ -79,14 +83,14 @@ async function validar(legado, orientacion) {
     const items = g.items || [], propios = g.customItems || [], planes = g.plansBimestrales || [];
     r.items += items.length; r.propios += propios.length; r.planes += planes.length;
     r.idsFueraDeCatalogo += items.filter(id => !catalogo.has(id)).length;
-    const conTrabajo = items.length || propios.length || planes.some(pl => (pl.contentIds || []).length || texto(pl.objectives) || texto(pl.synopsis)) ||
-      texto(g.objective) || texto(g.synopsis) || texto(g.context) || texto(g.practiceAxis);
+    const conTrabajo = !agrupamientoVacio(g);
     // El original de cada agrupamiento se conserva íntegro (se compara por contenido, no por id: hay ids duplicados).
     // Destino: copia íntegra del original (igualdad exacta), mismo id histórico y no usado por otro agrupamiento.
     const destino = v2.filter(([slot, x]) => !usados.has(slot) && x.legacyGroupId === String(g.id ?? '') && canon(x.grupoOriginal) === canon(g));
     if (!conTrabajo) {
-      assert.ok(p.omitidosVacios.some(o => o.grupoId === g.id && o.area === area) || destino.length, `${area}/${g.id}: grupo vacío ni omitido ni migrado`);
-      if (destino.length) usados.add(destino[0][0]); else r.vaciosOmitidos++;
+      const omitido = p.omitidosVacios.find(o => !usadosVacios.has(o) && o.grupoId === String(g.id ?? '') && o.area === area && o.nivel === (g.level ?? null));
+      assert.ok(omitido || destino.length, `${area}/${g.id}: grupo vacío ni omitido ni migrado`);
+      if (destino.length) usados.add(destino[0][0]); else { usadosVacios.add(omitido); r.vaciosOmitidos++; }
       continue;
     }
     if (!destino.length) {
@@ -105,11 +109,11 @@ async function validar(legado, orientacion) {
       if (texto(g[campo])) assert.ok(texto(gv[v2campo]) === texto(g[campo]) || texto(gv.grupoOriginal?.[campo]) === texto(g[campo]), `${slot}: ${campo} conservado`);
     // Contenidos: representados, pendientes con su origen, o de otro año; y siempre en el original.
     assert.deepEqual(gv.grupoOriginal.items, items, `${slot}: lista original de contenidos íntegra`);
-    const origenes = new Set(Object.values(gv.origenesContenido || {}).flat());
+    const origenes = new Set(Object.entries(gv.origenesContenido || {}).filter(([destino]) => gv.contents.includes(destino)).flatMap(([, ids]) => ids));
     for (const id of new Set(items)) {
       if (origenes.has(id)) r.itemsRepresentados++;
-      else if (p.pendientes.some(x => x.grupoId === g.id && x.matrixId === id)) r.itemsPendientes++;
-      else if (Object.values(gv.contenidosOtroAnio || {}).flat().includes(id) || JSON.stringify(gv.contenidosOtroAnio || {}).includes('"' + id + '"')) r.itemsOtroAnio++;
+      else if (p.pendientes.some(x => x.tipo === 'contenido' && x.slot === slot && x.area === area && x.grupoId === String(g.id ?? '') && x.matrixId === id)) r.itemsPendientes++;
+      else if ((gv.contenidosOtroAnio || []).some(x => x.matrixId === id)) r.itemsOtroAnio++;
       else assert.fail(`${slot}: el contenido ${id} no quedó representado, pendiente ni de otro año`);
     }
     // Propios: conservados en el original del agrupamiento.
@@ -118,27 +122,36 @@ async function validar(legado, orientacion) {
     for (const pl of planes) {
       const pv = (gv.plansBimestrales || []).find(x => x.number === pl.number);
       assert.ok(pv, `${slot}: plan ${pl.number} conservado`);
-      assert.equal(texto(pv.objectives), texto(pl.objectives), `${slot}: objetivos del plan ${pl.number}`);
+      assert.deepEqual(problemasCamposPlan(pl, pv), [], `${slot}: campos históricos del plan ${pl.number}`);
       assert.deepEqual(problemasProcedenciaPlan({ planOriginal: pl, planV2: pv, origenesContenido: gv.origenesContenido }), [], `${slot}: procedencia exacta del plan ${pl.number}`);
       r.selecciones += (pl.contentIds || []).length;
     }
   }
   // Ningún destino V2 de trabajo histórico queda sin agrupamiento original que lo justifique.
-  const huerfanos = v2.filter(([slot, x]) => x.origen === 'pci-anterior' && !usados.has(slot) && x.grupoOriginal).map(([slot]) => slot);
+  const huerfanos = v2.filter(([slot, x]) => x.origen === 'pci-anterior' && !usados.has(slot)).map(([slot]) => slot);
   assert.deepEqual(huerfanos, [], 'cada destino histórico corresponde a un único agrupamiento original');
   r.idsDuplicados = [...vistos].filter(([, n]) => n > 1).map(([id]) => id);
 
   // Aplicación al estado V2 y guardado simulado de cada plan en el editor.
   const estado = aplicarMigracionEnEstadoV2({ active: orientacion, maps: {} }, { ...p, fecha: FECHA });
   const mapa = estado.maps[orientacion];
-  for (const g of Object.values(mapa.phase2V28.groups)) for (const pl of g.plansBimestrales || []) {
+  for (const [slot, g] of Object.entries(mapa.phase2V28.groups)) {
+    assert.equal(canon(g.grupoOriginal), canon(p.groups[slot].grupoOriginal), `${slot}: original aplicado íntegro`);
+    for (const pl of g.grupoOriginal.plansBimestrales || []) {
+      const pv = (g.plansBimestrales || []).find(x => x.number === pl.number);
+      assert.deepEqual(problemasCamposPlan(pl,pv), [], `${slot}: campos originales aplicados`);
+      assert.deepEqual(problemasProcedenciaPlan({ planOriginal: pl, planV2: pv, origenesContenido: g.origenesContenido, contenidosAsignados: g.contents, partes: g.homologacionesParciales }), [], `${slot}: selección aplicada con procedencia real`);
+    }
+    for (const pl of g.plansBimestrales || []) {
     const hist = seleccionesHistoricas(g, pl);
     const guardado = combinarSeleccion({ anteriores: pl.contentIds, visibles: g.contents, marcadas: pl.contentIds.filter(id => g.contents.includes(id)),
       historicasVisibles: hist, historicasMarcadas: hist });
     assert.deepEqual([...guardado].sort(), [...pl.contentIds].sort(), 'guardar sin cambios conserva todas las selecciones');
   }
 
-  // Rehomologación con aprobaciones simuladas en memoria; luego reversión total.
+  }
+  // Simular aprobaciones solo en Media. Técnica nunca consume el contrato Media.
+  if (!perfilTecnico) {
   const propuesta = migrar(await contratoSimulado(legado));
   const rev = prepararRehomologacion({ estado, propuesta });
   if (rev.operaciones.length) {
@@ -158,6 +171,7 @@ async function validar(legado, orientacion) {
     assert.equal(limpio(vuelta.estadoV2), limpio(estado), 'revertir todo devuelve el estado incorporado');
   }
   r.rehomologacion = { operaciones: rev.operaciones.length, observaciones: rev.observaciones.length };
+  }
   assert.equal(canon(legado), original, 'el original no se modifica');
   r.resumenMigracion = p.resumen;
   return r;
@@ -167,8 +181,24 @@ const rutas = process.argv.slice(2);
 if (!rutas.length) { console.error('Indicá al menos un módulo con `legado`.'); process.exit(2); }
 const informe = { fecha: new Date().toISOString(), tablaFgSha256: tablaHuella, escuelas: [] };
 for (const ruta of rutas) {
-  const { legado, escuela } = await import(pathToFileURL(ruta).href);
-  for (const o of ORIENTACIONES) informe.escuelas.push({ escuela: escuela ?? ruta.split('/').pop(), ...(await validar(legado, o)) });
+  const { legado, escuela, especialidad } = await import(pathToFileURL(ruta).href);
+  if (legado.profile === 'tecnica') {
+    const esp = findSpecialty(especialidad);
+    assert.ok(esp, 'Técnica exige exportar especialidad institucional verificada; no se infiere ni se convierte a Media');
+    const fetchAnterior = globalThis.fetch;
+    let perfil;
+    try {
+      globalThis.fetch = async input => {
+        const url = new URL(typeof input === 'string' || input instanceof URL ? input : input.url, RAIZ);
+        assert.ok(url.protocol === 'file:' && url.href.startsWith(RAIZ.href), 'validación local: no se permite acceso externo');
+        try { return new Response(readFileSync(url)); } catch (e) { if (e.code === 'ENOENT') return new Response('',{status:404}); throw e; }
+      };
+      perfil = await loadTechnicalV2Profile(esp.id);
+    } finally { globalThis.fetch = fetchAnterior; }
+    informe.escuelas.push({ escuela: escuela ?? ruta.split('/').pop(), ...(await validar(legado, perfil.track, perfil)) });
+  } else {
+    for (const o of ORIENTACIONES) informe.escuelas.push({ escuela: escuela ?? ruta.split('/').pop(), ...(await validar(legado, o)) });
+  }
 }
 assert.equal(createHash('sha256').update(readFileSync(new URL('data/homologacion/equivalencias-fg-v1.json', RAIZ))).digest('hex'), tablaHuella, 'tabla publicada intacta');
 console.log(JSON.stringify(informe, null, 1));

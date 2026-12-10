@@ -24,18 +24,23 @@ import { resolve, relative, extname, sep } from 'node:path';
 import { createHash } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
-import { problemasProcedenciaPlan } from './lib/procedencia-planes.mjs';
+import { problemasProcedenciaPlan, problemasCamposPlan } from './lib/procedencia-planes.mjs';
+import { agrupamientoVacio } from '../src/migracion/legado-fg-a-v2.mjs';
+import { findSpecialty } from '../src/tecnica/pautas-pci-20261005.mjs';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const root = process.cwd();
-const { legado, escuela: idEscuela = 1001 } = await import(pathToFileURL(resolve(process.argv[2])).href);
+const { legado, escuela: idEscuela = 1001, especialidad } = await import(pathToFileURL(resolve(process.argv[2])).href);
 const canon = v => JSON.stringify(v, (k, x) => x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map(c => [c, x[c]])) : x);
-const SCHOOL = { school_id: Number(idEscuela), name: 'Copia aislada ' + idEscuela, cue: 'SIM-' + idEscuela, model: 'comun' };
+const tecnica = legado.profile === 'tecnica';
+const esp = tecnica ? findSpecialty(especialidad) : null;
+if (tecnica) assert.ok(esp, 'Técnica exige exportar especialidad institucional verificada');
+const SCHOOL = { school_id: Number(idEscuela), name: 'Copia aislada ' + idEscuela, cue: 'SIM-' + idEscuela, model: tecnica ? 'tecnica' : 'comun' };
 const legacy = { profile: 'comun', ...structuredClone(legado) };
 const legacySha = createHash('sha256').update(JSON.stringify(legacy)).digest('hex');
-const ORIENTACIONES = ['ciencias_sociales_humanidades', 'economia_administracion', 'ciencias_naturales'];
-const PCIS = ORIENTACIONES.map((orientation_id, i) => ({ pci_id: `19191919-0000-4000-8000-00000000000${i + 1}`, school_id: SCHOOL.school_id, model: 'comun',
-  orientation_id, shift_id: 'manana', title: 'Copia aislada ' + (i + 1), status: 'borrador', process_id: 'proc-copia-aislada-' + (i + 1),
+const ORIENTACIONES = tecnica ? ['tecnica_'+createHash('sha256').update(esp.name.trim().toLowerCase()).digest('hex').slice(0,16)] : ['ciencias_sociales_humanidades', 'economia_administracion', 'ciencias_naturales'];
+const PCIS = ORIENTACIONES.map((orientation_id, i) => ({ pci_id: `19191919-0000-4000-8000-00000000000${i + 1}`, school_id: SCHOOL.school_id, model: SCHOOL.model,
+  ...(tecnica ? { specialty_name: esp.name, specialty_id: esp.id } : {}), orientation_id, shift_id: 'manana', title: 'Copia aislada ' + (i + 1), status: 'borrador', process_id: 'proc-copia-aislada-' + (i + 1),
   legacy_state: legacy, legacy_sha256: legacySha }));
 const originalCanon = canon(legacy);
 const mime = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png' };
@@ -73,7 +78,7 @@ try {
       case 'list-school-pcis': return ok({ pcis: PCIS.map(meta) });
       case 'list-school-offer-summary': return ok({ schools: [] });
       case 'list-school-pci-conflict-backups': return ok({ school_id: SCHOOL.school_id, pci_id: b.pci_id, total: 0, resguardos: [], siguiente: null });
-      case 'get-school-legacy-links': return ok({ exists: false, revision: 0, rows: [], document: null, source_updated_at: '2026-11-01T00:00:00Z', source_model: 'comun' });
+      case 'get-school-legacy-links': return ok({ exists: false, revision: 0, rows: [], document: null, source_updated_at: '2026-11-01T00:00:00Z', source_model: SCHOOL.model });
       case 'get-school-pci': return p ? ok({ pci: p }) : ok({ error: 'PCI inexistente' }, 404);
       case 'get-school-pci-unit': return ok(x?.document ? { exists: true, revision: x.revision, base_version: x.base, document: x.document } : { exists: false, revision: 0 });
       case 'save-school-pci-unit':
@@ -118,7 +123,7 @@ try {
     const usados = new Set(), usadosBloq = new Set();
     let conTrabajo = 0, planes = 0, selecciones = 0, propios = 0, sinUbicar = 0;
     for (const [area, a] of Object.entries(legado.areas)) for (const g of a.groups || []) {
-      const trabajo = (g.items || []).length || (g.customItems || []).length || (g.plansBimestrales || []).length;
+      const trabajo = !agrupamientoVacio(g);
       const hit = destinos.find(([slot, x]) => !usados.has(slot) && x.legacyGroupId === String(g.id ?? '') && canon(x.grupoOriginal) === canon(g));
       if (hit) usados.add(hit[0]);
       if (!trabajo) continue;
@@ -133,7 +138,8 @@ try {
       for (const pl of g.plansBimestrales || []) {
         const pv = (v.plansBimestrales || []).find(x => x.number === pl.number);
         assert.ok(pv, `${slot}: plan ${pl.number}`); planes++;
-        const problemas = problemasProcedenciaPlan({ planOriginal: pl, planV2: pv, origenesContenido: v.origenesContenido });
+        assert.deepEqual(problemasCamposPlan(pl,pv), [], `${slot}: campos históricos del plan ${pl.number}`);
+        const problemas = problemasProcedenciaPlan({ planOriginal: pl, planV2: pv, origenesContenido: v.origenesContenido, contenidosAsignados: v.contents, partes: v.homologacionesParciales });
         assert.deepEqual(problemas, [], `${slot}: procedencia exacta de las selecciones del plan ${pl.number}`);
         const historicos = new Set((pl.contentIds || []).map(String));
         selecciones += historicos.size;
@@ -199,7 +205,7 @@ try {
     r.restauracionCompleta = true; r.revisionFinal = unidad.revision;
     informe.orientaciones.push(r);
   }
-  assert.equal(new Set(informe.orientaciones.map(x => x.activa)).size, 3, 'tres orientaciones distintas');
+  assert.equal(new Set(informe.orientaciones.map(x => x.activa)).size, PCIS.length, 'todos los destinos distintos');
   assert.equal(canon(legacy), originalCanon, 'el original no se modificó');
   assert.deepEqual(errores, [], 'sin errores de página');
   assert.deepEqual(inesperadas, [], 'sin acciones fuera del contrato');
