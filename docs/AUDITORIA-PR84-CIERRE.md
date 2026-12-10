@@ -291,3 +291,38 @@ Sin fusión, sin despliegue, sin migraciones aplicadas, sin escrituras en produc
 
 - H5: se alineó también la limpieza de entrada, sin truncar títulos ni eliminar U+FEFF por el trim general de JS; el límite de longitud rechaza, no transforma.
 - H6/H7/H10: los validadores distinguen los vacíos por la misma función del motor, no admiten destinos huérfanos, exigen campos íntegros de planes y verifican selecciones efectivamente asignadas. Se añade el modo Técnica con especialidad explícita, sin aplicar equivalencias de Media. Regresión sintética, no una escuela real.
+
+### Matriz de la auditoría final sobre `264bafe`
+
+| H | Dictamen sobre 264bafe | Evidencia y cierre de la observación |
+|---|---|---|
+| 1 | OBSERVADO | Índice irreparable podía dejar invisible un resguardo confirmado. Edge: listado autoritativo y confirmación de localización; cliente: nueva identidad ante conflicto distinto, sin sobreescritura. `55e687a`, `b0f38d9`, `5c9fdd3`, `c650ca2`. `pci-multipci-edge` y PostgreSQL aislado: pasó. |
+| 2 | OBSERVADO | Desplazamiento de páginas ante altas intercaladas. Cursor estable de historial, sin límite total ni dependencia del índice auxiliar. Misma regresión Edge H1/H2; SQL real sintético con 1001 resguardos: pasó. |
+| 3 | CERRADO | `src/aplicacion-v2/entrada.mjs:82-90,136-148` solo anuncia éxito si `aplicarConfirmado` devuelve guardado remoto. Trabajo navegador-homologacion-pr84 de 264bafe y de 6624396: éxito. |
+| 4 | CERRADO | `allowedUnit`, `supabase/functions/pci-multipci/index.ts:123`: prefijo reservado, independiente de mayúsculas. Regresión Edge lectura/escritura: pasó. |
+| 5 | OBSERVADO | Clave equivalente en casos verificados, pero la limpieza anterior truncaba títulos y eliminaba FEFF. `6624396`: limpieza compartida, rechazo de longitud; regresión Edge y PostgreSQL aislado: pasó. No se afirma equivalencia universal de collations no ensayadas. |
+| 6 | OBSERVADO | Un destino sin grupoOriginal no entraba en el control de huérfanos; se omitían campos de trabajo. `ad31988` y `e49f8db`: multiplicidad de originales, uno a uno, criterio de vacío del motor y huérfanos. Mutaciones y fixtures: pasó. |
+| 7 | OBSERVADO | Se aceptaba metadata de procedencia sin verificar asignación efectiva y no se cotejaban todos los campos del plan. `scripts/lib/procedencia-planes.mjs`, `tests/procedencia-planes.test.mjs`: pasado, incluyendo etapa/síntesis perdida y parte histórica sin convertirla en cobertura total. |
+| 8 | OBSERVADO | Dos altas nuevas simultáneas podían superar el control previo. RPC de alta confirmada: bloqueo por oferta y control dentro de la transacción. PostgreSQL local 16 con concurrencia real y Edge: pasó. |
+| 9 | CERRADO | `src/migracion/rehomologacion-v2.mjs:145,172,204-210,289,362`: propiedad vigente de la lista, compatibilidad conservadora. Regresiones revertir/reaplicar y lista vacía previa: pasaron. |
+| 10 | OBSERVADO | El verificador de Media no podía certificar Técnica, y algunos campos no se comprobaban contra el original aplicado. Se agrega modo Técnica por especialidad explícita con catálogo propio y sin contrato de Media; conservación sintética pasó. Navegador reforzado en CI: resultado final pendiente al registrar este bloque. No equivale a validación institucional. |
+
+### Evidencia ejecutada
+
+- CI base `264bafe`: [48448136141](https://github.com/sebastiangiampani-create/Matriz-PCI-Completa/actions/runs/48448136141), los tres trabajos en verde.
+- CI `c650ca2`: [48483023072](https://github.com/sebastiangiampani-create/Matriz-PCI-Completa/actions/runs/48483023072), los tres trabajos en verde.
+- PostgreSQL 16 descartable, sin Supabase ni datos de escuelas: [48483158595](https://github.com/sebastiangiampani-create/Matriz-PCI-Completa/actions/runs/48483158595), trabajo motor completado exitosamente. Log: **POSTGRES AISLADO OK: índice parcial, duplicados, divisiones, permisos de nuevas RPC, concurrencia, 1001 resguardos sin índice y paginación estable**.
+- CI `e49f8db`: [48484102677](https://github.com/sebastiangiampani-create/Matriz-PCI-Completa/actions/runs/48484102677), trabajo motor 367 pruebas superadas (7+6+65+191+93+5), cero fallas y validación PostgreSQL aislada exitosa. Los dos trabajos de navegador todavía en ejecución al registrar este bloque. La corrida anterior `ad31988` detectó un diagnóstico negativo distinto al esperado; se corrigió el orden del control en `e49f8db`, sin quitar la aserción.
+
+### Bloque de datos reales y condiciones de liberación
+
+**NO CERTIFICADO / NO AUTORIZADO PARA PUBLICAR.**
+- Supabase de producción: solo consultas de lectura (definiciones de tablas y RPC, normalización, inventario agregado); sin aplicar migraciones, sin escrituras ni cambios de permisos.
+- Verificación SQL ejecutada con esquema sintético local; no equivale a aplicar la migración en una rama Supabase con el esquema y datos reales.
+- Se conserva la prueba Oxford del bloque 6 como antecedente; no se presenta como una nueva ejecución de las 114 escuelas.
+- La rama Supabase aislada y la ejecución de los dos validadores sobre las 114 escuelas reales siguen pendientes. El conector no permite ejecutar Playwright junto a los documentos de la base en un entorno privado de este chat. No se cargará ningún documento real en GitHub público ni en sus logs.
+- La consulta de solo lectura no encontró especialidades declaradas en los PCI vigentes de las siete escuelas técnicas. El validador exige una especialidad institucional verificada para cada una. El fixture de Computación es sintético y no se asigna a ninguna escuela.
+- Para liberar: CI del commit integrado completa, validación real de conservación y navegador (114/114 con las 7 especialidades acreditadas), migración aplicada y probada únicamente en la rama aislada con comprobación de esquema y permisos, resultados documentados y aprobación explícita de Sebastián.
+- La migración se debe aplicar antes de publicar la Edge que llama a las nuevas RPC. No se modifican los contratos de guardado vigentes, ni se aprueban equivalencias, ni se ejecuta ningún despliegue o fusión a main.
+
+**Riesgos aceptados:** ninguno que habilite producción. Dictamen provisional: el PR queda en borrador, pendiente de las verificaciones anteriores.
