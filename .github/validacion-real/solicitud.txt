@@ -1,0 +1,2 @@
+Modificar esta línea solicita una nueva validación con las escuelas reales (solo lectura).
+Solicitud: 1 (2026-12-10)
