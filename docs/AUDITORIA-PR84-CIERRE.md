@@ -476,3 +476,7 @@ El validador entraba con `view=desarrollo`, donde `#offer` está oculto (`displa
 - **Defecto corregido:** el PDF agregaba 2 hojas en blanco al final. El resto de la página quedaba solo invisible y seguía ocupando lugar. Se agregó en `runtime-v2.js` una regla exclusivamente de impresión del mapa (`body.print-map-mode`), que no cambia la pantalla ni toca vendor. Ahora se imprime 1 hoja.
 - Regresión: `validar-navegador-real` genera el PDF del mapa en cada recorrido y exige que no sobren hojas (`pdf-mapa`). Así también lo verifica el barrido de escuelas reales.
 - BA +15 no se verificó en esta etapa.
+- **Barrido real con PDF del mapa** (CI [48564660779](https://github.com/sebastiangiampani-create/Matriz-PCI-Completa/actions/runs/48564660779)):
+  - 57/57 escuelas validables OK, con el PDF del Mapa de la Oferta en 1 hoja y sin hojas sobrantes en cada una.
+  - Los 6 flujos de CI en verde.
+  - Una corrida intermedia mostró una diferencia de `bagYear` (año seleccionado en el panel de contenidos, estado de pantalla, no contenido). Se debía a que el validador recargaba en el Constructor después del PDF. Ahora vuelve a la vista del recorrido.
