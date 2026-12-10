@@ -417,3 +417,29 @@ El validador entraba con `view=desarrollo`, donde `#offer` está oculto (`displa
 - Corrección: solo se exceptúa la opción social (socialA/socialB), que la propia incorporación activa al aplicar. Toda otra fila debe existir en la grilla.
 - Los agrupamientos de «Otros formatos» quedan sin ubicar, íntegros y visibles para que la escuela los recree como espacios institucionales. No se crean espacios automáticamente: eso ampliaría el alcance funcional.
 - Regresiones agregadas en `slots-habilitados.test.mjs`.
+
+## Bloque 10 · Resultado de la validación real y dictamen
+
+**Barrido completo final:** CI [48543766298](https://github.com/sebastiangiampani-create/Matriz-PCI-Completa/actions/runs/48543766298), sobre `9389d57`, solo lectura de producción.
+- 235 filas leídas; 63 escuelas con trabajo.
+- **57/57 escuelas validables sin pérdidas**, tanto en conservación como en navegador: incorporación, unicidad, original íntegro, procedencia de los planes, guardado de cada plan en el editor y restauración tras recargar.
+- **6 escuelas técnicas pendientes:** la especialidad la declara cada escuela al crear su PCI y puede ser más de una. Su trabajo anterior sigue intacto en la base y se valida cuando exista el PCI con especialidad.
+- En el registro público solo figuran números de escuela, resultados y conteos.
+
+**CI de `9389d57`:** los 6 flujos en verde.
+- El trabajo `navegador-homologacion-pr84` falló una vez por un tiempo de espera al abrir el tablero de un área y pasó al volver a correrlo ([48543769168](https://github.com/sebastiangiampani-create/Matriz-PCI-Completa/actions/runs/48543769168)). Localmente pasó 3 de 3 veces.
+- Antes ocurrió algo análogo en «Motor V2 real», también resuelto al volver a correrlo.
+- Se registran como intermitencias de tiempo en CI, no como fallas funcionales.
+
+**Defectos reales corregidos en esta etapa:**
+1. Técnica: el primer clic de incorporación siempre se rechazaba (Bloque 8).
+2. Trabajo incorporado en espacios que la grilla de la orientación no muestra: laboratorio de Ciencias Naturales de 5.º y «Otros formatos» (Bloque 9). Afectaba a 9 escuelas reales.
+
+**Pendiente, sin bloquear la conservación:**
+- No se creó la rama de Supabase (sin autorización de costo). La migración `20261209233000_pci_unico_vigente_v1.sql` y sus RPC están probadas en PostgreSQL 16 aislado (CI) y **no están aplicadas** en ningún Supabase. Debe aplicarse antes de publicar la Edge que la usa.
+- Observaciones sin cambio por la restricción de navegación:
+  - En Técnica, la incorporación solo se ofrece en «1 · Constructor curricular».
+  - «Otros formatos» debe recrearse como espacios institucionales.
+- La clave `validacionpr84` se usó solo para leer. Se recomienda borrarla en Supabase y quitar el secreto `SUPABASE_SERVICE_ROLE_KEY_LECTURA` de GitHub.
+
+**Dictamen:** sin pérdidas comprobadas en las 57 escuelas validables con datos reales. El PR sigue en borrador. Fusión, despliegue y aplicación de la migración en producción: **solo con aprobación expresa de Sebastián**.
