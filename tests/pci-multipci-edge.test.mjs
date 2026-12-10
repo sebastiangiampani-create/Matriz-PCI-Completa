@@ -39,7 +39,8 @@ test('1. índice caído: el resguardo queda guardado, se informa indexado=false 
   const r = await resguardar(a, p, { backup_id: id });
   assert.equal(r.status, 200); assert.equal(r.cuerpo.ok, true); assert.equal(r.cuerpo.indexado, false);
   assert.ok(a.leer(p, 'resguardo-conflicto-v1/' + id), 'el documento resguardado existe');
-  assert.equal((await listar(a, p)).cuerpo.total, 0);
+  assert.equal(r.cuerpo.localizable,true);
+  assert.equal((await listar(a, p)).cuerpo.total, 1, 'visible aunque falle el índice auxiliar');
   // Reparación explícita idempotente (dos veces) → una sola referencia.
   for (let i = 0; i < 2; i++) {
     const rep = await a.llamar({ action: 'index-school-pci-conflict-backup', token: editor, school_id: ESCUELA, pci_id: p.pci_id, backup_id: id, base_revision: 7 });
@@ -71,6 +72,7 @@ test('1. mismo identificador con otro contenido: 409 con la revisión vigente, s
 test('2. índice segmentado: más de 1000 resguardos, ninguno se pierde y se recorren todos por páginas', async () => {
   const p = pciBase(), a = await crearArnes({ pcis: [p] });
   const viejos = Array.from({ length: 1000 }, (_, i) => ({ backup_id: randomUUID(), fecha: new Date(2026, 0, 1, 0, 0, i).toISOString() }));
+  for(const v of viejos)a.sembrar(p,'resguardo-conflicto-v1/'+v.backup_id,documento(p));
   a.sembrar(p, 'resguardo-conflicto-v1/indice/1', { schema: 'pci-resguardo-conflicto-indice/2', pci_id: p.pci_id, segmento: 1, resguardos: viejos });
   const nuevo = randomUUID();
   const r = await resguardar(a, p, { backup_id: nuevo });
@@ -162,4 +164,29 @@ test('5. la clave JS coincide con PostgreSQL de producción (lower(btrim(regexp_
   const sql = readFileSync(new URL('../supabase/migrations/20261209233000_pci_unico_vigente_v1.sql', import.meta.url), 'utf8');
   assert.match(sql, /lower\(btrim\(regexp_replace\(title, '\[\[:space:\]\]\+', ' ', 'g'\)\)\)/);
   assert.equal(clavePci({ model: 'tecnica', specialty_name: '  Electrónica ', orientation_id: 'x', shift_id: 'noche', title: 'T' }), 'tecnica|electrónica|noche|t');
+});
+
+test('Cierre H1/H2: índice auxiliar siempre indisponible; cursor estable con alta intercalada', async () => {
+  const p=pciBase(), a=await crearArnes({pcis:[p]});
+  a.fallas.guardar.push({si:esIndice,veces:100});
+  const ids=Array.from({length:6},()=>randomUUID());
+  for(const id of ids){
+    const r=await resguardar(a,p,{backup_id:id});
+    assert.equal(r.status,200);assert.equal(r.cuerpo.indexado,false);assert.equal(r.cuerpo.localizable,true);
+  }
+  const primera=await listar(a,p,{limit:2});
+  assert.deepEqual(primera.cuerpo.resguardos.map(x=>x.backup_id),ids.slice(-2).reverse());
+  await resguardar(a,p,{backup_id:randomUUID()});
+  let cursor=primera.cuerpo.siguiente, vistos=primera.cuerpo.resguardos.map(x=>x.backup_id);
+  while(cursor!==null){const r=await listar(a,p,{limit:2,cursor});vistos.push(...r.cuerpo.resguardos.map(x=>x.backup_id));cursor=r.cuerpo.siguiente;}
+  assert.deepEqual(vistos,[...ids].reverse());
+  assert.equal((await listar(a,p,{limit:100})).cuerpo.total,7);
+});
+test('Cierre H8: otra división aparece entre listado y alta; exige confirmación',async()=>{
+  const p=pciBase();let insertar=true;
+  const a=await crearArnes({pcis:[],antesDeCrear:filas=>{if(insertar){insertar=false;filas.push(p);}}});
+  const r=await crear(a,{title:'1B Economía'});
+  assert.equal(r.status,409,JSON.stringify(r.cuerpo));assert.equal(r.cuerpo.code,'PCI_DIVISION_REQUIERE_CONFIRMACION');assert.equal(a.filas.length,1);
+  const c=await crear(a,{title:'1B Economía',confirmar_division:true});
+  assert.equal(c.status,201);assert.equal(a.filas.length,2);
 });

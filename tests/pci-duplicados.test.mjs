@@ -18,7 +18,7 @@ test('Edge Function: rechaza duplicados vigentes antes de crear y ante altas sim
   assert.match(alta, /code:'PCI_DUPLICADO'/);
   assert.match(alta, /,409\)/, 'responde 409');
   assert.match(alta, /23505/, 'la violación del índice único también se informa como duplicado');
-  assert.ok(alta.indexOf('existente') < alta.indexOf("rpc('pci_workspace_create_pci_v2'"), 'el control ocurre antes del alta');
+  assert.ok(alta.indexOf('existente') < alta.indexOf("rpc('pci_workspace_create_pci_confirmed_v1'"), 'el control ocurre antes del alta');
 });
 
 test('Migración: índice único parcial, con verificación previa y sin modificar filas', () => {

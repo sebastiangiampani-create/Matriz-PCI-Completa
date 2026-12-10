@@ -281,3 +281,10 @@ Sin fusión, sin despliegue, sin migraciones aplicadas, sin escrituras en produc
 - El catálogo de cada orientación en el navegador es el del motor real. El validador de conservación usa el catálogo de referencia completo, el mismo que valida la tabla publicada.
 - La comparación tras recargar ignora contenedores vacíos (`{}`, `[]`) que el motor inicializa al abrir, como `institutional.students`. No son contenido: cualquier dato distinto hace fallar la prueba.
 - PostgreSQL local (16, sin la configuración regional de producción) no reproduce todas las conversiones de mayúsculas y espacios. Por eso la equivalencia carácter por carácter se verificó contra producción, en solo lectura. La migración sigue sin aplicar.
+
+## Bloque 7 · Cierre independiente sobre 264bafe (sin liberación)
+
+- H1/H2: con el índice auxiliar indisponible un resguardo confirmado podía no aparecer, y las altas concurrentes podían desplazar páginas. El listado usa la primera revisión de las unidades reales, con cursor estable. El índice segmentado conserva metadatos auxiliares. Ante contenido distinto con revisión obsoleta se crea otro identificador, sin rebasar el resguardo anterior.
+- H8: dos altas iniciales distintas podían superar simultáneamente la comprobación previa. La nueva RPC serializa por oferta, comprueba la confirmación y reutiliza la RPC de alta existente sin cambiar su firma.
+- La migración preparada, **NO APLICADA**, incluye las dos rutinas SECURITY INVOKER, de ejecución exclusiva por service_role, sin modificar permisos anteriores.
+- Regresiones incorporadas al arnés Edge y al cliente. Pendiente certificar SQL aislado y CI; no se da todavía por cerrado.

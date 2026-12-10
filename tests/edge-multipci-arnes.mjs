@@ -17,6 +17,7 @@ export const token = sesion => { const body = b64(JSON.stringify({ exp: Date.now
 
 export async function crearArnes({ pcis = [], liberacion = '0', antesDeCrear = null } = {}) {
   const unidades = new Map(), fallas = { guardar: [] }, llamadas = [];
+  let ordinal=0;
   const filas = pcis.map(p => ({ status: 'borrador', specialty_name: null, ...p }));
   const clave = (...a) => JSON.stringify(a);
   const rpc = async (nombre, a) => {
@@ -35,10 +36,18 @@ export async function crearArnes({ pcis = [], liberacion = '0', antesDeCrear = n
         if (falla) { if (falla.veces-- <= 1) fallas.guardar.splice(fallas.guardar.indexOf(falla), 1); return { ok: false, status: 503, code: 'falla_inyectada' }; }
         const u = unidades.get(k), vigente = u?.revision || 0;
         if (a.p_expected_revision !== vigente) return { ok: false, status: 409, code: 'stale_revision', current_revision: vigente };
-        unidades.set(k, { revision: vigente + 1, document: structuredClone(a.p_document), base: a.p_base_version, fecha: new Date().toISOString() });
+        unidades.set(k, { revision: vigente + 1, document: structuredClone(a.p_document), base: a.p_base_version, fecha: u?.fecha??new Date().toISOString(), ordinal:u?.ordinal??++ordinal, actor:u?.actor??a.p_actor });
         return { ok: true, revision: vigente + 1 };
       }
-      case 'pci_workspace_create_pci_v2': {
+      case 'pci_collab_list_conflict_backups_v1': {
+        const todas=[...unidades.entries()].filter(([k,u])=>{
+          const [school,ori,proc,component,kind,id]=JSON.parse(k);
+          return school===a.p_school_id&&ori===a.p_orientation_id&&proc===a.p_process_id&&component==='oferta'&&kind==='map'&&u.base===a.p_base_version&&/^resguardo-conflicto-v1\/[0-9a-f-]{36}$/.test(id);
+        }).map(([k,u])=>({backup_id:JSON.parse(k)[5].split('/').at(-1),fecha:u.fecha,actor:u.actor??null,revision_base:null,ordinal:u.ordinal})).sort((x,y)=>y.ordinal-x.ordinal);
+        const candidatos=todas.filter(x=>!a.p_cursor||x.ordinal<a.p_cursor), pagina=candidatos.slice(0,a.p_limit);
+        return {total:todas.length,resguardos:pagina.map(({ordinal,...x})=>x),siguiente:candidatos.length>pagina.length?pagina.at(-1).ordinal:null};
+      }
+      case 'pci_workspace_create_pci_confirmed_v1': {
         if (antesDeCrear) antesDeCrear(filas);
         const nuevo = { pci_id: randomUUID(), school_id: a.p_school_id, model: a.p_model, shift_id: a.p_shift_id, title: a.p_title.trim(),
           specialty_name: a.p_specialty_name, orientation_id: a.p_model === 'tecnica' ? 'tecnica_' + a.p_specialty_name.trim().toLowerCase() : a.p_orientation_id,
@@ -46,6 +55,8 @@ export async function crearArnes({ pcis = [], liberacion = '0', antesDeCrear = n
         // Equivalente al índice único parcial (no archivados, nombre canónico).
         if (filas.some(p => p.status !== 'archivado' && p.school_id === nuevo.school_id && clavePci(p) === clavePci(nuevo)))
           throw Object.assign(new Error('duplicate key value violates unique constraint "pcis_unico_vigente_v1"'), { code: '23505' });
+        const hermanos=filas.filter(p=>p.status!=='archivado'&&p.school_id===nuevo.school_id&&p.model===nuevo.model&&p.orientation_id===nuevo.orientation_id&&p.shift_id===nuevo.shift_id);
+        if(hermanos.length&&a.p_confirmar_division!==true)return {ok:false,code:'PCI_DIVISION_REQUIERE_CONFIRMACION',existentes:hermanos.map(p=>({pci_id:p.pci_id,title:p.title}))};
         filas.push(nuevo); return { ok: true, ...nuevo };
       }
     }
@@ -66,7 +77,7 @@ export async function crearArnes({ pcis = [], liberacion = '0', antesDeCrear = n
     const r = await manejador(new Request('http://simulado.local/functions/v1/pci-multipci', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cuerpo) }));
     return { status: r.status, cuerpo: await r.json() };
   };
-  const sembrar = (p, unitId, document, revision = 1) => unidades.set(clave(p.school_id, p.orientation_id, p.process_id, 'oferta', 'map', unitId), { revision, document, base: 'v2-original-embedded-v1', fecha: new Date().toISOString() });
+  const sembrar = (p, unitId, document, revision = 1) => unidades.set(clave(p.school_id, p.orientation_id, p.process_id, 'oferta', 'map', unitId), { revision, document, base: 'v2-original-embedded-v1', fecha: new Date().toISOString(), ordinal:++ordinal });
   const leer = (p, unitId) => unidades.get(clave(p.school_id, p.orientation_id, p.process_id, 'oferta', 'map', unitId));
   return { llamar, unidades, filas, fallas, llamadas, sembrar, leer };
 }
