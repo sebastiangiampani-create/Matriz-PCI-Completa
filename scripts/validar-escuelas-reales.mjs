@@ -31,7 +31,7 @@ async function leerEscuelas() {
   const filas = [];
   for (let desde = 0; ; desde += 500) {
     const r = await fetch(`${url}/rest/v1/pci_proposals?select=school_id,data&school_id=gte.1001&order=school_id`, {
-      method: 'GET', headers: { apikey: clave, Authorization: 'Bearer ' + clave, Range: `${desde}-${desde + 499}`, 'Range-Unit': 'items' } });
+      method: 'GET', headers: { apikey: clave, ...(clave.startsWith('sb_') ? {} : { Authorization: 'Bearer ' + clave }), Range: `${desde}-${desde + 499}`, 'Range-Unit': 'items' } });
     if (!r.ok && r.status !== 206) { console.log('LECTURA FALLIDA: HTTP ' + r.status); process.exit(2); }
     const lote = await r.json();
     filas.push(...lote);
