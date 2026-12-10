@@ -260,8 +260,14 @@ export function migrarLegadoFgAV2({
   const grilla = slotsHabilitados ? new Set(slotsHabilitados.map(String)) : null;
   const filaDe = slot => String(slot).replace(/-[cn]\d+$/, '');
   const filasGrilla = grilla ? new Set([...grilla].map(filaDe)) : null;
-  // Sólo se exige el espacio cuando su fila existe en la grilla (filas como socialB aparecen recién al aplicar).
-  const fueraDeGrilla = slot => !!grilla && filasGrilla.has(filaDe(slot)) && !grilla.has(String(slot));
+  // Toda fila debe existir en la grilla, salvo las de la opción social (socialA/socialB), que la
+  // propia incorporación activa al aplicar. «Otros formatos» no tiene fila fija en V2 (se crean
+  // como espacios institucionales): sus agrupamientos quedan sin ubicar, íntegros y visibles.
+  const fueraDeGrilla = slot => {
+    if (!grilla || grilla.has(String(slot))) return false;
+    const fila = filaDe(slot);
+    return !(/^social[AB]$/.test(fila) && !filasGrilla.has(fila));
+  };
   const placements = {}, groups = {}, pendientes = [], sinUbicar = [], omitidosVacios = [];
   let socialOption = null;
   const indiceMatriz = new Map(matriz.map(x => [String(x.id), x]));

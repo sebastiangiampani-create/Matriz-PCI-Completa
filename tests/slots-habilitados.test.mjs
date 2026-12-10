@@ -30,9 +30,18 @@ test('con grilla sin el espacio: queda sin ubicar con su original íntegro, nunc
   assert.deepEqual(s.grupoOriginal, legado.areas['Ciencias Naturales'].groups[1], 'original íntegro');
 });
 
-test('una fila ausente por completo de la grilla no se bloquea (p. ej. socialB antes de aplicar la opción)', () => {
-  const p = migrarLegadoFgAV2({ ...base, slotsHabilitados: ['lengua-n1'] });
-  assert.ok(p.groups['naturales-c9'] && p.groups['naturales-c1']);
+test('fila sin espacio fijo en V2 («Otros formatos»): sin ubicar, íntegro y visible', () => {
+  const otros = { id: 'otros-1', kind: 'workshop', name: 'Otro formato', level: 1, startTerm: 1, endTerm: 1, duration: 'quarterly', items: ['c1'], customItems: [], objective: 'x' };
+  const p = migrarLegadoFgAV2({ ...base, legacyState: { areas: { 'Otros formatos pedagógicos': { groups: [otros] } } }, slotsHabilitados: grillaSinC9 });
+  assert.equal(Object.keys(p.groups).filter(k => k.startsWith('otros-')).length, 0);
+  const s = p.sinUbicar.find(x => x.tipo === 'agrupamiento' && x.grupoOriginal?.id === 'otros-1');
+  assert.ok(s); assert.deepEqual(s.grupoOriginal, otros);
+});
+
+test('la opción social (socialA/socialB) no se bloquea aunque la grilla todavía no la muestre', () => {
+  const soc = (id, t) => ({ id, kind: 'laboratory', name: id, level: 3, startTerm: t, endTerm: t, duration: 'quarterly', items: ['c1'], customItems: [], objective: 'x' });
+  const p = migrarLegadoFgAV2({ ...base, legacyState: { areas: { 'Ciencias Sociales': { groups: [soc('s5', 5)] } } }, slotsHabilitados: ['lengua-n1'] });
+  assert.ok(Object.keys(p.groups).some(k => /^social[AB]-c5$/.test(k)), 'la opción social se incorpora');
 });
 
 test('la aplicación pasa la grilla real de la orientación', () => {

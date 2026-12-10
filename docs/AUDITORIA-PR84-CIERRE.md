@@ -411,3 +411,9 @@ El validador entraba con `view=desarrollo`, donde `#offer` está oculto (`displa
 - 590 pruebas (585 superadas, 5 omitidas por diseño, 0 fallas).
 - 20/20 pruebas de navegador.
 - Validador del navegador OK con los fixtures y con Oxford.
+
+**Segundo barrido real (CI [48539891543](https://github.com/sebastiangiampani-create/Matriz-PCI-Completa/actions/runs/48539891543)):** 52 de 57 OK en el navegador. En 5 escuelas (1034, 1042, 1043, 1062 y 1201) seguían ocultos los espacios `otros-c1…c9` («Otros formatos pedagógicos»).
+- En V2 esa área no tiene fila fija: se crea como espacios institucionales (`otherSpace_*`). La excepción «fila ausente» los dejaba pasar.
+- Corrección: solo se exceptúa la opción social (socialA/socialB), que la propia incorporación activa al aplicar. Toda otra fila debe existir en la grilla.
+- Los agrupamientos de «Otros formatos» quedan sin ubicar, íntegros y visibles para que la escuela los recree como espacios institucionales. No se crean espacios automáticamente: eso ampliaría el alcance funcional.
+- Regresiones agregadas en `slots-habilitados.test.mjs`.

@@ -1,3 +1,2 @@
 Modificar esta línea solicita una nueva validación con las escuelas reales (solo lectura).
-Solicitud: 4 (2026-12-10) · identificar espacios no visibles
-Escuelas: 1034,1042,1043,1062,1201
+Solicitud: 5 (2026-12-10) · barrido completo tras «Otros formatos»
