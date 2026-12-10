@@ -92,6 +92,10 @@ test('el aviso de actualización descarga un PDF real, separado del acceso escol
  assert.equal(pdf.subarray(0,5).toString('ascii'),'%PDF-');
  assert.ok(pdf.length>1000,'PDF de usuario no vacío');
  const manual=await read('manuales/manual-usuario-pci-v2.html');
- assert.equal((manual.match(/class="sheet"/g)||[]).length,4);
- for(const label of ['Guardar asignaciones','Incorporar al borrador','Tabla de control de contenidos','Confirmá el guardado'])assert.ok(manual.includes(label),label);
+ assert.equal((manual.match(/class="sheet"/g)||[]).length,10);
+ assert.match(notice,/id="manualOpen"/);
+ assert.match(html,/<dialog class="manual-dialog" id="manualDialog"/);
+ assert.match(html,/manuales\/manual-usuario-pci-v2\.html/);
+ for(const img of (manual.match(/src="img\/[^"]+"/g)||[]))await readFile(new URL('../manuales/'+img.slice(5,-1),import.meta.url));
+ for(const label of ['Guardar asignaciones','Incorporar al borrador','Tabla de control de contenidos','Confirmá el guardado','Imprimir Mapa de la Oferta','Cambios simultáneos detectados'])assert.ok(manual.includes(label),label);
 });

@@ -22,6 +22,17 @@
 /* Aviso documental: no afecta formularios ni navegación existente. */
 .release-notice{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:18px 22px;margin:0 0 20px;border:1px solid var(--l);border-left:5px solid var(--blue);border-radius:12px;background:var(--band)}.release-notice h2{font-size:1.12rem;margin:0 0 5px;color:var(--i)}.release-notice p{font-size:.88rem;line-height:1.45;margin:0;color:var(--m)}.release-notice .btn{width:auto;flex:none;text-align:center;white-space:normal}.release-notice .btn:focus-visible{outline:3px solid var(--i);outline-offset:3px}
 @media(max-width:650px){.release-notice{align-items:stretch;flex-direction:column;gap:12px;padding:16px}.release-notice .btn{width:100%}}
+
+.release-actions{display:flex;gap:10px;flex:none;flex-wrap:wrap;justify-content:flex-end}.release-actions .btn{width:auto}
+.manual-dialog{width:min(980px,96vw);height:min(92vh,1100px);max-width:none;max-height:none;padding:0;border:0;border-radius:14px;overflow:hidden;box-shadow:0 20px 60px #0d355055}
+.manual-dialog::backdrop{background:#0d3550b3}
+.manual-dialog[open]{display:flex;flex-direction:column}
+.manual-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px 10px 20px;background:var(--deep);color:#fff}
+.manual-bar h2{margin:0;font-size:1rem;color:#fff}.manual-bar div{display:flex;gap:8px}
+.manual-bar .btn{width:auto;padding:7px 14px;font-size:.85rem;background:#fff;color:var(--i);border-color:#fff}
+.manual-bar .btn.ghost{background:transparent;color:#fff}
+.manual-frame{flex:1;width:100%;border:0;background:#e7edf2}
+@media(max-width:650px){.release-actions{flex-direction:column}.release-actions .btn{width:100%}.manual-dialog{width:100vw;height:100dvh;border-radius:0}.manual-bar{padding:8px 10px 8px 14px}.manual-bar h2{font-size:.9rem}}
 </style>
 </head>
 <body>
@@ -30,8 +41,8 @@
 <main class="shell">
 <section id="school" class="panel active">
 <aside class="release-notice" id="pciUpdateNotice" aria-labelledby="pciUpdateTitle">
-<div><h2 id="pciUpdateTitle">Nueva actualización</h2><p>Descargá el manual de usuario para conocer las novedades, configurar los PCI y recuperar el trabajo curricular anterior.</p></div>
-<a class="btn primary" href="manuales/manual-usuario-pci-v2.pdf" download="Manual_de_usuario_PCI_V2.pdf">Descargar manual de usuario (PDF)</a>
+<div><h2 id="pciUpdateTitle">Nueva actualización</h2><p>Consultá o descargá el manual de usuario para conocer las novedades, configurar los PCI y recuperar el trabajo curricular anterior.</p></div>
+<div class="release-actions"><button type="button" class="btn primary" id="manualOpen" aria-haspopup="dialog" aria-controls="manualDialog">Ver manual de usuario</button><a class="btn" href="manuales/manual-usuario-pci-v2.pdf" download="Manual_de_usuario_PCI_V2.pdf">Descargar PDF</a></div>
 </aside>
 <div class="grid">
 <form id="schoolForm" class="card"><h2>Constructor curricular · clave PCI</h2><p class="models-note">Este acceso es exclusivo para trabajar mapas, contenidos y planes de aprendizaje de tu escuela. La gestión institucional se realiza con la clave DIR.</p><div class="fields">
@@ -120,5 +131,14 @@ if(continueToOrganization){
  schoolHeading?.after(notice);
 }
 loadCatalog();
+</script>
+<dialog class="manual-dialog" id="manualDialog" aria-labelledby="manualDialogTitle">
+<div class="manual-bar"><h2 id="manualDialogTitle">Manual de usuario · Matriz PCI V2</h2><div><a class="btn" href="manuales/manual-usuario-pci-v2.pdf" download="Manual_de_usuario_PCI_V2.pdf">PDF</a><button type="button" class="btn ghost" id="manualClose">Cerrar</button></div></div>
+<iframe class="manual-frame" id="manualFrame" title="Manual de usuario · Matriz PCI V2"></iframe>
+</dialog>
+<script>
+(()=>{const d=document.getElementById('manualDialog'),f=document.getElementById('manualFrame'),o=document.getElementById('manualOpen'),c=document.getElementById('manualClose');if(!d||!o)return;
+const abrir=()=>{if(!f.getAttribute('src'))f.src='manuales/manual-usuario-pci-v2.html?v=20261210';if(typeof d.showModal==='function')d.showModal();else window.open('manuales/manual-usuario-pci-v2.html','_blank','noopener');};
+o.addEventListener('click',abrir);c.addEventListener('click',()=>d.close());d.addEventListener('click',e=>{if(e.target===d)d.close();});d.addEventListener('close',()=>o.focus());})();
 </script>
 </body></html>
