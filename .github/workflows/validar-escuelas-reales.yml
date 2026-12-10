@@ -39,4 +39,8 @@ jobs:
           npm install --no-save playwright@1.55.0
           npx playwright install --with-deps chromium
       - name: Validar las escuelas con trabajo previo (solo resultados por escuela)
-        run: node scripts/validar-escuelas-reales.mjs
+        run: |
+          # Opcional: «Escuelas: 1034,1042» en la solicitud limita el barrido a esos números.
+          ESC=$(sed -n 's/^Escuelas: *\([0-9, ]*\)$/\1/p' .github/validacion-real/solicitud.txt | tr -d ' ')
+          if [ -n "$ESC" ]; then export PCI_ESCUELAS="$ESC"; fi
+          node scripts/validar-escuelas-reales.mjs

@@ -64,6 +64,12 @@ const CATEGORIAS = [
   [/acciones fuera del contrato/i, 'accion-no-simulada'],
   [/TimeoutError|sin guardado/i, 'tiempo-agotado'],
 ];
+// Diagnóstico seguro: solo la línea del código propio y la clase del error, nunca su mensaje.
+const ubicacion = texto => {
+  const clase = (texto.match(/\b(AssertionError|TimeoutError|TypeError|ReferenceError|RangeError|SyntaxError|Error)\b/) || [])[1] || 'sin-clase';
+  const lineas = [...texto.matchAll(/(scripts\/[\w./-]+\.mjs|src\/[\w./-]+\.m?js):(\d+)/g)].map(m => m[1].split('/').pop() + ':' + m[2]);
+  return ' · ' + clase + (lineas.length ? ' en ' + [...new Set(lineas)].slice(0, 3).join(' < ') : '');
+};
 const categoria = texto => (CATEGORIAS.find(([re]) => re.test(texto)) || [, 'otra'])[1];
 
 function correr(script, modulo, limiteMs) {
@@ -72,7 +78,7 @@ function correr(script, modulo, limiteMs) {
     let salida = '';
     hijo.stdout.on('data', d => { salida += d; }); hijo.stderr.on('data', d => { salida += d; });
     const reloj = setTimeout(() => hijo.kill('SIGKILL'), limiteMs);
-    hijo.on('close', codigo => { clearTimeout(reloj); fin(codigo === 0 ? 'OK' : 'FALLA(' + categoria(salida) + ')'); salida = ''; });
+    hijo.on('close', codigo => { clearTimeout(reloj); fin(codigo === 0 ? 'OK' : 'FALLA(' + categoria(salida) + ubicacion(salida) + ')'); salida = ''; });
   });
 }
 
