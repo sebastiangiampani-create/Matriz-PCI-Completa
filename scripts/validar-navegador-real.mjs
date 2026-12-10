@@ -222,11 +222,12 @@ try {
       ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, podar(x)]).filter(([, x]) => !(x && typeof x === 'object' && !Object.keys(x).length))) : v;
     const restaurado = podar(await page.evaluate(() => PCIAplicacionV2.snapshot())), guardado = podar(unidad.document.v2);
     if (canon(restaurado) !== canon(guardado)) {
-      const dif = [], walk = (x, y, ruta) => { if (canon(x) === canon(y) || dif.length > 10) return;
-        if (x && y && typeof x === 'object' && typeof y === 'object') for (const k of new Set([...Object.keys(x), ...Object.keys(y)])) walk(x[k], y[k], ruta + '.' + k);
-        else dif.push(ruta + ': ' + JSON.stringify(x)?.slice(0, 120) + ' ≠ ' + JSON.stringify(y)?.slice(0, 120)); };
-      walk(restaurado, guardado, 'estado');
-      assert.fail('el estado restaurado tras recargar difiere del guardado: ' + dif.join(' | '));
+      const dif = [], rutas = [], walk = (x, y, ruta, gen) => { if (canon(x) === canon(y) || dif.length > 10) return;
+        if (x && y && typeof x === 'object' && typeof y === 'object') for (const k of new Set([...Object.keys(x), ...Object.keys(y)])) walk(x[k], y[k], ruta + '.' + k, gen + '.' + (/^[A-Za-z_][\w-]{0,40}$/.test(k) && !/\s/.test(k) ? k : '*'));
+        else { dif.push(ruta + ': ' + JSON.stringify(x)?.slice(0, 120) + ' ≠ ' + JSON.stringify(y)?.slice(0, 120)); rutas.push(gen + (x === undefined ? '(solo-guardado)' : y === undefined ? '(solo-restaurado)' : '(distinto)')); } };
+      walk(restaurado, guardado, 'estado', 'estado');
+      // [rutas …] solo lleva nombres de campo genéricos (los nombres libres se reemplazan por *), nunca valores.
+      assert.fail('el estado restaurado tras recargar difiere del guardado: ' + dif.join(' | ') + ' [rutas ' + [...new Set(rutas)].join(',') + ']');
     }
     r.restauracionCompleta = true; r.revisionFinal = unidad.revision;
     informe.orientaciones.push(r);

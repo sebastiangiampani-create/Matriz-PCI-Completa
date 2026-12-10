@@ -73,8 +73,9 @@ const ubicacion = texto => {
   // Identificadores genéricos de espacios de la grilla (p. ej. naturales-c9) y orientación: no son datos de la escuela.
   const espacios = (texto.match(/\[espacios ([a-zA-Z]+-[cn]\d+(?:,[a-zA-Z]+-[cn]\d+)*)\]/) || [])[1];
   const orientacion = (texto.match(/\[orientacion ([a-z_]+)\]/) || [])[1];
+  const rutas = (texto.match(/\[rutas ([\w.*()\-,]+)\]/) || [])[1];
   return ' · ' + clase + (lineas.length ? ' en ' + [...new Set(lineas)].slice(0, 3).join(' < ') : '') +
-    (espacios ? ' · espacios ' + espacios : '') + (orientacion ? ' · ' + orientacion : '');
+    (espacios ? ' · espacios ' + espacios : '') + (orientacion ? ' · ' + orientacion : '') + (rutas ? ' · rutas ' + rutas : '');
 };
 const categoria = texto => (CATEGORIAS.find(([re]) => re.test(texto)) || [, 'otra'])[1];
 
