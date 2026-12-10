@@ -487,3 +487,22 @@ El validador entraba con `view=desarrollo`, donde `#offer` está oculto (`displa
 - La carga del secreto `PCI_RELEASE_ENFORCED=0` desde el celular no pudo confirmarse. Por eso el valor por defecto vuelve a ser el previo a esta rama: el control solo se enciende con `PCI_RELEASE_ENFORCED='1'`. No hace falta configurar nada en Supabase.
 - Crear PCI sigue reservado a la conducción y a la administración. Los duplicados siguen bloqueados por la comprobación previa, la RPC y el índice único.
 - Regresión agregada en `pci-multipci-edge.test.mjs`: sin secreto o con `0`, crea; con `1`, aplica el control.
+
+## Bloque 14 · Publicación en Supabase (autorizada por Sebastián, 2026-12-10)
+
+1. **Respaldo:** `docs/respaldos/pci-multipci-v8-produccion-20261124.ts.txt` es una copia exacta de la función que estaba publicada (versión 8, del 24 de noviembre). Sirve para volver atrás si hiciera falta.
+2. **Migración `pci_unico_vigente_v1`** aplicada en producción. Es el mismo SQL de `supabase/migrations/20261209233000_pci_unico_vigente_v1.sql`; solo se abreviaron los comentarios iniciales.
+   - La comprobación previa no encontró duplicados.
+   - Se creó el índice `pcis_unico_vigente_v1`.
+   - Se crearon `pci_collab_list_conflict_backups_v1` y `pci_workspace_create_pci_confirmed_v1`, ejecutables solo por service_role.
+   - Una prueba de lectura de la nueva función respondió bien.
+   - Siguen los 7 PCI; no se modificaron filas.
+3. **Función `pci-multipci`, versión 9:**
+   - Publicada con el flujo `publicar-pci-multipci.yml` (Supabase CLI y `SUPABASE_ACCESS_TOKEN`), con `--no-verify-jwt` como la versión anterior.
+   - Se descargó lo publicado y es **idéntico** al repositorio (sha256 `319840004caa…`).
+   - El chequeo de salud devolvió `release_enforced:false`.
+   - Conserva todas las acciones de la versión 8 y el mismo formato de guardado y lectura de documentos. Atiende también a la página anterior.
+4. **No se tocaron:** `pci-access` (guardado de la versión anterior), `pci_proposals`, las claves ni los permisos.
+5. Con esto, el programador puede publicar el sitio desde `main` en cualquier momento.
+
+**Cómo volver atrás:** publicar el respaldo de la versión 8. La migración no requiere reversión para la versión anterior: solo agrega un índice y dos funciones.
