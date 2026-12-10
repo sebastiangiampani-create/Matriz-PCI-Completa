@@ -1,0 +1,42 @@
+name: Validar conservación con escuelas reales (solo lectura)
+# Lee pci_proposals de producción con el secreto SUPABASE_SERVICE_ROLE_KEY_LECTURA y
+# ejecuta los validadores de conservación y navegador por escuela. NO escribe en Supabase,
+# NO sube artefactos y el registro muestra solo «escuela N: OK / FALLA(categoría)» y conteos.
+on:
+  push:
+    branches: [integracion/continuidad-homologacion-20261209]
+    paths: ['.github/validacion-real/solicitud.txt']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validar-escuelas-reales
+  cancel-in-progress: false
+
+jobs:
+  escuelas-reales:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    env:
+      SUPABASE_URL: https://agmebsotbuurbnldxewf.supabase.co
+      SUPABASE_SERVICE_ROLE_KEY_LECTURA: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY_LECTURA }}
+      PCI_PARALELO: '2'
+    steps:
+      - name: Comprobar que la clave está cargada
+        run: |
+          if [ -z "$SUPABASE_SERVICE_ROLE_KEY_LECTURA" ]; then
+            echo "FALTA LA CLAVE: cargue el secreto SUPABASE_SERVICE_ROLE_KEY_LECTURA en Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Instalar Chromium de prueba
+        run: |
+          npm install --no-save playwright@1.55.0
+          npx playwright install --with-deps chromium
+      - name: Validar las escuelas con trabajo previo (solo resultados por escuela)
+        run: node scripts/validar-escuelas-reales.mjs

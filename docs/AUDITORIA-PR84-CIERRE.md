@@ -362,3 +362,27 @@ El validador entraba con `view=desarrollo`, donde `#offer` está oculto (`displa
    - Desde este entorno no hay un canal privado que traiga los documentos de producción sin pasarlos por la conversación. Oxford se trajo así, enmascarado, a un costo que no escala a 114.
    - Se requiere elegir un canal privado que no publique datos.
 3. **Técnica.** Las siete escuelas técnicas no tienen especialidad declarada en sus PCI vigentes. Hace falta la especialidad institucional verificada de cada una; no se inventa.
+
+## Bloque 9 · Validación con las escuelas reales sin rama de Supabase
+
+**Decisiones de Sebastián (2026-12-10):**
+- No se autoriza la rama de Supabase con costo.
+- Las especialidades técnicas las define cada escuela al crear su PCI. Una escuela puede tener más de una especialidad.
+- Para las 114 escuelas se usará un trabajo de GitHub con la clave cargada como secreto, desde el celular.
+
+**Implementación:**
+- `scripts/validar-escuelas-reales.mjs` lee `pci_proposals` con una sola consulta GET, sin escrituras.
+- Para cada escuela con trabajo ejecuta los dos validadores en procesos hijos y publica solo «escuela N: OK / FALLA(categoría)» y conteos. Nunca publica nombres, objetivos, contenidos ni el texto de los errores.
+- Las técnicas se informan como «pendiente de especialidad declarada por la escuela».
+- Los documentos solo existen en un directorio temporal del equipo de ejecución y se borran al terminar.
+- Flujo `.github/workflows/validar-escuelas-reales.yml`:
+  - Permisos de solo lectura del repositorio y sin artefactos.
+  - Se dispara al modificar `.github/validacion-real/solicitud.txt` en la rama del PR.
+  - Falla con un aviso claro si falta el secreto `SUPABASE_SERVICE_ROLE_KEY_LECTURA`.
+- Regresión `tests/validar-escuelas-reales.test.mjs`: en éxito publica solo el resultado y los conteos; en falla, la categoría genérica sin reenviar textos; el flujo no sube artefactos.
+- Prueba local con Oxford y los fixtures:
+  - 3 de 3 escuelas validables OK en conservación y navegador.
+  - La técnica, pendiente.
+  - La escuela vacía, excluida.
+
+**Límite:** la clave service_role da acceso completo. El script solo la usa para leer, pero quien tenga permiso de escritura en el repositorio podría usarla en otro flujo. Se recomienda rotarla al terminar la validación.
