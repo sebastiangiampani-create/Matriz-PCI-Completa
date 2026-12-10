@@ -73,6 +73,20 @@ async function validar(legado, orientacion, perfilTecnico = null) {
   const p = migrar(contrato);
   if (MUTAR) MUTAR(p);
   const v2 = Object.entries(p.groups);
+  // Antes de atribuir contenidos, exigir multiplicidad de originales íntegros.
+  // Dos originales gemelos pueden vivir en áreas diferentes. Si uno se altera,
+  // el otro no debe ocultar la pérdida ni atribuir sus pendientes al primero.
+  const copias = new Map();
+  for (const g of [...v2.map(([,g]) => g.grupoOriginal), ...[...p.pendientes,...p.sinUbicar].filter(x => x.tipo === 'agrupamiento').map(x => x.grupoOriginal)]) {
+    if (g === undefined) continue;
+    const k = canon(g); copias.set(k,(copias.get(k)||0)+1);
+  }
+  for (const [area,a] of Object.entries(legado.areas)) for (const g of a.groups || []) {
+    if (agrupamientoVacio(g)) continue;
+    const k = canon(g), n = copias.get(k)||0;
+    assert.ok(n > 0, `${area}/${g.id}: agrupamiento con trabajo sin destino V2 ni original conservado`);
+    copias.set(k,n-1);
+  }
   const usadosBloqueados = new Set(), usadosVacios = new Set();
   const usados = new Set(); // correspondencia uno a uno: un destino V2 no puede justificar dos agrupamientos
   const vistos = new Map(), catalogo = new Set(matrixRows.map(x => x.id));
