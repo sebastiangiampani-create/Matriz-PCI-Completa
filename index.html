@@ -42,7 +42,7 @@
 <section id="school" class="panel active">
 <aside class="release-notice" id="pciUpdateNotice" aria-labelledby="pciUpdateTitle">
 <div><h2 id="pciUpdateTitle">Nueva actualización</h2><p>Consultá o descargá el manual de usuario para conocer las novedades, configurar los PCI y recuperar el trabajo curricular anterior.</p></div>
-<div class="release-actions"><button type="button" class="btn primary" id="manualOpen" aria-haspopup="dialog" aria-controls="manualDialog">Ver manual de usuario</button><a class="btn" href="manuales/manual-usuario-pci-v2-actualizado.pdf" download="Manual_de_usuario_PCI_V2.pdf">Descargar PDF</a></div>
+<div class="release-actions"><button type="button" class="btn primary" id="manualOpen" aria-haspopup="dialog" aria-controls="manualDialog">Ver manual de usuario</button><a class="btn" href="manuales/manual-usuario-pci.pdf" download="Manual_de_usuario_PCI.pdf">Descargar PDF</a></div>
 </aside>
 <div class="grid">
 <form id="schoolForm" class="card"><h2>Constructor curricular · clave PCI</h2><p class="models-note">Este acceso es exclusivo para trabajar mapas, contenidos y planes de aprendizaje de tu escuela. La gestión institucional se realiza con la clave DIR.</p><div class="fields">
@@ -133,12 +133,12 @@ if(continueToOrganization){
 loadCatalog();
 </script>
 <dialog class="manual-dialog" id="manualDialog" aria-labelledby="manualDialogTitle">
-<div class="manual-bar"><h2 id="manualDialogTitle">Manual de usuario · Matriz PCI V2</h2><div><a class="btn" href="manuales/manual-usuario-pci-v2-actualizado.pdf" download="Manual_de_usuario_PCI_V2.pdf">PDF</a><button type="button" class="btn ghost" id="manualClose">Cerrar</button></div></div>
-<iframe class="manual-frame" id="manualFrame" title="Manual de usuario · Matriz PCI V2"></iframe>
+<div class="manual-bar"><h2 id="manualDialogTitle">Manual de usuario · Matriz PCI</h2><div><a class="btn" href="manuales/manual-usuario-pci.pdf" download="Manual_de_usuario_PCI.pdf">PDF</a><button type="button" class="btn ghost" id="manualClose">Cerrar</button></div></div>
+<iframe class="manual-frame" id="manualFrame" title="Manual de usuario · Matriz PCI"></iframe>
 </dialog>
 <script>
 (()=>{const d=document.getElementById('manualDialog'),f=document.getElementById('manualFrame'),o=document.getElementById('manualOpen'),c=document.getElementById('manualClose');if(!d||!o)return;
-const abrir=()=>{if(!f.getAttribute('src'))f.src='manuales/manual-usuario-pci-v2-actualizado.html?v=20261210';if(typeof d.showModal==='function')d.showModal();else window.open('manuales/manual-usuario-pci-v2-actualizado.html','_blank','noopener');};
+const abrir=()=>{if(!f.getAttribute('src'))f.src='manuales/manual-usuario-pci.html?v=20261210b';if(typeof d.showModal==='function')d.showModal();else window.open('manuales/manual-usuario-pci.html','_blank','noopener');};
 o.addEventListener('click',abrir);c.addEventListener('click',()=>d.close());d.addEventListener('click',e=>{if(e.target===d)d.close();});d.addEventListener('close',()=>o.focus());})();
 </script>
 </body></html>
