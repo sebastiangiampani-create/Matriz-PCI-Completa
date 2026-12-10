@@ -351,3 +351,14 @@ El validador entraba con `view=desarrollo`, donde `#offer` está oculto (`displa
 - `validar-navegador-real` con los tres fixtures sintéticos (Media duplicado, gemelos, Técnica Computación): OK.
 
 **Observación (sin cambios, por la restricción de navegación):** en Técnica la incorporación solo se ofrece desde «1 · Constructor curricular». Quien entra por «2 · Desarrollo curricular» no ve el aviso. No hay pérdida: el trabajo anterior sigue disponible y el aviso aparece en el Constructor.
+
+**CI de `8ac2f1d`:** los cinco flujos en verde: Validar integración multi-PCI ([48526447719](https://github.com/sebastiangiampani-create/Matriz-PCI-Completa/actions/runs/48526447719)), Motor V2 real por tres modalidades, Rescate constructor, Validar ajustes PCI y Verificar acceso seguro.
+
+**Impedimentos pendientes de decisión humana (registrados el 2026-12-10):**
+1. **Rama aislada de Supabase.**
+   - La creación genera costo por hora y la herramienta la bloqueó sin autorización expresa. No se creó.
+   - La rama nace sin datos de producción. Sirve para aplicar y probar la migración y las RPC sobre el esquema real, no para validar las escuelas.
+2. **Validación de las 114 escuelas.**
+   - Desde este entorno no hay un canal privado que traiga los documentos de producción sin pasarlos por la conversación. Oxford se trajo así, enmascarado, a un costo que no escala a 114.
+   - Se requiere elegir un canal privado que no publique datos.
+3. **Técnica.** Las siete escuelas técnicas no tienen especialidad declarada en sus PCI vigentes. Hace falta la especialidad institucional verificada de cada una; no se inventa.
