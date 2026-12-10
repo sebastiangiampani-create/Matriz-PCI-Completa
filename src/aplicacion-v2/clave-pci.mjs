@@ -11,9 +11,11 @@
  */
 // CLAVE-PCI-INICIO
 const ESPACIOS_PG=/(?:[^\S\uFEFF]|[\u001C-\u001F\u0085])+/g;
+const recortarTituloPci=x=>String(x??'').replace(/^(?:[^\S\uFEFF]|[\u001C-\u001F\u0085])+|(?:[^\S\uFEFF]|[\u001C-\u001F\u0085])+$/g,'');
+const recortarEspecialidadPci=x=>String(x??'').replace(/^ +| +$/g,'');
 const nombrePci=x=>String(x??'').replace(ESPACIOS_PG,' ').replace(/^ +| +$/g,'').toLowerCase();
-const especialidadPci=x=>String(x??'').replace(/^ +| +$/g,'').toLowerCase();
+const especialidadPci=x=>recortarEspecialidadPci(x).toLowerCase();
 const ofertaPci=x=>[x.model,x.model==='tecnica'?especialidadPci(x.specialty_name):String(x.orientation_id||''),x.shift_id].join('|');
 const clavePci=x=>ofertaPci(x)+'|'+nombrePci(x.title);
 // CLAVE-PCI-FIN
-export {nombrePci,especialidadPci,ofertaPci,clavePci};
+export {nombrePci,especialidadPci,ofertaPci,clavePci,recortarTituloPci,recortarEspecialidadPci};

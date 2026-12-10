@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import { crearArnes, token } from './edge-multipci-arnes.mjs';
-import { clavePci, nombrePci } from '../src/aplicacion-v2/clave-pci.mjs';
+import { clavePci, nombrePci, recortarTituloPci, recortarEspecialidadPci } from '../src/aplicacion-v2/clave-pci.mjs';
 
 const ESCUELA = 1234;
 const pciBase = (extra = {}) => ({ pci_id: randomUUID(), school_id: ESCUELA, model: 'comun', orientation_id: 'economia_administracion',
@@ -189,4 +189,16 @@ test('Cierre H8: otra división aparece entre listado y alta; exige confirmació
   assert.equal(r.status,409,JSON.stringify(r.cuerpo));assert.equal(r.cuerpo.code,'PCI_DIVISION_REQUIERE_CONFIRMACION');assert.equal(a.filas.length,1);
   const c=await crear(a,{title:'1B Economía',confirmar_division:true});
   assert.equal(c.status,201);assert.equal(a.filas.length,2);
+});
+
+
+test('Cierre H5: el alta no elimina U+FEFF ni trunca nombres; la limpieza de entrada coincide con la clave',async()=>{
+  const p=pciBase(),a=await crearArnes({pcis:[p]});
+  assert.equal(recortarTituloPci('\u0085 1A Economía \u001c'),'1A Economía');
+  assert.equal(recortarTituloPci('\ufeff1A Economía'),'\ufeff1A Economía');
+  assert.equal(recortarEspecialidadPci('  Computación  industrial '),'Computación  industrial');
+  const distintivo=await crear(a,{title:'\ufeff1A Economía',confirmar_division:true});
+  assert.equal(distintivo.status,201,JSON.stringify(distintivo.cuerpo));
+  const largo=await crear(a,{title:'X'.repeat(151),confirmar_division:true});
+  assert.equal(largo.status,400);
 });

@@ -23,8 +23,10 @@ const ALLOWED_SHIFTS=['manana','tarde','vespertino','noche'];
 // Clave canónica de PCI: copia literal de src/aplicacion-v2/clave-pci.mjs (verificada por prueba).
 // CLAVE-PCI-INICIO
 const ESPACIOS_PG=/(?:[^\S\uFEFF]|[\u001C-\u001F\u0085])+/g;
+const recortarTituloPci=x=>String(x??'').replace(/^(?:[^\S\uFEFF]|[\u001C-\u001F\u0085])+|(?:[^\S\uFEFF]|[\u001C-\u001F\u0085])+$/g,'');
+const recortarEspecialidadPci=x=>String(x??'').replace(/^ +| +$/g,'');
 const nombrePci=x=>String(x??'').replace(ESPACIOS_PG,' ').replace(/^ +| +$/g,'').toLowerCase();
-const especialidadPci=x=>String(x??'').replace(/^ +| +$/g,'').toLowerCase();
+const especialidadPci=x=>recortarEspecialidadPci(x).toLowerCase();
 const ofertaPci=x=>[x.model,x.model==='tecnica'?especialidadPci(x.specialty_name):String(x.orientation_id||''),x.shift_id].join('|');
 const clavePci=x=>ofertaPci(x)+'|'+nombrePci(x.title);
 // CLAVE-PCI-FIN
@@ -405,11 +407,11 @@ Deno.serve(async req=>{
     if(!object(status)||Number(status.school_id)!==sid||status.mode!=='pilot'||status.source_changed!==false)
      return err('La creación de nuevos PCI de esta escuela está pendiente de revisión de actualización.',409);
    }
-   const model=String(body.model||''),shift=String(body.shift_id||''),title=clean(body.title,150);
-   if(!ALLOWED_MODELS.includes(model)||!ALLOWED_SHIFTS.includes(shift)||title.length<3)return err('Modelo, turno o título inválido.');
+   const model=String(body.model||''),shift=String(body.shift_id||''),title=recortarTituloPci(body.title);
+   if(!ALLOWED_MODELS.includes(model)||!ALLOWED_SHIFTS.includes(shift)||title.length<3||title.length>150)return err('Modelo, turno o título inválido.');
    const orientation=model==='tecnica'?'':String(body.orientation_id||'');
-   const specialty=model==='tecnica'?clean(body.specialty_name,150):null;
-   if(model==='tecnica'&&(!specialty||specialty.length<3))return err('Seleccioná una especialidad.');
+   const specialty=model==='tecnica'?recortarEspecialidadPci(body.specialty_name):null;
+   if(model==='tecnica'&&(!specialty||specialty.length<3||specialty.length>150))return err('Seleccioná una especialidad.');
    if(model!=='tecnica'&&!/^[a-z][a-z0-9_]{2,79}$/.test(orientation))return err('Orientación inválida.');
    // Entre los no archivados, no se admite otro PCI con igual modalidad, orientación
    // (o especialidad técnica), turno y nombre: evita repartir el trabajo entre dos PCI

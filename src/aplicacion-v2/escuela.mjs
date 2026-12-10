@@ -8,7 +8,7 @@ import {SPECIALTIES,findSpecialty} from '../tecnica/pautas-pci-20261005.mjs';
 import {agruparPcis,TURNOS} from '../pci-turnos-organizacion.mjs';
 import {pciRouteHref,parsePciRoute} from '../pci-router.mjs';
 import {historicCountsForPci} from '../vinculos-historicos.mjs';
-import {nombrePci,ofertaPci} from './clave-pci.mjs';
+import {nombrePci,ofertaPci,recortarTituloPci} from './clave-pci.mjs';
 import {createHistoricAssignmentUI} from '../vinculos-historicos-ui.mjs';
 
 const $=id=>document.getElementById(id);
@@ -203,7 +203,7 @@ export function montarEscuela({contexto,escuelas=[],pcis=[],vinculos=null,client
     const model=$('pciModel').value,shiftId=$('pciShift').value;
     const orientationId=model==='tecnica'?'':$('orientation').value;
     const specialtyName=model==='tecnica'?findSpecialty($('specialtyName').value)?.name||'':'';
-    const title=$('pciTitleInput').value.trim();
+    const title=recortarTituloPci($('pciTitleInput').value);
     try{
       if(!['comun','tecnica','ba15'].includes(model))throw Error('Seleccioná un modelo curricular válido.');
       if(!TURNOS.some(([id])=>id===shiftId))throw Error('Seleccioná un turno válido.');

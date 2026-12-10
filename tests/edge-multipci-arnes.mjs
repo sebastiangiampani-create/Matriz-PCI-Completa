@@ -49,8 +49,8 @@ export async function crearArnes({ pcis = [], liberacion = '0', antesDeCrear = n
       }
       case 'pci_workspace_create_pci_confirmed_v1': {
         if (antesDeCrear) antesDeCrear(filas);
-        const nuevo = { pci_id: randomUUID(), school_id: a.p_school_id, model: a.p_model, shift_id: a.p_shift_id, title: a.p_title.trim(),
-          specialty_name: a.p_specialty_name, orientation_id: a.p_model === 'tecnica' ? 'tecnica_' + a.p_specialty_name.trim().toLowerCase() : a.p_orientation_id,
+        const nuevo = { pci_id: randomUUID(), school_id: a.p_school_id, model: a.p_model, shift_id: a.p_shift_id, title: a.p_title.replace(/^ +| +$/g,''),
+          specialty_name: a.p_specialty_name, orientation_id: a.p_model === 'tecnica' ? 'tecnica_' + a.p_specialty_name.replace(/^ +| +$/g,'').toLowerCase() : a.p_orientation_id,
           process_id: randomUUID(), status: 'borrador' };
         // Equivalente al índice único parcial (no archivados, nombre canónico).
         if (filas.some(p => p.status !== 'archivado' && p.school_id === nuevo.school_id && clavePci(p) === clavePci(nuevo)))
