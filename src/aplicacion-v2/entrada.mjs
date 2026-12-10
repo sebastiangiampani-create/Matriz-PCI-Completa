@@ -151,13 +151,16 @@ async function ofrecerResguardosServidor({cliente, contexto, lista}) {
   };
   // «Mostrar más»: páginas siguientes sin perder referencias (la lista completa está en el servidor).
   const mas = crear('Mostrar más resguardos', async () => {
-    try {
+     if (mas.disabled || siguiente === null) return;
+     mas.disabled = true;
+     try {
       const pagina = await cliente.listarResguardosConflicto(contexto, {cursor: siguiente, limit: POR_PAGINA});
       pagina.resguardos.forEach(agregar);
       siguiente = pagina.siguiente;
       mas.hidden = siguiente === null;
     } catch (error) { bloque.append(document.createElement('br'), 'No se pudo cargar más: ' + (error.message || error)); }
-  }, 'pci-v2-resguardo-servidor-mas');
+    finally { mas.disabled = false; }
+   }, 'pci-v2-resguardo-servidor-mas');
   let siguiente = lista.siguiente;
   bloque.append(mas);
   lista.resguardos.forEach(agregar);
@@ -312,8 +315,13 @@ async function iniciar() {
         id ??= globalThis.crypto.randomUUID();
         const r = await cliente.guardarResguardoConflicto(contexto, pendiente,
           {backup_id: id, expected_revision: revision, base_revision: contexto.revisionRemota});
-        revision = r.revision;
-        contexto.resguardoServidor = id;
+        id = r.backup_id || id;
+         revision = r.revision;
+         contexto.resguardoServidor = id;
+         if (r.indexado === false && r.localizable !== true) {
+           informar('El documento está resguardado en el servidor, pero aún no se confirmó su acceso desde otra computadora. Conservá también la copia local.', true);
+           return false;
+         }
         informar('Otra persona guardó antes. Tus cambios quedaron resguardados en el servidor, sin pisar lo vigente. ' +
           'Podés recuperarlos desde cualquier computadora.');
         return true;

@@ -225,14 +225,16 @@ export function crearClienteEscuela({fetchImpl=globalThis.fetch,storage=globalTh
     if(!Number.isSafeInteger(expected_revision)||expected_revision<0)
       throw error('REVISION_INVALIDA','Revisión del resguardo inválida.');
     const documento=crearDocumentoV2(estado,contexto);
-    const enviar=revision=>request('save-school-pci-conflict-backup',{
-      school_id:id,pci_id:identity.pciId,backup_id,expected_revision:revision,base_revision,document:documento});
-    let result,esperada=expected_revision;
+    let idResguardo=backup_id;
+    const enviar=esperada=>request('save-school-pci-conflict-backup',{
+      school_id:id,pci_id:identity.pciId,backup_id:idResguardo,expected_revision:esperada,base_revision,document:documento});
+    let esperada=expected_revision,result;
     try{result=await enviar(esperada);}
     catch(fallo){
-      // La revisión del propio resguardo cambió (p. ej. respuesta perdida): se continúa sobre la vigente.
+      // Un conflicto de contenido distinto no autoriza a rebasar la revisión.
+      // Se conserva el resguardo anterior y se crea otro con identidad propia.
       if(fallo.status!==409||fallo.codigoServidor!=='stale_revision'||!Number.isSafeInteger(fallo.detalle?.current_revision))throw fallo;
-      esperada=fallo.detalle.current_revision;
+      idResguardo=globalThis.crypto.randomUUID();esperada=0;
       result=await enviar(esperada);
     }
     const revision=revisionOf(result.revision,true);
@@ -241,10 +243,10 @@ export function crearClienteEscuela({fetchImpl=globalThis.fetch,storage=globalTh
     // El documento ya está a salvo; si el índice no se actualizó, se repara de forma idempotente.
     let indexado=result.indexado!==false;
     for(let intento=0;!indexado&&intento<3;intento++){
-      try{indexado=(await request('index-school-pci-conflict-backup',{school_id:id,pci_id:identity.pciId,backup_id,base_revision})).indexado===true;}
+      try{indexado=(await request('index-school-pci-conflict-backup',{school_id:id,pci_id:identity.pciId,backup_id:idResguardo,base_revision})).indexado===true;}
       catch{/* El próximo guardado del resguardo vuelve a reparar el índice. */}
     }
-    return {...copy(result),revision,indexado};
+    return {...copy(result),backup_id:idResguardo,revision,indexado};
   }
   /** Lista paginada, del resguardo más reciente al más antiguo. Nunca se descartan referencias. */
   async function listarResguardosConflicto(contexto,{cursor=0,limit=20}={}){

@@ -116,15 +116,17 @@ test('Edge Function: el resguardo usa una unidad propia, mismo alcance y nunca l
 });
 
 // Auditoría cruzada de 9c7a36a, hallazgo 1 (lado cliente).
-test('cliente: si la revisión del propio resguardo avanzó (respuesta perdida), reintenta una vez sobre la vigente', async () => {
+test('cliente: un conflicto con otro documento crea un resguardo independiente, sin rebasar el anterior', async () => {
   const { c, calls } = await cliente('editor', b => {
     if (b.action !== 'save-school-pci-conflict-backup') return {};
-    if (b.expected_revision === 0) return { __status: 409, body: { ok: false, status: 409, code: 'stale_revision', current_revision: 1, backup_id: b.backup_id } };
+    if (b.backup_id === BACKUP) return { __status: 409, body: { ok: false, status: 409, code: 'stale_revision', current_revision: 1, backup_id: b.backup_id } };
     return { ok: true, revision: b.expected_revision + 1, backup_id: b.backup_id, indexado: true };
   });
   const r = await c.guardarResguardoConflicto(context(), state('ultimo'), { backup_id: BACKUP, expected_revision: 0 });
-  assert.equal(r.revision, 2); assert.equal(r.indexado, true);
-  assert.deepEqual(calls.filter(x => x.action === 'save-school-pci-conflict-backup').map(x => x.expected_revision), [0, 1]);
+  assert.equal(r.revision, 1); assert.equal(r.indexado, true); assert.notEqual(r.backup_id,BACKUP);
+  const saves=calls.filter(x=>x.action==='save-school-pci-conflict-backup');
+  assert.deepEqual(saves.map(x=>x.expected_revision),[0,0]);
+  assert.deepEqual(saves.map(x=>x.backup_id),[BACKUP,r.backup_id]);
 });
 test('cliente: un 409 distinto de stale_revision o sin revisión vigente no se reintenta', async () => {
   const { c, calls } = await cliente('editor', b => b.action === 'save-school-pci-conflict-backup'
