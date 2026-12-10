@@ -52,6 +52,7 @@ const conteos = data => {
 
 // Categorías genéricas: nunca se reenvía el texto del error (puede contener nombres o contenidos).
 const CATEGORIAS = [
+  [/espacio-no-visible/, 'espacio-no-visible'],
   [/sin destino|original conservado|destino único/i, 'agrupamiento-sin-destino'],
   [/único agrupamiento original|huérfan/i, 'destino-sin-original'],
   [/procedencia|selección/i, 'procedencia-de-planes'],

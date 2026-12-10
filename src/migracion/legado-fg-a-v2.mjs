@@ -217,10 +217,14 @@ function distribuir({ tipo, fila, anio, grupos }) {
 /**
  * @param {object} args Copia exportada de FG, catálogos de referencia y modelo V2.
  *   model: 'media' | 'tecnica' | 'ba15' o {model, subjects}. Sin subjects no se proponen materias.
+ *   slotsHabilitados: opcional, ids de los espacios que la grilla real de esta orientación muestra.
+ *     Un agrupamiento destinado a un espacio de una fila presente pero inexistente en la grilla
+ *     (p. ej. Ciencias Naturales de 5.º en orientaciones sin ese laboratorio) no se oculta:
+ *     queda sin ubicar, con su original íntegro y visible para la escuela.
  * @returns {{placements:object,groups:object,pendientes:Array,sinUbicar:Array,omitidosVacios:Array,socialOption:string|null,resumen:object}}
  */
 export function migrarLegadoFgAV2({
-  legacyState, matrixRows, v2FgRows, approvedMappings = {}, decisionesNoTransferibles = {}, equivalenciasOtroAnio = {}, equivalenciasParciales = {}, conjuntosDeCobertura = [], historicosAmbito = {}, decisionesAmbito = {}, model, orientationId
+  legacyState, matrixRows, v2FgRows, approvedMappings = {}, decisionesNoTransferibles = {}, equivalenciasOtroAnio = {}, equivalenciasParciales = {}, conjuntosDeCobertura = [], historicosAmbito = {}, decisionesAmbito = {}, model, orientationId, slotsHabilitados = null
 }) {
   if (!objeto(legacyState?.areas) || !Array.isArray(matrixRows) || !Array.isArray(v2FgRows)) {
     throw new TypeError('Se requieren áreas históricas y ambos catálogos completos.');
@@ -252,6 +256,12 @@ export function migrarLegadoFgAV2({
   const matriz = copiar(matrixRows);
   const v2 = copiar(v2FgRows);
   const aprobadas = copiar(approvedMappings);
+  if (slotsHabilitados !== null && !Array.isArray(slotsHabilitados)) throw new TypeError('slotsHabilitados debe ser una lista de espacios.');
+  const grilla = slotsHabilitados ? new Set(slotsHabilitados.map(String)) : null;
+  const filaDe = slot => String(slot).replace(/-[cn]\d+$/, '');
+  const filasGrilla = grilla ? new Set([...grilla].map(filaDe)) : null;
+  // Sólo se exige el espacio cuando su fila existe en la grilla (filas como socialB aparecen recién al aplicar).
+  const fueraDeGrilla = slot => !!grilla && filasGrilla.has(filaDe(slot)) && !grilla.has(String(slot));
   const placements = {}, groups = {}, pendientes = [], sinUbicar = [], omitidosVacios = [];
   let socialOption = null;
   const indiceMatriz = new Map(matriz.map(x => [String(x.id), x]));
@@ -321,6 +331,10 @@ export function migrarLegadoFgAV2({
       for (const { grupo, slot, cuatrimestre, fila } of reparto.ubicados) {
         if (!permitido(tipo, fila, anio, cuatrimestre)) {
           guardarSinUbicar(area, grupo, `El espacio ${slot} no está habilitado por el modelo V2`);
+          continue;
+        }
+        if (fueraDeGrilla(slot)) {
+          guardarSinUbicar(area, grupo, `El espacio ${slot} no existe en la grilla de esta orientación`);
           continue;
         }
         if (Object.hasOwn(groups, slot)) {

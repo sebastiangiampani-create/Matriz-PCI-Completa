@@ -246,7 +246,9 @@
       : {};
     contratoCobertura=config.modelo==='media'?mappings:null;
     return config.migracion.migrarLegadoFgAV2({legacyState:source,matrixRows:rows,v2FgRows:effective,
-      model:{model:config.modelo,subjects},orientationId:track,...mappings});
+      model:{model:config.modelo,subjects},orientationId:track,...mappings,
+      // Grilla real de la orientación: nada se incorpora en un espacio que la escuela no puede ver.
+      slotsHabilitados:window.PCIPhase2V28.groups().map(g=>g.id)});
   }
 
   async function prepareMigration(input = {}) {

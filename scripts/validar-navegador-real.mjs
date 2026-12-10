@@ -150,6 +150,10 @@ try {
         selecciones += historicos.size;
       }
     }
+    // Todo destino histórico debe ser un espacio visible y editable en la grilla de la orientación.
+    const visibles = new Set(await page.evaluate(() => window.PCIPhase2V28.groups().map(g => g.id)));
+    const ocultos = destinos.map(([slot]) => slot).filter(slot => !visibles.has(slot));
+    assert.deepEqual(ocultos, [], 'espacio-no-visible: trabajo incorporado en espacios que la grilla no muestra');
     const huerfanos = destinos.filter(([slot]) => !usados.has(slot)).map(([slot]) => slot);
     assert.deepEqual(huerfanos, [], 'cada destino histórico corresponde a un único agrupamiento original');
     Object.assign(r, { agrupamientosConTrabajo: conTrabajo, conservadosSinUbicar: sinUbicar, planesVerificados: planes, seleccionesVerificadas: selecciones, propiosVerificados: propios });

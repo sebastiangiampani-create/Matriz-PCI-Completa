@@ -1,3 +1,2 @@
 Modificar esta línea solicita una nueva validación con las escuelas reales (solo lectura).
-Solicitud: 2 (2026-12-10) · diagnóstico de las 4 fallas de navegador
-Escuelas: 1034,1042,1053,1061
+Solicitud: 3 (2026-12-10) · barrido completo tras corregir espacios no visibles

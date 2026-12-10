@@ -386,3 +386,28 @@ El validador entraba con `view=desarrollo`, donde `#offer` está oculto (`displa
   - La escuela vacía, excluida.
 
 **Límite:** la clave service_role da acceso completo. El script solo la usa para leer, pero quien tenga permiso de escritura en el repositorio podría usarla en otro flujo. Se recomienda rotarla al terminar la validación.
+
+**Primer barrido real (CI [48534751049](https://github.com/sebastiangiampani-create/Matriz-PCI-Completa/actions/runs/48534751049)), solo lectura:**
+- 235 filas de `pci_proposals`. 63 escuelas tienen trabajo según el criterio del motor (`agrupamientoVacio`), 6 de ellas técnicas.
+  - Una consulta SQL independiente con el mismo criterio, campo por campo, también da 63.
+  - La cifra «114» del Bloque 5 incluía escuelas con planes vacíos de plantilla. Esas escuelas no tienen trabajo que perder: el motor las omite y su original sigue en la base.
+- Conservación: 57 de 57 escuelas validables OK.
+- Navegador: 53 de 57 OK. Fallan 4 (1034, 1042, 1053 y 1061) con `TypeError` en `validar-navegador-real.mjs:164`, línea obtenida con la ubicación segura del barrido.
+
+**Causa (reproducida con un caso sintético):**
+- `permitido()` habilita Ciencias Naturales en los cuatrimestres 1 a 10 para todo Media. Pero la grilla real de algunas orientaciones, como Ciencias Naturales, no tiene ese laboratorio en 5.º año (`naturales-c9`/`c10`).
+- La incorporación guardaba el trabajo en un espacio que la escuela **no puede ver ni editar**. No se borraba, pero quedaba oculto: pérdida práctica.
+- El validador de conservación no podía detectarlo porque no conoce la grilla. El del navegador sí.
+
+**Corrección:**
+- `migrarLegadoFgAV2` recibe `slotsHabilitados` y `runtime-v2.js` le pasa la grilla real (`PCIPhase2V28.groups()`).
+- Un agrupamiento destinado a un espacio inexistente de una fila presente queda **sin ubicar, con su original íntegro y visible** en el aviso.
+- Las filas que aparecen recién al aplicar la incorporación, como socialB, no se bloquean.
+- El validador del navegador exige que todo destino histórico sea un espacio visible (`espacio-no-visible`).
+
+**Regresión:** `tests/slots-habilitados.test.mjs`.
+
+**Ejecución local:**
+- 590 pruebas (585 superadas, 5 omitidas por diseño, 0 fallas).
+- 20/20 pruebas de navegador.
+- Validador del navegador OK con los fixtures y con Oxford.
