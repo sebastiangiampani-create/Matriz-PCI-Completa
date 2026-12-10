@@ -69,7 +69,11 @@ const CATEGORIAS = [
 const ubicacion = texto => {
   const clase = (texto.match(/\b(AssertionError|TimeoutError|TypeError|ReferenceError|RangeError|SyntaxError|Error)\b/) || [])[1] || 'sin-clase';
   const lineas = [...texto.matchAll(/(scripts\/[\w./-]+\.mjs|src\/[\w./-]+\.m?js):(\d+)/g)].map(m => m[1].split('/').pop() + ':' + m[2]);
-  return ' · ' + clase + (lineas.length ? ' en ' + [...new Set(lineas)].slice(0, 3).join(' < ') : '');
+  // Identificadores genéricos de espacios de la grilla (p. ej. naturales-c9) y orientación: no son datos de la escuela.
+  const espacios = (texto.match(/\[espacios ([a-zA-Z]+-[cn]\d+(?:,[a-zA-Z]+-[cn]\d+)*)\]/) || [])[1];
+  const orientacion = (texto.match(/\[orientacion ([a-z_]+)\]/) || [])[1];
+  return ' · ' + clase + (lineas.length ? ' en ' + [...new Set(lineas)].slice(0, 3).join(' < ') : '') +
+    (espacios ? ' · espacios ' + espacios : '') + (orientacion ? ' · ' + orientacion : '');
 };
 const categoria = texto => (CATEGORIAS.find(([re]) => re.test(texto)) || [, 'otra'])[1];
 
