@@ -71,6 +71,7 @@ await new Promise(d => server.listen(0, '127.0.0.1', d));
 const origin = 'http://127.0.0.1:' + server.address().port;
 
 // ── API simulada con revisiones por PCI ──────────────────────────────────
+let forzar409 = false;
 const unidades = new Map(); // pci_id → { revision, document, history }
 const resguardos = new Map(); // pci_id → { indice: [], items: Map(backup_id → { revision, document }) }
 const resguardosDe = id => resguardos.get(id) || resguardos.set(id, { indice: [], items: new Map() }).get(id);
@@ -106,6 +107,11 @@ async function abrir(ctx, nombre, p, vista = 'desarrollo', { red = () => true } 
     const meta = x => (({ legacy_state, ...m }) => m)(x);
     const p = PCIS.find(x => x.pci_id === b.pci_id);
     if (b.action === 'save-school-pci-unit' && !red()) return route.abort('internetdisconnected');
+    if (b.action === 'save-school-pci-unit' && forzar409) {
+      // Otra persona guardó justo antes: el servidor rechaza sin escribir.
+      report.guardados.push({ sesion: nombre, pci_id: b.pci_id, esperada: b.expected_revision, vigente: unidad(b.pci_id).revision, resultado: 409, forzado: true });
+      return ok({ ok: false, status: 409, code: 'stale_revision', current_revision: unidad(b.pci_id).revision }, 409);
+    }
     switch (b.action) {
       case 'session-info': return ok(sesion);
       case 'list-schools': return ok({ schools: [SCHOOL] });
@@ -122,14 +128,24 @@ async function abrir(ctx, nombre, p, vista = 'desarrollo', { red = () => true } 
         // Mismo contrato que la Edge Function: unidad propia, revisión esperada, índice por PCI.
         const r = resguardosDe(b.pci_id), it = r.items.get(b.backup_id), vigente = it?.revision || 0;
         report.guardados.push({ sesion: nombre, pci_id: b.pci_id, resguardo: b.backup_id, esperada: b.expected_revision, vigente });
-        if (b.expected_revision !== vigente) return ok({ ok: false, status: 409, code: 'stale_revision' }, 409);
         if (b.document?.pciId !== b.pci_id) return ok({ error: 'Documento ajeno' }, 400);
+        const indexar = () => { if (!r.indice.some(x => x.backup_id === b.backup_id)) r.indice.push({ backup_id: b.backup_id, fecha: new Date().toISOString(), actor: nombre, revision_base: b.base_revision }); return true; };
+        if (b.expected_revision !== vigente) {
+          // Reintento tras respuesta perdida (mismo documento ya confirmado) → éxito idempotente.
+          if (it && b.expected_revision === vigente - 1 && JSON.stringify(it.document) === JSON.stringify(b.document))
+            return ok({ ok: true, revision: vigente, backup_id: b.backup_id, repetido: true, indexado: indexar() });
+          if (it) indexar();
+          return ok({ ok: false, status: 409, code: 'stale_revision', current_revision: vigente, backup_id: b.backup_id }, 409);
+        }
         r.items.set(b.backup_id, { revision: vigente + 1, document: copy(b.document) });
-        if (!vigente) r.indice.push({ backup_id: b.backup_id, fecha: new Date().toISOString(), actor: nombre, revision_base: b.base_revision });
-        return ok({ ok: true, revision: vigente + 1, backup_id: b.backup_id });
+        return ok({ ok: true, revision: vigente + 1, backup_id: b.backup_id, indexado: indexar() });
       }
       case 'list-school-pci-conflict-backups':
-        return ok({ school_id: SCHOOL.school_id, pci_id: b.pci_id, resguardos: resguardosDe(b.pci_id).indice });
+      {
+        // Mismo contrato que la Edge Function: paginado del más reciente al más antiguo.
+        const lista = [...resguardosDe(b.pci_id).indice].reverse(), desde = Number(b.cursor) || 0, limite = Math.min(100, Math.max(1, Number(b.limit) || 20));
+        return ok({ school_id: SCHOOL.school_id, pci_id: b.pci_id, total: lista.length, resguardos: lista.slice(desde, desde + limite), siguiente: desde + limite < lista.length ? desde + limite : null });
+      }
       case 'get-school-pci-conflict-backup': {
         const it = resguardosDe(b.pci_id).items.get(b.backup_id);
         return it ? ok({ school_id: SCHOOL.school_id, pci_id: b.pci_id, backup_id: b.backup_id, revision: it.revision, document: it.document }) : ok({ error: 'Resguardo inexistente' }, 404);
@@ -362,10 +378,66 @@ try {
   report.escenarios.n4b = { revision: r2, guardados: simultaneos };
   assert.ok(resguardosDe(P1.pci_id).items.size >= 2, 'N4b: la sesión que perdió también quedó resguardada en el servidor');
 
+  // 4c' · Recuperar con el servidor rechazando (409) o sin conexión: nunca se informa éxito.
+  // (Auditoría cruzada de 9c7a36a, hallazgo 3.)
+  for (const falla of ['409', 'red']) {
+    const ctxE = await contexto();
+    let conRed = true;
+    const pe = await abrir(ctxE, 'E-recuperar-' + falla, P1, 'desarrollo', { red: () => conRed });
+    const recuperarE = pe.locator(`button.pci-v2-resguardo-servidor-recuperar[data-resguardo="${idB}"]`);
+    await recuperarE.waitFor({ timeout: 15000 });
+    const rE = unidad(P1.pci_id).revision, vigenteE = JSON.stringify(unidad(P1.pci_id).document);
+    if (falla === '409') forzar409 = true; else conRed = false;
+    await recuperarE.click();
+    const bloqueE = pe.locator('p.pci-v2-resguardo-servidor');
+    await pe.waitForFunction(() => /No se pudo recuperar|Resguardo recuperado/.test(document.querySelector('p.pci-v2-resguardo-servidor')?.innerText || ''), null, { timeout: 20000 });
+    const textoE = await bloqueE.innerText();
+    forzar409 = false; conRed = true;
+    assert.match(textoE, /No se pudo recuperar: el servidor no confirmó el guardado/, `N4c' (${falla}): se informa que no se confirmó`);
+    assert.doesNotMatch(textoE, /Resguardo recuperado/, `N4c' (${falla}): nunca se informa éxito sin confirmación`);
+    assert.equal(unidad(P1.pci_id).revision, rE, `N4c' (${falla}): no se creó una revisión`);
+    assert.equal(JSON.stringify(unidad(P1.pci_id).document), vigenteE, `N4c' (${falla}): lo vigente queda intacto`);
+    assert.ok(resguardosDe(P1.pci_id).items.has(idB), `N4c' (${falla}): el resguardo sigue en el servidor`);
+    await pe.screenshot({ path: resolve(out, 'n4c-recuperar-falla-' + falla + '.png'), fullPage: false });
+    report.escenarios['n4cFalla' + falla] = { mensaje: textoE.replace(/\s+/g, ' ').slice(-200) };
+    await ctxE.close();
+  }
+
+  // 4c'' · Más de 5 resguardos: «Mostrar más» trae las páginas siguientes sin perder ninguno.
+  {
+    const r = resguardosDe(P1.pci_id);
+    const extra = Array.from({ length: 7 }, (_, i) => `18840000-0000-4000-8000-${String(900000000000 + i)}`);
+    for (const id of extra) { r.items.set(id, { revision: 1, document: copy(unidad(P1.pci_id).document) }); r.indice.push({ backup_id: id, fecha: new Date().toISOString(), actor: 'sim' }); }
+    const ctxF = await contexto();
+    const pf = await abrir(ctxF, 'F-paginas', P1);
+    await pf.locator('p.pci-v2-resguardo-servidor').waitFor({ timeout: 15000 });
+    const ids = async () => pf.locator('button.pci-v2-resguardo-servidor-descargar').evaluateAll(b => b.map(x => x.dataset.resguardo));
+    assert.equal((await ids()).length, 5, "N4c'': primera página de 5");
+    assert.match(await pf.locator('p.pci-v2-resguardo-servidor').innerText(), new RegExp('\\(' + r.indice.length + '\\)'), "N4c'': se informa el total");
+    while (await pf.locator('button.pci-v2-resguardo-servidor-mas:not([hidden])').count()) {
+      const n = (await ids()).length;
+      await pf.locator('button.pci-v2-resguardo-servidor-mas').click();
+      await pf.waitForFunction(n => document.querySelectorAll('button.pci-v2-resguardo-servidor-descargar').length > n, n, { timeout: 10000 });
+    }
+    const todos = await ids();
+    assert.equal(todos.length, r.indice.length, "N4c'': se recorren todos los resguardos");
+    assert.equal(new Set(todos).size, todos.length, "N4c'': sin repetidos");
+    assert.ok(todos.includes(idB), "N4c'': el resguardo de B sigue accesible");
+    report.escenarios.n4cPaginas = { total: r.indice.length, mostrados: todos.length };
+    await ctxF.close();
+  }
+
   // 4c · Recuperar desde otra computadora el resguardo de B como versión nueva.
   const ctxD = await contexto();
   const pd = await abrir(ctxD, 'D-otra-computadora', P1);
   const recuperar = pd.locator(`button.pci-v2-resguardo-servidor-recuperar[data-resguardo="${idB}"]`);
+  await pd.locator('p.pci-v2-resguardo-servidor').waitFor({ timeout: 15000 });
+  // El resguardo de B ya no está en la primera página (hay otros más recientes): «Mostrar más» hasta encontrarlo.
+  while (!(await recuperar.count()) && await pd.locator('button.pci-v2-resguardo-servidor-mas:not([hidden])').count()) {
+    const n = await pd.locator('button.pci-v2-resguardo-servidor-recuperar').count();
+    await pd.locator('button.pci-v2-resguardo-servidor-mas').click();
+    await pd.waitForFunction(n => document.querySelectorAll('button.pci-v2-resguardo-servidor-recuperar').length > n, n, { timeout: 10000 });
+  }
   await recuperar.waitFor({ timeout: 15000 });
   const rAntes = unidad(P1.pci_id).revision, vigenteAntes = copy(unidad(P1.pci_id).document);
   await recuperar.click();

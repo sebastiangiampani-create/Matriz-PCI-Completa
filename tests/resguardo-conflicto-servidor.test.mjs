@@ -82,13 +82,17 @@ test('cliente: sin permiso de edición no se resguarda; con lectura se lista y s
   const doc = { schema: 'v2-original-embedded-v1', schoolId: 1017, pciId: UUID1, model: 'comun', orientationId: 'comunicacion',
     shiftId: 'manana', processId: 'pci-' + UUID1, legacySha256: 'a'.repeat(64), v2: state('recuperable') };
   const { c, calls } = await cliente('school_admin', b => {
-    if (b.action === 'list-school-pci-conflict-backups') return { school_id: 1017, pci_id: UUID1, resguardos: [{ backup_id: BACKUP, fecha: '2026-12-09T20:00:00Z' }, { backup_id: 'malo' }] };
+    if (b.action === 'list-school-pci-conflict-backups') return { school_id: 1017, pci_id: UUID1, total: 2, siguiente: null, resguardos: [{ backup_id: BACKUP, fecha: '2026-12-09T20:00:00Z' }, { backup_id: 'malo' }] };
     if (b.action === 'get-school-pci-conflict-backup') return { school_id: 1017, pci_id: UUID1, backup_id: BACKUP, revision: 2, document: doc };
     return {};
   });
   await assert.rejects(() => c.guardarResguardoConflicto(context(), state('x'), { backup_id: BACKUP }), { code: 'SIN_PERMISO' });
   assert.ok(!calls.some(x => x.action === 'save-school-pci-conflict-backup'));
-  assert.deepEqual((await c.listarResguardosConflicto(context())).map(r => r.backup_id), [BACKUP], 'se descartan entradas inválidas');
+  const lista = await c.listarResguardosConflicto(context(), { cursor: 0, limit: 5 });
+  assert.deepEqual(lista.resguardos.map(r => r.backup_id), [BACKUP], 'se descartan entradas inválidas');
+  assert.equal(lista.total, 2); assert.equal(lista.siguiente, null);
+  const pedido = calls.find(x => x.action === 'list-school-pci-conflict-backups');
+  assert.equal(pedido.cursor, 0); assert.equal(pedido.limit, 5);
   const r = await c.obtenerResguardoConflicto(context(), BACKUP);
   assert.equal(r.document.v2.maps['Comunicación'].marca, 'recuperable');
 });
@@ -104,9 +108,56 @@ test('Edge Function: el resguardo usa una unidad propia, mismo alcance y nunca l
   assert.ok(i > 0, 'acciones declaradas');
   const bloque = ts.slice(i, ts.indexOf("if(action==='get-school-pci-unit'||action==='save-school-pci-unit')", i));
   assert.match(bloque, /authorizedPci\(s,body,saving\)/, 'mismo alcance; guardar exige permiso de edición');
-  assert.match(bloque, /'resguardo-conflicto-v1\/'\+body\.backup_id/, 'unit_id propio del resguardo');
+  assert.match(bloque, /unitId='resguardo-conflicto-v1\/'\+backupId/, 'unit_id propio del resguardo');
   assert.match(bloque, /documentIsScoped\(p,scoped\)/, 'documento del mismo PCI');
   assert.match(bloque, /p_expected_revision:expected/, 'revisión esperada');
   assert.doesNotMatch(bloque, /mapa-original-v2-v1|mapa-v2-familia-/, 'nunca escribe en la unidad vigente');
   assert.match(bloque, /\['borrador','en_revision'\]\.includes\(p\.status\)/, 'PCI cerrado no admite resguardos');
+});
+
+// Auditoría cruzada de 9c7a36a, hallazgo 1 (lado cliente).
+test('cliente: si la revisión del propio resguardo avanzó (respuesta perdida), reintenta una vez sobre la vigente', async () => {
+  const { c, calls } = await cliente('editor', b => {
+    if (b.action !== 'save-school-pci-conflict-backup') return {};
+    if (b.expected_revision === 0) return { __status: 409, body: { ok: false, status: 409, code: 'stale_revision', current_revision: 1, backup_id: b.backup_id } };
+    return { ok: true, revision: b.expected_revision + 1, backup_id: b.backup_id, indexado: true };
+  });
+  const r = await c.guardarResguardoConflicto(context(), state('ultimo'), { backup_id: BACKUP, expected_revision: 0 });
+  assert.equal(r.revision, 2); assert.equal(r.indexado, true);
+  assert.deepEqual(calls.filter(x => x.action === 'save-school-pci-conflict-backup').map(x => x.expected_revision), [0, 1]);
+});
+test('cliente: un 409 distinto de stale_revision o sin revisión vigente no se reintenta', async () => {
+  const { c, calls } = await cliente('editor', b => b.action === 'save-school-pci-conflict-backup'
+    ? { __status: 409, body: { error: 'El servidor no confirmó el resguardo.' } } : {});
+  await assert.rejects(() => c.guardarResguardoConflicto(context(), state('x'), { backup_id: BACKUP }));
+  assert.equal(calls.filter(x => x.action === 'save-school-pci-conflict-backup').length, 1);
+});
+test('cliente: resguardo guardado pero sin indexar → repara el índice de forma idempotente', async () => {
+  let reparaciones = 0;
+  const { c } = await cliente('editor', b => {
+    if (b.action === 'save-school-pci-conflict-backup') return { ok: true, revision: 1, backup_id: b.backup_id, indexado: false };
+    if (b.action === 'index-school-pci-conflict-backup') { reparaciones++; return reparaciones < 2 ? { __status: 503, body: { ok: false, indexado: false } } : { ok: true, indexado: true }; }
+    return {};
+  });
+  const r = await c.guardarResguardoConflicto(context(), state('x'), { backup_id: BACKUP });
+  assert.equal(r.indexado, true); assert.equal(reparaciones, 2);
+});
+test('cliente: si el índice no se puede reparar, el resguardo igual se informa guardado (indexado=false) sin error', async () => {
+  const { c, calls } = await cliente('editor', b => {
+    if (b.action === 'save-school-pci-conflict-backup') return { ok: true, revision: 1, backup_id: b.backup_id, indexado: false };
+    if (b.action === 'index-school-pci-conflict-backup') return { __status: 503, body: { ok: false, indexado: false } };
+    return {};
+  });
+  const r = await c.guardarResguardoConflicto(context(), state('x'), { backup_id: BACKUP });
+  assert.equal(r.revision, 1); assert.equal(r.indexado, false);
+  assert.equal(calls.filter(x => x.action === 'index-school-pci-conflict-backup').length, 3);
+});
+test('cliente: una revisión confirmada que no corresponde a la esperada no se acepta', async () => {
+  const { c } = await cliente('editor', b => b.action === 'save-school-pci-conflict-backup' ? { ok: true, revision: 5, backup_id: b.backup_id } : {});
+  await assert.rejects(() => c.guardarResguardoConflicto(context(), state('x'), { backup_id: BACKUP }), { code: 'RESGUARDO_NO_CONFIRMADO' });
+});
+test('cliente: la lista paginada exige total y siguiente; una respuesta vieja sin paginación se rechaza', async () => {
+  const { c } = await cliente('school_admin', b => b.action === 'list-school-pci-conflict-backups'
+    ? { school_id: 1017, pci_id: UUID1, resguardos: [{ backup_id: BACKUP }] } : {});
+  await assert.rejects(() => c.listarResguardosConflicto(context()), { code: 'RESPUESTA_INVALIDA' });
 });

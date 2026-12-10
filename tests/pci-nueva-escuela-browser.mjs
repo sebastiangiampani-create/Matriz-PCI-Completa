@@ -3,6 +3,7 @@ import {createServer} from 'node:http';
 import {readFile} from 'node:fs/promises';
 import {resolve,relative,extname,sep} from 'node:path';
 import {chromium} from 'playwright';
+import {clavePci,ofertaPci} from '../src/aplicacion-v2/clave-pci.mjs';
 
 const root=process.cwd(),schoolId=1235,pciId='10000000-0000-4000-8000-000000001235';
 const types={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.json':'application/json; charset=utf-8','.svg':'image/svg+xml'};
@@ -25,7 +26,7 @@ const oldData={schemaVersion:2,schoolName:'Prueba',_meta:{origin:'alta_admin_mul
 },current:null,profile:null};
 // La creación pertenece a DIR/administración. La clave PCI permite editar,
  // pero no declarar oferta, ni siquiera con ?nuevo=1.
-let pcis=[],saveLegacy=0,created=0,lastCreate=null,habilitada=true,duplicadosRechazados=0;
+let pcis=[],saveLegacy=0,created=0,lastCreate=null,habilitada=true,duplicadosRechazados=0,divisionSinConfirmar=0;
 const originalSnapshot=JSON.stringify(oldData),pageErrors=[],unexpected=[],units=new Map();
 const school={school_id:schoolId,name:'Prueba',cue:'0000000000000000',model:'comun'};
 const fulfill=(route,obj,status=200)=>route.fulfill({status,contentType:'application/json',
@@ -50,17 +51,21 @@ async function mockRoute(route){
  if(!role)return fulfill(route,{error:'Token inválido'},401);
  if(action==='session-info')return fulfill(route,{...school,role,permissions:[],identity:{}});
  if(Number(b.school_id)!==schoolId)return fulfill(route,{error:'Fuera del alcance escolar'},403);
- if(action==='list-school-pci-conflict-backups')return fulfill(route,{school_id:schoolId,pci_id:b.pci_id,resguardos:[]});
+ if(action==='list-school-pci-conflict-backups')return fulfill(route,{school_id:schoolId,pci_id:b.pci_id,total:0,resguardos:[],siguiente:null});
  if(action==='release-status')return fulfill(route,{school_id:schoolId,enforced:true,mode:habilitada?'pilot':'held',can_create:habilitada,source_changed:false});
  if(action==='get-school-legacy-links')return fulfill(route,{exists:false,revision:0,document:null,rows:[],source_model:'comun',source_updated_at:'2026-11-21T12:00:00Z'});
  if(action==='list-school-pcis')return fulfill(route,{pcis:pcis.map(({legacy_state,...p})=>p)});
  if(action==='create-school-pci'){
    if(role!=='school_admin'||!habilitada)return fulfill(route,{error:'Alta no autorizada'},403);
    // Mismo contrato que pci-multipci: un PCI vigente por modalidad, orientación y turno.
-   const normal=x=>String(x||'').trim().toLowerCase().replace(/\s+/g,' ');
-   const clave=x=>[x.model,x.model==='tecnica'?normal(x.specialty_name):x.orientation_id,x.shift_id,normal(x.title)].join('|');
-   if(pcis.some(x=>x.status!=='archivado'&&clave(x)===clave(b))){duplicadosRechazados++;
+   const vigentes=pcis.filter(x=>x.status!=='archivado');
+   if(vigentes.some(x=>clavePci(x)===clavePci(b))){duplicadosRechazados++;
      return fulfill(route,{error:'Ya existe un PCI con ese nombre para esa modalidad, orientación y turno. Abrí el existente o usá otro nombre (por ejemplo, la división).',code:'PCI_DUPLICADO'},409);}
+   // Otra división del mismo turno: el servidor exige confirmación explícita aunque el cliente no la vea.
+   const hermanos=vigentes.filter(x=>ofertaPci(x)===ofertaPci(b));
+   if(hermanos.length&&b.confirmar_division!==true){divisionSinConfirmar++;
+     return fulfill(route,{error:'Ya existe un PCI de esta orientación en este turno. Confirmá que se trata de otra división o comisión.',
+       code:'PCI_DIVISION_REQUIERE_CONFIRMACION',existentes:hermanos.map(x=>({pci_id:x.pci_id,title:x.title}))},409);}
    created++;lastCreate=structuredClone(b);
    const p={pci_id:created===1?pciId:created===2?'10000000-0000-4000-8000-000000001236':'10000000-0000-4000-8000-00000000123'+(5+created),
      school_id:schoolId,model:b.model,orientation_id:b.orientation_id,shift_id:b.shift_id,
@@ -152,6 +157,10 @@ try{
  const dir2=await pageFor('school_admin');
  await dir2.goto(portal+'&from=panel-escuela',{waitUntil:'domcontentloaded'});
  await dir2.locator('#schoolPciCards .school-offer-card').waitFor({timeout:25000});
+ // Y una tercera, también desactualizada, que intentará OTRA división (otro nombre).
+ const dir3=await pageFor('school_admin');
+ await dir3.goto(portal+'&from=panel-escuela',{waitUntil:'domcontentloaded'});
+ await dir3.locator('#schoolPciCards .school-offer-card').waitFor({timeout:25000});
  await dir.locator('#btnAddPci').click();
  await dir.selectOption('#pciModel','comun');
  await dir.selectOption('#orientation','comunicacion');
@@ -196,6 +205,27 @@ try{
  assert.equal(created,3,'Con confirmación se crea el PCI de la otra división');
  assert.equal(lastCreate.title,titulo+' · 1B');
  assert.deepEqual(pcis.filter(p=>p.orientation_id==='comunicacion'&&p.shift_id==='tarde').map(p=>p.title),[titulo,titulo+' · 1B'],'Dos divisiones, dos PCI independientes');
+ // Lista desactualizada (no ve la división existente): el servidor exige la confirmación igualmente.
+ // (Auditoría cruzada de 9c7a36a, hallazgo 8.)
+ await dir3.locator('#btnAddPci').click();
+ await dir3.selectOption('#pciModel','comun');
+ await dir3.selectOption('#orientation','comunicacion');
+ await dir3.selectOption('#pciShift','tarde');
+ await dir3.fill('#pciTitleInput',titulo+' · 1C');
+ let aviso3='';
+ dir3.once('dialog',d=>{aviso3=d.message();d.dismiss();});
+ await dir3.locator('#formCreatePci button[type="submit"]').click();
+ await dir3.waitForFunction(()=>/Creación cancelada/.test(document.body.innerText),null,{timeout:15000});
+ assert.equal(divisionSinConfirmar,1,'El servidor rechazó el alta sin confirmación');
+ assert.equal(lastCreate.title,titulo+' · 1B','No se creó la división sin confirmar');
+ assert.equal(created,3);
+ assert.match(aviso3,/otra división/,'Se pide confirmación con la respuesta del servidor');
+ assert.match(aviso3,new RegExp(titulo.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')),'El aviso nombra los PCI existentes');
+ dir3.once('dialog',d=>d.accept());
+ await dir3.locator('#formCreatePci button[type="submit"]').click();
+ await dir3.waitForURL(u=>u.searchParams.has('pci'),{timeout:20000});
+ assert.equal(created,4,'Con confirmación se crea la división desde la sesión desactualizada');
+ assert.equal(lastCreate.confirmar_division,true);
  assert.equal(pcis[0].pci_id,pciId);
  assert.equal(JSON.stringify(oldData),originalSnapshot);
  assert.equal(saveLegacy,0);

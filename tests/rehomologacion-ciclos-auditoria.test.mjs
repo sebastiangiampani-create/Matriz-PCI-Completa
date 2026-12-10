@@ -178,3 +178,61 @@ test('Datos reales: revertir una parte histórica no deja una lista homologacion
   const limpio = s => { const c = structuredClone(s); delete c.maps[ORI].rehomologacionV1; return canon(c); };
   assert.equal(limpio(b.estadoV2), limpio(s0), 'reversión exacta');
 });
+
+// ── Auditoría cruzada de 9c7a36a, hallazgo 9: propiedad vigente de la lista de partes ──
+// Sin planes que usen h1/h2: así cada parte se revierte en cualquier orden.
+const PARTES = () => propuesta({ items: ['h1', 'h2'], partes: [parte('h1'), parte('h2')] });
+const aplicarPartes = (s, origenes) => {
+  const rev = prepararRehomologacion({ estado: s, propuesta: PARTES() });
+  const sel = rev.operaciones.filter(o => origenes.includes(o.origen)).map(o => o.id);
+  assert.equal(sel.length, origenes.length, 'operaciones disponibles: ' + origenes);
+  return aplicarRehomologacion({ estado: s, revision: rev, seleccion: sel, fecha: FECHA }).estadoV2;
+};
+const limpioP = s => { const c = structuredClone(s); delete c.maps[ORI].rehomologacionV1; return canon(c); };
+
+test('Hallazgo 9: revertir A, reaplicar A con B vigente y revertir ambas no deja una lista [] que antes no existía', () => {
+  const s0 = estado({ items: ['h1', 'h2'], planes: [[]] });
+  let s = aplicarPartes(s0, ['h1', 'h2']);                     // A crea la lista; B la comparte
+  s = revertirOrigenes(s, ['h1']);                              // queda la parte de B
+  assert.equal(grupo(s).homologacionesParciales.length, 1);
+  s = aplicarPartes(s, ['h1']);                                 // A se reaplica sobre una lista existente
+  s = revertirOrigenes(s, ['h1', 'h2']);
+  assert.equal(Object.hasOwn(grupo(s), 'homologacionesParciales'), false, 'la lista creada por la rehomologación se retira');
+  assert.equal(limpioP(s), limpioP(s0), 'reversión exacta');
+  assert.deepEqual(s.maps[ORI].rehomologacionV1.listasParciales, {}, 'la propiedad se consumió');
+});
+
+test('Hallazgo 9: una lista vacía previa de la escuela nunca se elimina (ni con marcas históricas de otra vuelta)', () => {
+  const s0 = estado({ items: ['h1', 'h2'], planes: [[]] });
+  grupo(s0).homologacionesParciales = [];
+  let s = aplicarPartes(s0, ['h1']);
+  s = revertirOrigenes(s, ['h1']);
+  assert.deepEqual(grupo(s).homologacionesParciales, [], 'la lista previa se conserva');
+  assert.equal(limpioP(s), limpioP(s0));
+  // Otra vuelta: una lista creada por la rehomologación, retirada, y luego la escuela crea su propia lista vacía.
+  let t = aplicarPartes(estado({ items: ['h1', 'h2'], planes: [[]] }), ['h1']);
+  t = revertirOrigenes(t, ['h1']);
+  assert.equal(Object.hasOwn(grupo(t), 'homologacionesParciales'), false);
+  grupo(t).homologacionesParciales = [];                        // la escuela la crea después
+  t = aplicarPartes(t, ['h2']);
+  t = revertirOrigenes(t, ['h2']);
+  assert.deepEqual(grupo(t).homologacionesParciales, [], 'el historial (creoListaParciales de la vuelta anterior) no autoriza borrarla');
+});
+
+test('Hallazgo 9: compatibilidad con registros anteriores sin listasParciales: ante la duda la lista se conserva', () => {
+  const s0 = estado({ items: ['h1', 'h2'], planes: [[]] });
+  let s = aplicarPartes(s0, ['h1', 'h2']);
+  delete s.maps[ORI].rehomologacionV1.listasParciales;          // registro con formato previo
+  const r = revertirRehomologacion({ estado: s, ids: [idOp(s, 'h1'), idOp(s, 'h2')], fecha: FECHA });
+  assert.deepEqual(r.rechazadas, []);
+  assert.equal(Object.hasOwn(grupo(r.estadoV2), 'homologacionesParciales'), false, 'operación vigente que la creó: se reconoce');
+  // Cadena de reaplicación previa (la operación vigente no la creó): se conserva vacía, sin pérdida.
+  let t = aplicarPartes(s0, ['h1', 'h2']);
+  t = revertirOrigenes(t, ['h1']); t = aplicarPartes(t, ['h1']);
+  const acciones = t.maps[ORI].rehomologacionV1.acciones;
+  for (const e of Object.values(acciones)) { e.creoListaParciales = false; delete e.historial; }
+  delete t.maps[ORI].rehomologacionV1.listasParciales;
+  const u = revertirRehomologacion({ estado: t, ids: [idOp(t, 'h1'), idOp(t, 'h2')], fecha: FECHA });
+  assert.deepEqual(u.rechazadas, []);
+  assert.deepEqual(grupo(u.estadoV2).homologacionesParciales, [], 'sin evidencia de propiedad vigente, no se borra');
+});

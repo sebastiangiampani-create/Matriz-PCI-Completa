@@ -142,6 +142,7 @@ export function aplicarRehomologacion({ estado, revision, seleccion, fecha }) {
   mapa.rehomologacionV1 ??= { version: 1, acciones: {} };
   const ledger = mapa.rehomologacionV1.acciones;
   const propiedad = propiedadActiva(mapa);
+  const listas = listasParcialesPropias(mapa);
   for (const op of ops) {
     const g = mapa.phase2V28.groups[op.slot];
     if (!g || !Array.isArray(g.contents)) throw Error('El espacio ' + op.slot + ' cambió; no se aplicó nada.');
@@ -166,8 +167,9 @@ export function aplicarRehomologacion({ estado, revision, seleccion, fecha }) {
         throw Error('Parte histórica inconsistente para ' + op.origen + '; no se aplicó nada.');
       mapa.phase2V28.customContents.push(clone(op.fila));
       g.contents.push(op.fila.id);
-      // Se registra si la lista la creó esta operación: la reversión la retira si queda vacía.
-      if (!Array.isArray(g.homologacionesParciales)) { g.homologacionesParciales = []; creoListaParciales = true; }
+      // Propiedad VIGENTE de la lista (no historial): si no existía, la crea la
+      // rehomologación y le pertenece mientras exista; una lista previa nunca.
+      if (!Array.isArray(g.homologacionesParciales)) { g.homologacionesParciales = []; creoListaParciales = true; listas[op.slot] = true; }
       g.homologacionesParciales.push(clone(op.parte));
     }
     // La vista previa garantiza el estado de partida; varias operaciones pueden
@@ -193,6 +195,20 @@ export function aplicarRehomologacion({ estado, revision, seleccion, fecha }) {
       ...(anterior ? { historial: [...arr(ledger[op.id].historial), anterior] } : {}) };
   }
   return { estadoV2: siguiente, aplicadas: ops.length };
+}
+
+/** Listas homologacionesParciales creadas por rehomologaciones y vigentes, por espacio.
+ * Compatibilidad conservadora con registros anteriores (solo creoListaParciales en
+ * el historial): se reconoce únicamente si una operación vigente del espacio la creó
+ * y la lista sigue existiendo; ante la duda, la lista se conserva. */
+function listasParcialesPropias(mapa) {
+  const libro = mapa.rehomologacionV1;
+  if (obj(libro.listasParciales)) return libro.listasParciales;
+  const listas = {};
+  for (const op of Object.values(libro.acciones || {}))
+    if (!op.revertida && op.creoListaParciales === true && Array.isArray(mapa.phase2V28.groups[op.slot]?.homologacionesParciales)) listas[op.slot] = true;
+  libro.listasParciales = listas;
+  return listas;
 }
 
 /** IDs usados por todos los planes vigentes de un grupo (con planes simulados opcionales). */
@@ -270,6 +286,7 @@ export function revertirRehomologacion({ estado, ids, fecha }) {
   // No modificar el libro si todas las reversiones son rechazadas.
   const libro = mapa.rehomologacionV1;
   const propiedad = libro ? (obj(libro.propiedadActiva) ? libro.propiedadActiva : propiedadActiva({ ...mapa, rehomologacionV1: { ...libro } })) : {};
+  const listas = libro ? (obj(libro.listasParciales) ? { ...libro.listasParciales } : listasParcialesPropias({ ...mapa, rehomologacionV1: { ...libro } })) : {};
   const revertidas = [], rechazadas = [];
   // Se revierte en orden inverso a la aplicación: cada plan vuelve paso a paso.
   const ordenados = [...new Set(arr(ids).map(String))].sort((a, b) => (ledger[b]?.orden ?? -1) - (ledger[a]?.orden ?? -1));
@@ -332,9 +349,9 @@ export function revertirRehomologacion({ estado, ids, fecha }) {
     if (op.parte) {
       mapa.phase2V28.customContents = mapa.phase2V28.customContents.filter(c => c.id !== op.parte);
       g.homologacionesParciales = arr(g.homologacionesParciales).filter(p => p.id !== op.parte);
-      // Si la lista la creó una rehomologación y quedó vacía, se retira: el espacio vuelve a su forma previa.
-      if (!g.homologacionesParciales.length && Object.values(ledger).some(e => e.slot === op.slot && e.creoListaParciales === true))
-        delete g.homologacionesParciales;
+      // Si la lista vigente pertenece a una rehomologación y quedó vacía, se retira
+      // (el espacio vuelve a su forma previa) y se consume esa propiedad.
+      if (!g.homologacionesParciales.length && listas[op.slot] === true) { delete g.homologacionesParciales; delete listas[op.slot]; }
     }
     // Consumir la propiedad cuando se extingue la última dependencia.
     // El historial conserva la retención, pero no autoriza retiros futuros.
@@ -342,6 +359,7 @@ export function revertirRehomologacion({ estado, ids, fecha }) {
       if (!arr(g.origenesContenido?.[d]).length) delete propiedad[clavePropiedad(op.slot, d)];
     }
     libro.propiedadActiva = propiedad;
+    libro.listasParciales = listas;
     op.retenidos = { contenidos: retenerContenido, claves: retenerClave };
     op.revertida = true; op.fechaReversion = fecha;
     revertidas.push(id);

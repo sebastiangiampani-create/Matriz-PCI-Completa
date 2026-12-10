@@ -79,13 +79,15 @@ function ofrecerRecuperacion({clave, contexto, copiaServidor}) {
     descargarJson('pci-' + contexto.pci.pci_id + '-mis-cambios-' + sello + '.json', contenido)));
   if (copiaServidor) acciones.append(crear('Descargar lo guardado en línea', () =>
     descargarJson('pci-' + contexto.pci.pci_id + '-servidor-' + sello + '.json', JSON.stringify(copiaServidor))));
-  if (contexto.permissions?.puedeEditar && typeof window.PCIAplicacionV2?.applyDraft === 'function') {
+  if (contexto.permissions?.puedeEditar && typeof window.PCIAplicacionV2?.aplicarConfirmado === 'function') {
     acciones.append(crear('Recuperar mis cambios en este PCI', async () => {
       if (!window.confirm('Se aplicarán tus cambios no confirmados como una versión nueva. ' +
         'La versión actual del servidor queda en el historial y podés descargarla antes de continuar. ¿Continuar?')) return;
       try {
         const registro = JSON.parse(contenido);
-        await window.PCIAplicacionV2.applyDraft(registro.v2);
+        const { guardadoRemoto } = await window.PCIAplicacionV2.aplicarConfirmado(registro.v2);
+        // Solo se informa éxito cuando el servidor confirmó la nueva revisión.
+        if (!guardadoRemoto) throw new Error('el servidor no confirmó el guardado (otra persona guardó antes o no hay conexión)');
         acciones.replaceChildren('Tus cambios se guardaron sobre lo vigente. El resguardo local se conserva.');
       } catch (error) {
         acciones.append(document.createElement('br'), 'No se pudieron aplicar: ' + (error.message || error) +
@@ -105,46 +107,61 @@ function ofrecerRecuperacion({clave, contexto, copiaServidor}) {
 async function ofrecerResguardosServidor({cliente, contexto, lista}) {
   const destino = document.getElementById('pciV2ContextNotice');
   if (!destino || typeof cliente.listarResguardosConflicto !== 'function' || lista === null) return;
+  const POR_PAGINA = 5;
   if (lista === undefined) {
-    try { lista = await cliente.listarResguardosConflicto(contexto); } catch { return; }
+    try { lista = await cliente.listarResguardosConflicto(contexto, {cursor: 0, limit: POR_PAGINA}); } catch { return; }
   }
-  if (!lista.length) return;
-  const recientes = lista.slice(-5).reverse();
+  if (!lista?.total) return;
   const bloque = document.createElement('p');
   bloque.className = 'pci-v2-resguardo-acciones pci-v2-resguardo-servidor';
   bloque.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;align-items:center';
-  bloque.append('Cambios no confirmados resguardados en el servidor (' + lista.length + '):');
-  for (const r of recientes) {
+  bloque.append('Cambios no confirmados resguardados en el servidor (' + lista.total + '):');
+  const crear = (texto, accion, clase, id) => {
+    const boton = document.createElement('button');
+    boton.type = 'button';
+    boton.className = ('btn soft small pci-v2-resguardo ' + clase).trim();
+    if (id) boton.dataset.resguardo = id;
+    boton.textContent = texto;
+    boton.onclick = accion;
+    return boton;
+  };
+  const agregar = r => {
     const fecha = new Date(r.fecha).toLocaleString('es-AR');
-    const crear = (texto, accion, clase) => {
-      const boton = document.createElement('button');
-      boton.type = 'button';
-      boton.className = ('btn soft small pci-v2-resguardo ' + clase).trim();
-      boton.dataset.resguardo = r.backup_id;
-      boton.textContent = texto;
-      boton.onclick = accion;
-      return boton;
-    };
-    bloque.append(crear('Descargar resguardo del ' + fecha, async () => {
+    bloque.insertBefore(crear('Descargar resguardo del ' + fecha, async () => {
       try {
         const doc = await cliente.obtenerResguardoConflicto(contexto, r.backup_id);
         descargarJson('pci-' + contexto.pci.pci_id + '-resguardo-' + r.backup_id + '.json', JSON.stringify(doc.document));
       } catch (error) { bloque.append(document.createElement('br'), 'No se pudo descargar: ' + (error.message || error)); }
-    }, 'pci-v2-resguardo-servidor-descargar'));
-    if (contexto.permissions?.puedeEditar && typeof window.PCIAplicacionV2?.applyDraft === 'function') {
-      bloque.append(crear('Recuperar resguardo del ' + fecha, async () => {
-        if (!window.confirm('Se aplicarán los cambios resguardados como una versión nueva. ' +
+    }, 'pci-v2-resguardo-servidor-descargar', r.backup_id), mas);
+    if (contexto.permissions?.puedeEditar && typeof window.PCIAplicacionV2?.aplicarConfirmado === 'function') {
+      bloque.insertBefore(crear('Recuperar resguardo del ' + fecha, async () => {
+        if (!window.confirm('Se aplicarán los cambios resguardados como una revisión nueva. ' +
           'La versión actual queda en el historial del servidor. ¿Continuar?')) return;
         try {
           const doc = await cliente.obtenerResguardoConflicto(contexto, r.backup_id);
-          await window.PCIAplicacionV2.applyDraft(doc.document.v2);
+          const { guardadoRemoto } = await window.PCIAplicacionV2.aplicarConfirmado(doc.document.v2);
+          // Solo se informa éxito cuando el servidor confirmó la nueva revisión.
+          if (!guardadoRemoto) throw new Error('el servidor no confirmó el guardado (otra persona guardó antes o no hay conexión)');
           bloque.replaceChildren('Resguardo recuperado como una revisión nueva. El resguardo se conserva en el servidor.');
         } catch (error) {
           bloque.append(document.createElement('br'), 'No se pudo recuperar: ' + (error.message || error) + '. El resguardo sigue en el servidor.');
         }
-      }, 'pci-v2-resguardo-servidor-recuperar'));
+      }, 'pci-v2-resguardo-servidor-recuperar', r.backup_id), mas);
     }
-  }
+  };
+  // «Mostrar más»: páginas siguientes sin perder referencias (la lista completa está en el servidor).
+  const mas = crear('Mostrar más resguardos', async () => {
+    try {
+      const pagina = await cliente.listarResguardosConflicto(contexto, {cursor: siguiente, limit: POR_PAGINA});
+      pagina.resguardos.forEach(agregar);
+      siguiente = pagina.siguiente;
+      mas.hidden = siguiente === null;
+    } catch (error) { bloque.append(document.createElement('br'), 'No se pudo cargar más: ' + (error.message || error)); }
+  }, 'pci-v2-resguardo-servidor-mas');
+  let siguiente = lista.siguiente;
+  bloque.append(mas);
+  lista.resguardos.forEach(agregar);
+  mas.hidden = siguiente === null;
   destino.append(bloque);
 }
 
@@ -325,8 +342,8 @@ async function iniciar() {
   let previos = null;
   try {
     previos = typeof cliente.listarResguardosConflicto === 'function'
-      ? await cliente.listarResguardosConflicto(contexto) : null;
-    if (previos.length && !contexto.avisoPersistencia)
+      ? await cliente.listarResguardosConflicto(contexto, {cursor: 0, limit: 5}) : null;
+    if (previos?.total && !contexto.avisoPersistencia)
       contexto.avisoPersistencia = 'Hay cambios no confirmados de este PCI resguardados en el servidor. ' +
         'Podés descargarlos o recuperarlos como una revisión nueva.';
   } catch { /* Servicio sin resguardos (versión anterior): no se muestra nada. */ }

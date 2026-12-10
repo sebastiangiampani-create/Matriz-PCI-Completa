@@ -243,3 +243,40 @@ Las 5 omitidas son la auditoría cruzada, que necesita `AUDITORIA_RAIZ` y se eje
 - No se ejecutó el recorrido completo con los documentos de las otras 113 escuelas: su lectura uno por uno excede este canal (3,4 MB).
 - Técnica (7 escuelas) usa otro motor de incorporación y no se recorrió con datos reales.
 - Para cubrir ambos casos, el procedimiento del bloque 4 corre estos mismos scripts en la copia aislada (rama de Supabase), sobre todas las escuelas.
+
+## Bloque 6 · Auditoría cruzada de 9c7a36a (10 hallazgos)
+
+Sin fusión, sin despliegue, sin migraciones aplicadas, sin escrituras en producción y sin aprobar equivalencias. En producción solo se hicieron consultas de lectura: el comportamiento de PostgreSQL con espacios y mayúsculas, y la copia de Oxford con los textos reemplazados por su huella md5.
+
+**Prueba nueva sobre la función real.** `tests/edge-multipci-arnes.mjs` ejecuta en Node el código real de `supabase/functions/pci-multipci/index.ts`. Usa una base en memoria con guardado por revisión, fallas inyectadas, tokens firmados con una clave ficticia y el índice único simulado. Reemplaza las pruebas que solo leían el texto del código.
+
+| # | Hallazgo | Corrección | Regresión |
+|---|---|---|---|
+| 1 | Resguardo guardado sin indexar; el reintento devolvía `stale_revision` | Si el reintento trae el mismo documento ya confirmado, el servidor responde éxito (`repetido`). La función repara el índice en cada guardado y en cada reintento, y ofrece una acción explícita de reparación (`index-school-pci-conflict-backup`). El cliente reintenta una vez sobre la revisión vigente, repara el índice hasta 3 veces y nunca da por perdido un resguardo ya guardado. | `pci-multipci-edge` (respuesta perdida, índice caído y reparado, reintento que repara, mismo id con otro contenido) y `resguardo-conflicto-servidor` (409, reparación, índice irreparable, revisión no esperada) |
+| 2 | El índice descartaba lo anterior a los últimos 200 | El índice se divide en segmentos de 1000 y no descarta nada. La lista se pagina del más reciente al más antiguo (20 por defecto, 100 como máximo). La pantalla tiene un botón «Mostrar más resguardos». | Edge con 1001 resguardos recorridos por páginas, sin pérdidas ni repetidos; en el navegador, 11 resguardos recorridos con «Mostrar más» y la recuperación de uno que no está en la primera página |
+| 3 | La recuperación informaba éxito antes del guardado remoto | Nueva función `aplicarConfirmado`: el mensaje de éxito solo aparece cuando el servidor confirma la revisión. | Navegador: recuperar con 409 forzado y sin red no informa éxito, no crea revisión, deja intacto lo vigente y el resguardo sigue en el servidor |
+| 4 | La ruta genérica admitía ids de resguardo | `allowedUnit` rechaza todo `unit_id` que empiece con `resguardo-conflicto-`, en minúsculas o mayúsculas, también con los contratos anteriores. | Edge: lectura y escritura rechazadas (400); el resguardo queda intacto y las unidades comunes siguen funcionando |
+| 5 | La normalización no era igual en JS y en PostgreSQL | Clave única en `src/aplicacion-v2/clave-pci.mjs`, copiada literal en la función. La migración usa `lower(btrim(regexp_replace(title,'[[:space:]]+',' ','g')))`. La especialidad técnica ya no colapsa espacios, igual que `orientation_id`. | Paridad literal; 16 casos con la salida real de PostgreSQL de producción (NBSP, U+0085, U+001C, U+FEFF, ẞ, Σ…); alta simultánea (23505 → `PCI_DUPLICADO`); `scripts/validar-indice-pci-postgres.mjs` sobre un PostgreSQL local aislado (aborto con duplicados, unicidad, divisiones, concurrencia real) |
+| 6 | El validador de conservación aceptaba dos grupos en un mismo destino | Correspondencia uno a uno, original idéntico (`canon(grupoOriginal) === canon(g)`) y mismo id histórico. Un grupo sin espacio debe quedar conservado íntegro como pendiente o sin ubicar. Ningún destino puede quedar sin original. | Fixture `legado-gemelos-identicos` y alteraciones simuladas (quitar un destino, alterar el original, agregar un destino sin original): todas detectadas |
+| 7 | El validador en navegador aceptaba selecciones ajenas cuando la cantidad era igual o mayor | Verificación compartida `scripts/lib/procedencia-planes.mjs`: cada id histórico está presente o representado por su destino exacto, y cada selección V2 proviene de ese plan. | `procedencia-planes.test.mjs` (igual cantidad con ids ajenos, cantidad mayor con un id ajeno, destino de otro origen) |
+| 8 | La confirmación de división se podía saltear con una lista desactualizada | El servidor responde `PCI_DIVISION_REQUIERE_CONFIRMACION` si existe otra división vigente y no llega `confirmar_division: true`. El cliente muestra los PCI existentes y reintenta solo si se confirma. | Edge (lista vieja, valor que no es booleano, con confirmación); navegador: una sesión desactualizada recibe el pedido del servidor; si cancela no se crea nada y si confirma se crea |
+| 9 | `creoListaParciales` perdía la propiedad de la lista o borraba una lista previa | Se registra la propiedad vigente en `rehomologacionV1.listasParciales[slot]`, no en el historial. Se retira la lista solo si quedó vacía y le pertenece, y en ese momento se consume la propiedad. Con registros anteriores, ante la duda la lista se conserva. | Revertir A, reaplicar A con B vigente y revertir ambas no deja `[]`; una lista vacía previa nunca se borra; compatibilidad (las dos primeras fallan con el código anterior) |
+| 10 | Los scripts afirmaban verificaciones que no hacían | `validar-navegador-real`: descarga la FG desde la portada (`#homeHistoricalPciLink`) y la compara con el original y su huella; recorre 3 orientaciones; abre y guarda cada plan de cada agrupamiento; tras recargar, compara el estado completo con el documento del servidor. `validar-conservacion-real`: carga el contrato vigente con el mismo cargador que la aplicación (`cargarContratoEquivalenciasFg` + `filtrarContratoPorMotor`). | En CI el recorrido corre con dos fixtures sintéticos; `conservacion-real-script` verifica el contrato vigente |
+
+**Ejecución con datos reales (Oxford, 1033, copia aislada fuera del repositorio, huella verificada contra la base):**
+- Conservación en 3 orientaciones:
+  - Contrato vigente: 0 aprobadas.
+  - 25 agrupamientos con trabajo, cada uno con un único destino y su original íntegro.
+  - 36 vacíos omitidos.
+  - 336 contenidos: 246 representados y 90 pendientes.
+  - 6 propios y 4 planes con procedencia exacta.
+  - 87 operaciones de rehomologación aplicadas y revertidas.
+- Navegador en 3 orientaciones:
+  - FG descargada idéntica al original.
+  - 25 agrupamientos verificados uno a uno.
+  - 4 de 4 planes guardados en el editor sin cambios.
+  - Estado restaurado idéntico al guardado; reabrir no escribe.
+
+**Límites declarados:**
+- El catálogo de cada orientación en el navegador es el del motor real. El validador de conservación usa el catálogo de referencia completo, el mismo que valida la tabla publicada.
+- PostgreSQL local (16, sin la configuración regional de producción) no reproduce todas las conversiones de mayúsculas y espacios. Por eso la equivalencia carácter por carácter se verificó contra producción, en solo lectura. La migración sigue sin aplicar.

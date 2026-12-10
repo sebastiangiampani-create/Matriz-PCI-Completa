@@ -6,7 +6,9 @@
  * largos pueden venir como huellas). Los datos reales NUNCA se guardan en el
  * repositorio: el script solo lee la ruta indicada e informa conteos.
  *
- * Recorre: migración Media (tabla publicada, 0 aprobadas) en varias
+ * Recorre: migración Media con el contrato curricular vigente, cargado igual
+ * que en la aplicación (cargarContratoEquivalenciasFg + filtrarContratoPorMotor
+ * sobre la tabla publicada), en varias
  * orientaciones → aplicación al estado V2 → guardado simulado de cada plan en
  * el editor → rehomologación con aprobaciones simuladas SOLO en memoria →
  * reversión total. Verifica que nada del trabajo anterior se pierda.
@@ -17,15 +19,19 @@ import { pathToFileURL } from 'node:url';
 import { createHash } from 'node:crypto';
 
 const RAIZ = new URL('../', import.meta.url);
+const { problemasProcedenciaPlan } = await import(new URL('scripts/lib/procedencia-planes.mjs', RAIZ));
 const { loadMatrixContents, loadV2Fg } = await import(new URL('src/integracion-curricular/catalogos.js', RAIZ));
 const { mappingKey } = await import(new URL('src/integracion-curricular/homologaciones.js', RAIZ));
 const eq = await import(new URL('src/homologacion/equivalencias.mjs', RAIZ));
-const { prepararContratoEquivalencias } = await import(new URL('src/migracion/contrato-equivalencias-v2.mjs', RAIZ));
+const { prepararContratoEquivalencias, cargarContratoEquivalenciasFg, filtrarContratoPorMotor } = await import(new URL('src/migracion/contrato-equivalencias-v2.mjs', RAIZ));
 const { migrarLegadoFgAV2, materiasMotorMedia } = await import(new URL('src/migracion/legado-fg-a-v2.mjs', RAIZ));
 const { aplicarMigracionEnEstadoV2 } = await import(new URL('src/migracion/aplicar-en-v2.mjs', RAIZ));
 const { prepararRehomologacion, aplicarRehomologacion, revertirRehomologacion, canon } = await import(new URL('src/migracion/rehomologacion-v2.mjs', RAIZ));
 const { seleccionesHistoricas, combinarSeleccion } = await import(new URL('src/aplicacion-v2/planes-historicos.mjs', RAIZ));
 
+// Solo para las pruebas de la propia validación: altera en memoria el resultado de la
+// migración para comprobar que el validador detecta pérdidas. Nunca se usa con datos reales.
+const MUTAR = process.env.PCI_VALIDACION_MUTAR ? (await import(pathToFileURL(process.env.PCI_VALIDACION_MUTAR).href)).mutar : null;
 const fetchFn = async url => { const t = readFileSync(new URL(url), 'utf8'); return { ok: true, status: 200, json: async () => JSON.parse(t), text: async () => t }; };
 const matrixRows = await loadMatrixContents({ fetchFn, base: new URL('data', RAIZ).href });
 const v2FgRows = await loadV2Fg({ fetchFn, base: new URL('data/integracion-curricular/referencia-v2', RAIZ).href });
@@ -36,6 +42,10 @@ const ORIENTACIONES = ['Ciencias Sociales y Humanidades', 'Economía y Administr
 const FECHA = '2026-12-09T18:00:00.000Z';
 const texto = v => typeof v === 'string' ? v.trim() : '';
 
+/** Contrato vigente: mismo cargador que la aplicación (tabla publicada y ámbitos), filtrado por el motor. */
+const contratoPublicado = async legado => filtrarContratoPorMotor(
+  await cargarContratoEquivalenciasFg({ matrixRows, legacyState: legado, fetchFn, base: RAIZ }), v2FgRows);
+
 /** Aprobaciones simuladas SOLO en memoria (nunca se escriben en la tabla publicada). */
 async function contratoSimulado(legado) {
   const claves = new Set();
@@ -43,17 +53,24 @@ async function contratoSimulado(legado) {
   const tabla = { ...structuredClone(TABLA), entradas: Object.fromEntries(Object.entries(TABLA.entradas).map(([k, e]) =>
     [k, claves.has(k) && e.revision?.estado === 'propuesta' ? { ...structuredClone(e), fuente: { documento: 'Simulación local de validación' },
       revision: { estado: 'aprobada', equipo: 'Simulación local (no publicada)', fecha: '2026-12-09' } } : e])) };
-  return await prepararContratoEquivalencias({ tabla, matrixRows, v2FgRows, adapter: eq });
+  const vigente = await cargarContratoEquivalenciasFg({ matrixRows, legacyState: legado, fetchFn, base: RAIZ });
+  const simulado = await prepararContratoEquivalencias({ tabla, matrixRows, v2FgRows, adapter: eq });
+  return filtrarContratoPorMotor({ ...simulado, historicosAmbito: vigente.historicosAmbito, decisionesAmbito: vigente.decisionesAmbito }, v2FgRows);
 }
 
 async function validar(legado, orientacion) {
   const original = canon(legado);
-  const r = { orientacion, grupos: 0, vaciosOmitidos: 0, migrados: 0, items: 0, itemsRepresentados: 0, itemsPendientes: 0, itemsOtroAnio: 0,
+  const r = { orientacion, grupos: 0, vaciosOmitidos: 0, migrados: 0, conservadosSinUbicar: 0, items: 0, itemsRepresentados: 0, itemsPendientes: 0, itemsOtroAnio: 0,
     propios: 0, planes: 0, selecciones: 0, idsDuplicados: [], idsFueraDeCatalogo: 0, rehomologacion: null };
   const migrar = extra => migrarLegadoFgAV2({ legacyState: { profile: 'comun', ...structuredClone(legado) }, matrixRows, v2FgRows,
     model: { model: 'media', subjects }, orientationId: orientacion, ...extra });
-  const p = migrar({});
+  const contrato = await contratoPublicado(legado);
+  r.contratoVigente = { aprobadas: Object.keys(contrato.approvedMappings).length, decisionesAmbito: Object.keys(contrato.decisionesAmbito || {}).length };
+  const p = migrar(contrato);
+  if (MUTAR) MUTAR(p);
   const v2 = Object.entries(p.groups);
+  const usadosBloqueados = new Set();
+  const usados = new Set(); // correspondencia uno a uno: un destino V2 no puede justificar dos agrupamientos
   const vistos = new Map(), catalogo = new Set(matrixRows.map(x => x.id));
 
   for (const [area, a] of Object.entries(legado.areas)) for (const g of a.groups || []) {
@@ -65,16 +82,24 @@ async function validar(legado, orientacion) {
     const conTrabajo = items.length || propios.length || planes.some(pl => (pl.contentIds || []).length || texto(pl.objectives) || texto(pl.synopsis)) ||
       texto(g.objective) || texto(g.synopsis) || texto(g.context) || texto(g.practiceAxis);
     // El original de cada agrupamiento se conserva íntegro (se compara por contenido, no por id: hay ids duplicados).
-    const destino = v2.filter(([, x]) => canon(x.grupoOriginal) === canon({ ...g, area }) || canon(x.grupoOriginal) === canon(g) ||
-      (x.legacyGroupId === g.id && canon(x.grupoOriginal?.items) === canon(items) && canon(x.grupoOriginal?.customItems || []) === canon(propios)));
+    // Destino: copia íntegra del original (igualdad exacta), mismo id histórico y no usado por otro agrupamiento.
+    const destino = v2.filter(([slot, x]) => !usados.has(slot) && x.legacyGroupId === String(g.id ?? '') && canon(x.grupoOriginal) === canon(g));
     if (!conTrabajo) {
       assert.ok(p.omitidosVacios.some(o => o.grupoId === g.id && o.area === area) || destino.length, `${area}/${g.id}: grupo vacío ni omitido ni migrado`);
-      if (!destino.length) r.vaciosOmitidos++;
+      if (destino.length) usados.add(destino[0][0]); else r.vaciosOmitidos++;
       continue;
     }
-    assert.equal(destino.length >= 1, true, `${area}/${g.id} (${g.name}): agrupamiento con trabajo sin destino V2`);
+    if (!destino.length) {
+      // Sin espacio V2: debe quedar conservado íntegro (pendiente o sin ubicar), también uno a uno.
+      const resguardo = [...(p.pendientes || []), ...(p.sinUbicar || [])].find(x => x.tipo === 'agrupamiento' && x.area === area &&
+        !usadosBloqueados.has(x) && canon(x.grupoOriginal) === canon(g));
+      assert.ok(resguardo, `${area}/${g.id} (${g.name}): agrupamiento con trabajo sin destino V2 ni original conservado`);
+      usadosBloqueados.add(resguardo); r.conservadosSinUbicar++;
+      continue;
+    }
     r.migrados++;
     const [slot, gv] = destino[0];
+    usados.add(slot);
     // Textos del agrupamiento.
     for (const [campo, v2campo] of [['objective', 'objectives'], ['synopsis', 'synopsis'], ['context', 'context']])
       if (texto(g[campo])) assert.ok(texto(gv[v2campo]) === texto(g[campo]) || texto(gv.grupoOriginal?.[campo]) === texto(g[campo]), `${slot}: ${campo} conservado`);
@@ -94,10 +119,13 @@ async function validar(legado, orientacion) {
       const pv = (gv.plansBimestrales || []).find(x => x.number === pl.number);
       assert.ok(pv, `${slot}: plan ${pl.number} conservado`);
       assert.equal(texto(pv.objectives), texto(pl.objectives), `${slot}: objetivos del plan ${pl.number}`);
-      for (const id of pl.contentIds || []) assert.ok(pv.contentIds.includes(id) || Object.values(gv.origenesContenido || {}).some(o => o.includes(id) && pv.contentIds.some(c => (gv.origenesContenido[c] || []).includes(id))), `${slot}: selección ${id} del plan ${pl.number}`);
+      assert.deepEqual(problemasProcedenciaPlan({ planOriginal: pl, planV2: pv, origenesContenido: gv.origenesContenido }), [], `${slot}: procedencia exacta del plan ${pl.number}`);
       r.selecciones += (pl.contentIds || []).length;
     }
   }
+  // Ningún destino V2 de trabajo histórico queda sin agrupamiento original que lo justifique.
+  const huerfanos = v2.filter(([slot, x]) => x.origen === 'pci-anterior' && !usados.has(slot) && x.grupoOriginal).map(([slot]) => slot);
+  assert.deepEqual(huerfanos, [], 'cada destino histórico corresponde a un único agrupamiento original');
   r.idsDuplicados = [...vistos].filter(([, n]) => n > 1).map(([id]) => id);
 
   // Aplicación al estado V2 y guardado simulado de cada plan en el editor.

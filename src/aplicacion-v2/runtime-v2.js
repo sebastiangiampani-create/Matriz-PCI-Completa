@@ -379,6 +379,8 @@
   }
 
   window.PCIAplicacionV2 = Object.freeze({ snapshot, consultarEstado:()=>copy(state), guardar: () => persistirEstado(), applyDraft: next => applyState(next),
+    // Igual que applyDraft, pero espera la confirmación del guardado remoto ({estado, guardadoRemoto}).
+    aplicarConfirmado: next => applyState(next, { confirmarGuardado: true }),
     prepararPropuestaConciliacion: async(source,rows)=>copy(await propuestaConContrato(source,rows)),
     aplicarConciliacion: next => applyState(next,{confirmarGuardado:true}),
     navigate, prepareMigration, contexto: publicContext });

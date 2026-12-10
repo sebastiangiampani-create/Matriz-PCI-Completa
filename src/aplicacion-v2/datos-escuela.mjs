@@ -66,7 +66,9 @@ export function crearClienteEscuela({fetchImpl=globalThis.fetch,storage=globalTh
       const unavailable=action==='get-school-pci-unit'&&
         (response.status===400&&/Unidad y modalidad incompatibles/i.test(message)||
          response.status===404&&/Acción no disponible/i.test(message));
-      throw error(unavailable?'CONTRATO_V2_NO_DISPONIBLE':'API_ESCUELA',message,response.status);
+      // El código del servidor (p. ej. PCI_DUPLICADO, stale_revision) se conserva para decidir el siguiente paso.
+      throw Object.assign(error(unavailable?'CONTRATO_V2_NO_DISPONIBLE':'API_ESCUELA',message,response.status),
+        {codigoServidor:typeof result?.code==='string'?result.code:null,detalle:object(result)?copy(result):null});
     }
     if(!object(result))throw error('RESPUESTA_INVALIDA','La respuesta institucional es inválida.',502);
     return result;
@@ -223,18 +225,36 @@ export function crearClienteEscuela({fetchImpl=globalThis.fetch,storage=globalTh
     if(!Number.isSafeInteger(expected_revision)||expected_revision<0)
       throw error('REVISION_INVALIDA','Revisión del resguardo inválida.');
     const documento=crearDocumentoV2(estado,contexto);
-    const result=await request('save-school-pci-conflict-backup',{
-      school_id:id,pci_id:identity.pciId,backup_id,expected_revision,base_revision,document:documento});
-    if(result.ok!==true||revisionOf(result.revision,true)!==expected_revision+1)
+    const enviar=revision=>request('save-school-pci-conflict-backup',{
+      school_id:id,pci_id:identity.pciId,backup_id,expected_revision:revision,base_revision,document:documento});
+    let result,esperada=expected_revision;
+    try{result=await enviar(esperada);}
+    catch(fallo){
+      // La revisión del propio resguardo cambió (p. ej. respuesta perdida): se continúa sobre la vigente.
+      if(fallo.status!==409||fallo.codigoServidor!=='stale_revision'||!Number.isSafeInteger(fallo.detalle?.current_revision))throw fallo;
+      esperada=fallo.detalle.current_revision;
+      result=await enviar(esperada);
+    }
+    const revision=revisionOf(result.revision,true);
+    if(result.ok!==true||revision!==esperada+1)
       throw error('RESGUARDO_NO_CONFIRMADO','El servidor no confirmó el resguardo.',409);
-    return {...copy(result),revision:Number(result.revision)};
+    // El documento ya está a salvo; si el índice no se actualizó, se repara de forma idempotente.
+    let indexado=result.indexado!==false;
+    for(let intento=0;!indexado&&intento<3;intento++){
+      try{indexado=(await request('index-school-pci-conflict-backup',{school_id:id,pci_id:identity.pciId,backup_id,base_revision})).indexado===true;}
+      catch{/* El próximo guardado del resguardo vuelve a reparar el índice. */}
+    }
+    return {...copy(result),revision,indexado};
   }
-  async function listarResguardosConflicto(contexto){
+  /** Lista paginada, del resguardo más reciente al más antiguo. Nunca se descartan referencias. */
+  async function listarResguardosConflicto(contexto,{cursor=0,limit=20}={}){
     const identity=identidadPci(contexto),id=scope(identity.schoolId);
-    const result=await request('list-school-pci-conflict-backups',{school_id:id,pci_id:identity.pciId});
-    if(Number(result.school_id)!==id||result.pci_id!==identity.pciId||!Array.isArray(result.resguardos))
+    const result=await request('list-school-pci-conflict-backups',{school_id:id,pci_id:identity.pciId,cursor,limit});
+    if(Number(result.school_id)!==id||result.pci_id!==identity.pciId||!Array.isArray(result.resguardos)||
+      !Number.isSafeInteger(result.total)||!(result.siguiente===null||Number.isSafeInteger(result.siguiente)))
       throw error('RESPUESTA_INVALIDA','No se recibió la lista de resguardos.',502);
-    return result.resguardos.filter(r=>object(r)&&UUID.test(String(r.backup_id||''))).map(copy);
+    return {total:result.total,siguiente:result.siguiente,
+      resguardos:result.resguardos.filter(r=>object(r)&&UUID.test(String(r.backup_id||''))).map(copy)};
   }
   async function obtenerResguardoConflicto(contexto,backup_id){
     const identity=identidadPci(contexto),id=scope(identity.schoolId);
@@ -249,14 +269,16 @@ export function crearClienteEscuela({fetchImpl=globalThis.fetch,storage=globalTh
     const id=scope(schoolId);
     if(!permisosSesion(session).puedeDeclarar)
       throw error('SIN_PERMISO','La sesión no permite declarar orientaciones.',403);
-    const {model,orientation_id,specialty_name,shift_id,title}=fields||{};
+    const {model,orientation_id,specialty_name,shift_id,title,confirmar_division}=fields||{};
     if(!['comun','tecnica','ba15'].includes(model)||
       !['manana','tarde','vespertino','noche'].includes(shift_id)||typeof title!=='string'||title.trim().length<3||
       (model==='tecnica'?(typeof specialty_name!=='string'||specialty_name.trim().length<3):
         (typeof orientation_id!=='string'||!/^[a-z][a-z0-9_]{2,79}$/.test(orientation_id))))
       throw error('PCI_INVALIDO','Completá modalidad, orientación o especialidad, turno y título.');
     const result=await request('create-school-pci',{school_id:id,model,orientation_id:orientation_id||'',
-      specialty_name:model==='tecnica'?specialty_name.trim():null,shift_id,title:title.trim()});
+      specialty_name:model==='tecnica'?specialty_name.trim():null,shift_id,title:title.trim(),
+      // Otra división del mismo turno solo con confirmación explícita de la persona.
+      ...(confirmar_division===true?{confirmar_division:true}:{})});
     return checkPci(result,id);
   }
   /** Sólo la acción humana de asignación institucional utiliza esta escritura. */

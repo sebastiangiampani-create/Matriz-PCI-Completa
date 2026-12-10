@@ -20,6 +20,14 @@ const encoder=new TextEncoder(),decoder=new TextDecoder();
 const RELEASE_ENFORCED=Deno.env.get('PCI_RELEASE_ENFORCED')!=='0';
 const ALLOWED_MODELS=['comun','tecnica','ba15'];
 const ALLOWED_SHIFTS=['manana','tarde','vespertino','noche'];
+// Clave canónica de PCI: copia literal de src/aplicacion-v2/clave-pci.mjs (verificada por prueba).
+// CLAVE-PCI-INICIO
+const ESPACIOS_PG=/(?:[^\S\uFEFF]|[\u001C-\u001F\u0085])+/g;
+const nombrePci=x=>String(x??'').replace(ESPACIOS_PG,' ').replace(/^ +| +$/g,'').toLowerCase();
+const especialidadPci=x=>String(x??'').replace(/^ +| +$/g,'').toLowerCase();
+const ofertaPci=x=>[x.model,x.model==='tecnica'?especialidadPci(x.specialty_name):String(x.orientation_id||''),x.shift_id].join('|');
+const clavePci=x=>ofertaPci(x)+'|'+nombrePci(x.title);
+// CLAVE-PCI-FIN
 const validSchool=id=>Number.isSafeInteger(Number(id))&&Number(id)>=1001;
 const validUuid=id=>typeof id==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
 const json=(value,status=200)=>new Response(JSON.stringify(value),{status,headers:cors});
@@ -109,7 +117,9 @@ function allowedUnit(p,body){
   tecnica:['mapa-v2-familia-tecnica-v1','v2-familia-tecnica-20261120/1'],
   ba15:['mapa-v2-familia-ba15-v1','v2-familia-ba15-20261120/1']
  }[p.model];
- const validId=typeof body.unit_id==='string'&&body.unit_id.length>0&&body.unit_id.length<=240;
+ // Los resguardos de conflictos tienen su propia ruta: la genérica no los lee ni los escribe.
+ const reservado=typeof body.unit_id==='string'&&body.unit_id.toLowerCase().startsWith('resguardo-conflicto-');
+ const validId=typeof body.unit_id==='string'&&body.unit_id.length>0&&body.unit_id.length<=240&&!reservado;
  return validId&&(
   (existing[p.model]||[]).some(x=>x[0]===component&&x[1]===kind&&x[2]===base)||
   (component==='oferta'&&kind==='map'&&v2&&body.unit_id===v2[0]&&base===v2[1])
@@ -405,12 +415,17 @@ Deno.serve(async req=>{
    // (o especialidad técnica), turno y nombre: evita repartir el trabajo entre dos PCI
    // iguales creados por error. Sí se admiten divisiones distintas (1A, 1B) con otro nombre.
    // El índice único pcis_unico_vigente_v1 cubre además las altas simultáneas.
-   const normal=x=>clean(String(x||''),150).toLowerCase().replace(/\s+/g,' ');
-   const clave=x=>[x.model,x.model==='tecnica'?normal(x.specialty_name):String(x.orientation_id||''),x.shift_id,normal(x.title)].join('|');
-   const nueva=clave({model,orientation_id:orientation,specialty_name:specialty,shift_id:shift,title});
-   const existente=(await listPcisForLinks(sid)).find(x=>x.status!=='archivado'&&clave(x)===nueva);
+   const nueva=clavePci({model,orientation_id:orientation,specialty_name:specialty,shift_id:shift,title});
+   const vigentes=(await listPcisForLinks(sid)).filter(x=>x.status!=='archivado');
+   const existente=vigentes.find(x=>clavePci(x)===nueva);
    if(existente)return json({error:'Ya existe un PCI con ese nombre para esa modalidad, orientación y turno. Abrí el existente o usá otro nombre (por ejemplo, la división).',
      code:'PCI_DUPLICADO',pci_id:existente.pci_id},409);
+   // Otra división del mismo turno (otro nombre): exige confirmación explícita, también con listas desactualizadas.
+   const oferta=ofertaPci({model,orientation_id:orientation,specialty_name:specialty,shift_id:shift});
+   const hermanos=vigentes.filter(x=>ofertaPci(x)===oferta);
+   if(hermanos.length&&body.confirmar_division!==true)
+    return json({error:'Ya existe un PCI de esta orientación en este turno. Confirmá que se trata de otra división o comisión.',
+      code:'PCI_DIVISION_REQUIERE_CONFIRMACION',existentes:hermanos.map(x=>({pci_id:x.pci_id,title:x.title}))},409);
    let newPci;
    try{
     newPci=await rpc('pci_workspace_create_pci_v2',{
@@ -431,31 +446,65 @@ Deno.serve(async req=>{
   // unidad propia del mismo PCI (oferta/map, unit_id 'resguardo-conflicto-v1/…'):
   // nunca pisa la unidad vigente, conserva historial y es recuperable desde
   // cualquier computadora. Mismo alcance y permisos que el guardado normal.
-  if(['save-school-pci-conflict-backup','list-school-pci-conflict-backups','get-school-pci-conflict-backup'].includes(action)){
-   const saving=action==='save-school-pci-conflict-backup';
+  // El índice es segmentado (1000 por segmento, sin descartar entradas) y se
+  // repara de forma idempotente en cada guardado, reintento o pedido explícito.
+  if(['save-school-pci-conflict-backup','list-school-pci-conflict-backups','get-school-pci-conflict-backup','index-school-pci-conflict-backup'].includes(action)){
+   const saving=action==='save-school-pci-conflict-backup'||action==='index-school-pci-conflict-backup';
    const p=await authorizedPci(s,body,saving);
    const v2Base={comun:'v2-original-embedded-v1',tecnica:'v2-familia-tecnica-20261120/1',ba15:'v2-familia-ba15-20261120/1'}[p.model];
    if(!v2Base)return err('Modalidad sin resguardo disponible.',400);
    const unidad=unit_id=>({p_school_id:sid,p_orientation_id:p.orientation_id,p_process_id:p.process_id,
      p_component:'oferta',p_unit_kind:'map',p_unit_id:unit_id});
-   const INDICE='resguardo-conflicto-v1/indice';
+   const SEGMENTO=1000,segId=n=>'resguardo-conflicto-v1/indice/'+n;
+   const canon=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.fromEntries(Object.keys(x).sort().map(c=>[c,x[c]])):x);
    const leerIndice=async()=>{
-    const r=await rpc('pci_collab_get_unit_v1',unidad(INDICE));
-    const lista=r?.exists&&Array.isArray(r.document?.resguardos)?r.document.resguardos:[];
-    return {revision:r?.exists?Number(r.revision)||0:0,lista};
+    const segmentos=[];
+    for(let n=1;n<=10000;n++){
+     const r=await rpc('pci_collab_get_unit_v1',unidad(segId(n)));
+     if(!r?.exists){segmentos.push({n,revision:0,lista:[]});break;}
+     const lista=Array.isArray(r.document?.resguardos)?r.document.resguardos:[];
+     segmentos.push({n,revision:Number(r.revision)||0,lista});
+     if(lista.length<SEGMENTO)break;
+    }
+    return segmentos;
    };
+   const todos=segmentos=>segmentos.flatMap(x=>x.lista);
    const idValido=x=>typeof x==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(x);
    if(action==='list-school-pci-conflict-backups'){
-    const {lista}=await leerIndice();
-    return json({school_id:sid,pci_id:p.pci_id,resguardos:lista.slice(-50)});
+    // Paginado del más reciente al más antiguo; nunca se descartan referencias.
+    const lista=todos(await leerIndice()).reverse(),total=lista.length;
+    const desde=Math.max(0,Number.isSafeInteger(Number(body.cursor))?Number(body.cursor):0);
+    const limite=Math.min(100,Math.max(1,Number.isSafeInteger(Number(body.limit))?Number(body.limit):20));
+    const pagina=lista.slice(desde,desde+limite);
+    return json({school_id:sid,pci_id:p.pci_id,total,resguardos:pagina,siguiente:desde+limite<total?desde+limite:null});
    }
    if(!idValido(body.backup_id))return err('Identificador de resguardo inválido.');
-   const unitId='resguardo-conflicto-v1/'+body.backup_id.toLowerCase();
+   const backupId=body.backup_id.toLowerCase(),unitId='resguardo-conflicto-v1/'+backupId;
+   const registrar=async(revisionBase)=>{
+    const entrada={backup_id:backupId,fecha:new Date().toISOString(),actor:actor(s),
+      revision_base:Number.isSafeInteger(Number(revisionBase))?Number(revisionBase):null};
+    for(let intento=0;intento<6;intento++){
+     const segmentos=await leerIndice();
+     if(todos(segmentos).some(x=>x?.backup_id===backupId))return true;
+     let destino=segmentos[segmentos.length-1];
+     if(destino.lista.length>=SEGMENTO)destino={n:destino.n+1,revision:0,lista:[]};
+     const r=await rpc('pci_collab_save_unit_v1',{...unidad(segId(destino.n)),p_base_version:v2Base,p_expected_revision:destino.revision,
+       p_document:{schema:'pci-resguardo-conflicto-indice/2',pci_id:p.pci_id,segmento:destino.n,resguardos:[...destino.lista,entrada]},p_actor:actor(s)});
+     if(r?.ok===true)return true;
+    }
+    return false;
+   };
+   const actual=await rpc('pci_collab_get_unit_v1',unidad(unitId));
    if(action==='get-school-pci-conflict-backup'){
-    const r=await rpc('pci_collab_get_unit_v1',unidad(unitId));
-    if(!r?.exists)return err('Resguardo inexistente.',404);
-    return json({school_id:sid,pci_id:p.pci_id,backup_id:body.backup_id.toLowerCase(),revision:Number(r.revision),
-      updated_at:r.updated_at??null,document:r.document});
+    if(!actual?.exists)return err('Resguardo inexistente.',404);
+    return json({school_id:sid,pci_id:p.pci_id,backup_id:backupId,revision:Number(actual.revision),
+      updated_at:actual.updated_at??null,document:actual.document});
+   }
+   if(action==='index-school-pci-conflict-backup'){
+    // Reparación explícita e idempotente: solo indexa un resguardo existente.
+    if(!actual?.exists)return err('Resguardo inexistente.',404);
+    const indexado=await registrar(body.base_revision);
+    return json({ok:indexado,backup_id:backupId,indexado},indexado?200:503);
    }
    if(!['borrador','en_revision'].includes(p.status))return err('PCI cerrado para edición.',403);
    const scoped={...body,component:'oferta',unit_kind:'map',base_version:v2Base};
@@ -463,25 +512,23 @@ Deno.serve(async req=>{
    if(encoder.encode(JSON.stringify(body.document)).byteLength>950000)return err('Documento curricular demasiado grande.',413);
    const expected=Number(body.expected_revision);
    if(!Number.isSafeInteger(expected)||expected<0)return err('Revisión esperada inválida.');
+   const vigente=actual?.exists?Number(actual.revision)||0:0;
+   if(expected!==vigente){
+    // Reintento tras una respuesta perdida: mismo documento ya confirmado → éxito idempotente.
+    if(actual?.exists&&expected===vigente-1&&canon(actual.document)===canon(body.document)){
+     const indexado=await registrar(body.base_revision);
+     return json({ok:true,revision:vigente,backup_id:backupId,repetido:true,indexado});
+    }
+    if(actual?.exists)await registrar(body.base_revision);
+    return json({ok:false,status:409,code:'stale_revision',current_revision:vigente,backup_id:backupId},409);
+   }
    const result=await rpc('pci_collab_save_unit_v1',{...unidad(unitId),p_base_version:v2Base,
      p_expected_revision:expected,p_document:body.document,p_actor:actor(s)});
    if(result?.status===409||result?.code==='stale_revision')return json(result,409);
    if(result?.ok!==true)return err('El servidor no confirmó el resguardo.',409);
-   if(expected===0){
-    // Registrar el resguardo en el índice del PCI (reintento ante concurrencia).
-    const entrada={backup_id:body.backup_id.toLowerCase(),fecha:new Date().toISOString(),actor:actor(s),
-      revision_base:Number.isSafeInteger(Number(body.base_revision))?Number(body.base_revision):null};
-    let registrado=false;
-    for(let intento=0;intento<4&&!registrado;intento++){
-     const {revision,lista}=await leerIndice();
-     if(lista.some(x=>x?.backup_id===entrada.backup_id)){registrado=true;break;}
-     const r=await rpc('pci_collab_save_unit_v1',{...unidad(INDICE),p_base_version:v2Base,p_expected_revision:revision,
-       p_document:{schema:'pci-resguardo-conflicto-indice/1',pci_id:p.pci_id,resguardos:[...lista,entrada].slice(-200)},p_actor:actor(s)});
-     registrado=r?.ok===true;
-    }
-    if(!registrado)return err('El resguardo se guardó, pero no se pudo registrar en el índice. Reintentá.',409);
-   }
-   return json({...result,backup_id:body.backup_id.toLowerCase()});
+   // El documento ya está a salvo; el índice se repara aquí o en el próximo intento.
+   const indexado=await registrar(body.base_revision);
+   return json({...result,backup_id:backupId,indexado});
   }
   if(action==='get-school-pci-unit'||action==='save-school-pci-unit'){
    const saving=action==='save-school-pci-unit';
