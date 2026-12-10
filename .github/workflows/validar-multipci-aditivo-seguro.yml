@@ -12,7 +12,21 @@ permissions:
 jobs:
   motor-curricular-y-resguardo:
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: pci_auditoria_pr84
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: pci-auditoria-local
+        ports:
+          - 54329:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d pci_auditoria_pr84"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
     steps:
       - uses: actions/checkout@v4
         with:
@@ -204,6 +218,17 @@ jobs:
         run: |
           node --test tests/hallazgos-auditoria-pr84.test.mjs tests/rehomologacion-regresiones.test.mjs tests/rehomologacion-ciclos-auditoria.test.mjs tests/resguardo-conflicto-servidor.test.mjs tests/cola-guardado-v2.test.mjs tests/pci-duplicados.test.mjs tests/conservacion-real-script.test.mjs tests/revision-aceptacion-v2.test.mjs tests/pci-multipci-edge.test.mjs tests/procedencia-planes.test.mjs
           AUDITORIA_RAIZ="$PWD" node --test tests/homologacion-auditoria-cruzada.test.mjs
+      - name: Verificar migración, alcance y concurrencia con PostgreSQL local descartable
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: 54329
+          PGDB: pci_auditoria_pr84
+          PGUSER: postgres
+          PGPASSWORD: pci-auditoria-local
+        run: |
+          npm install --no-save --no-package-lock pg@8.13.1
+          node scripts/validar-indice-pci-postgres.mjs
+
   navegador-multi-pci:
     runs-on: ubuntu-24.04
     needs: motor-curricular-y-resguardo
