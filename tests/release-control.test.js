@@ -17,6 +17,7 @@ test('Existing PCI can resume without overwriting historical work',()=>{
 test('Unknown numeric counts do not authorize a new pilot',()=>{
  assert.equal(canPilot({...blank,contents:undefined}),false);
 });
+// Decisión de Sebastián (2026-12-10): la conducción crea sus PCI; el control por escuela es opcional (='1').
 test('New creation gate is opt-in and follows existing permission check',()=>{
  const source=readFileSync(new URL('../supabase/functions/pci-multipci/index.ts',import.meta.url),'utf8');
  assert.match(source,/Deno\.env\.get\('PCI_RELEASE_ENFORCED'\)==='1'/);

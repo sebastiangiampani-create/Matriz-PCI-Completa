@@ -1,6 +1,8 @@
 import {
   prepararRevisionMigracionV2, aceptarRevisionMigracionV2
 } from './revision-aceptacion-v2.mjs';
+import { revisarPropiosLegado, recuperarPropiosLegado } from './contenidos-propios-v2.mjs';
+import { prepararRehomologacion, aplicarRehomologacion, revertirRehomologacion } from './rehomologacion-v2.mjs';
 
 /**
  * Reconstruye el informe de una incorporación ya registrada a partir de la
@@ -13,10 +15,11 @@ export function recuperarDiagnosticoHistorico(estado, propuesta, revision) {
   const marcador = mapa.migracionLegado?.resumen || {};
   const lista = v => Array.isArray(v) ? v : [];
   const num = v => Number.isFinite(Number(v)) && Number(v) >= 0 ? Number(v) : 0;
-  const pendientes = lista(propuesta?.pendientes);
-  const sinUbicar = lista(propuesta?.sinUbicar);
+  const registro=mapa.migracionLegado?.registroHomologacion;
+  const pendientes = lista(registro?.pendientes??propuesta?.pendientes);
+  const sinUbicar = lista(registro?.sinUbicar??propuesta?.sinUbicar);
   const conflictos = lista(mapa.conflictos);
-  const omitidosVacios = lista(propuesta?.omitidosVacios);
+  const omitidosVacios = lista(registro?.omitidosVacios??propuesta?.omitidosVacios);
   const grupos = Object.entries(mapa.phase2V28?.groups || {})
     .filter(([, g]) => g?.origen === 'pci-anterior' && g?.legacyGroupId != null)
     .map(([slot, g]) => ({
@@ -25,8 +28,8 @@ export function recuperarDiagnosticoHistorico(estado, propuesta, revision) {
       asignacionesContenidos: lista(g.contents).length,
       ids: lista(g.contents)
     }));
-  const fuenteDisponible = !!propuesta && typeof propuesta === 'object';
-  const r = propuesta?.resumen || marcador;
+  const fuenteDisponible = !!registro || !!propuesta && typeof propuesta === 'object';
+  const r = registro ? marcador : propuesta?.resumen || marcador;
   return {
     ...revision,
     puedeAceptar: false,
@@ -40,7 +43,9 @@ export function recuperarDiagnosticoHistorico(estado, propuesta, revision) {
       contenidosUnicos: new Set(grupos.flatMap(g => g.ids.map(String))).size,
       asignacionesContenidos: grupos.reduce((n,g)=>n+g.asignacionesContenidos,0),
       conflictosAgrupamientos: conflictos.filter(c => c?.tipo === 'agrupamiento').length,
-      pendientesContenidos: fuenteDisponible ? num(r.contenidosPendientes ?? pendientes.filter(p => p?.tipo === 'contenido').length) : num(marcador.contenidosPendientes),
+      pendientesContenidos: fuenteDisponible ? num(r.contenidosPendientes ?? pendientes.filter(p => p?.tipo === 'contenido' && !['parcial', 'recuperable'].includes(p?.estado)).length) : num(marcador.contenidosPendientes),
+      parcialesConservados: num(r.contenidosParcialesConservados ?? pendientes.filter(p => p?.tipo === 'contenido' && p?.estado === 'parcial').length),
+      noTransferibles: num((r.contenidosNoTransferibles ?? 0) + (r.contenidosRecuperables ?? 0)) || pendientes.filter(p => p?.tipo === 'contenido' && p?.estado === 'recuperable').length,
       pendientesMaterias: num(r.materiasPendientes ?? pendientes.filter(p=>p?.tipo==='materia').length),
       pendientesAgrupamientos: num(r.agrupamientosPendientes ?? pendientes.filter(p=>p?.tipo==='agrupamiento').length),
       sinUbicar: fuenteDisponible ? sinUbicar.length : num(marcador.sinUbicar),
@@ -58,7 +63,7 @@ export function recuperarDiagnosticoHistorico(estado, propuesta, revision) {
 
 /** Aviso dentro del constructor existente. No consulta red ni guarda documentos. */
 export function montarAvisoAceptacionV2({ host, getState, applyState,
-  canEdit = () => true, onEvent = () => {} }) {
+  canEdit = () => true, canRecover = () => false, canRecoverSlot = () => false, onEvent = () => {} }) {
   const doc = host.ownerDocument;
   let propuesta, revision, estado = 'inactivo', busy = false;
   const element = (tag, text, className) => {
@@ -227,6 +232,8 @@ export function montarAvisoAceptacionV2({ host, getState, applyState,
       ['contenidosUnicos', 'Contenidos diferentes'],
       ['conflictosAgrupamientos', 'Agrupamientos con conflicto'],
       ['pendientesContenidos', 'Contenidos pendientes de equivalencia'],
+      ['parcialesConservados', 'Partes históricas conservadas (sin cobertura completa)'],
+      ['noTransferibles', 'Contenidos conservados sin destino V2'],
       ['pendientesMaterias', 'Materias pendientes de correspondencia'],
       ['pendientesAgrupamientos', 'Agrupamientos pendientes'],
       ['sinUbicar', 'Elementos sin ubicación'],
@@ -255,7 +262,7 @@ export function montarAvisoAceptacionV2({ host, getState, applyState,
         : item.grupo?.name || 'Espacio con trabajo previo', reason: item.motivo }));
     const describe = item => ({
       name: [item.area, item.anio ? 'Año '+item.anio : '', item.slot,
-        item.matrixId ? 'ID '+item.matrixId : '',
+        item.matrixId ? 'ID '+item.matrixId : '', item.estado==='parcial'?'Cobertura parcial (contenido histórico)':item.estado==='recuperable'?'Recuperable':'',
         item.grupoOriginal?.name || item.textoOriginal || item.materia || 'Elemento anterior']
         .filter(Boolean).join(' · '),
       reason: [item.motivo, ...(Array.isArray(item.referenciasSugeridas) ? item.referenciasSugeridas.map(r =>
@@ -291,7 +298,112 @@ export function montarAvisoAceptacionV2({ host, getState, applyState,
     rules.append(element('summary', 'Condiciones de incorporación y guardado'));
     rules.append(element('p', 'Dos planes por espacio cuatrimestral y cuatro por espacio anual. La incorporación no valida equivalencias y el guardado remoto debe confirmarse.', 'help'));
     host.append(rules);
+    if ((estado === 'aceptada' || estado === 'ya-aplicada') && canRecover() && propuesta?.groups) {
+      // Rehomologación posterior: equivalencias aprobadas después de la
+      // incorporación. Vista previa explícita, aplicación atómica y reversión.
+      let vista = null;
+      try { vista = prepararRehomologacion({ estado: getState(), propuesta, slotPermitido: canRecoverSlot }); } catch { vista = null; }
+      const registro = Object.entries(getState()?.maps?.[getState()?.active]?.rehomologacionV1?.acciones || {}).filter(([, a]) => !a.revertida);
+      if (vista && (vista.operaciones.length || registro.length)) {
+        const section = element('details');
+        section.id = 'v2Rehomologacion';
+        section.append(element('summary', 'Equivalencias aprobadas después de la incorporación · ' + vista.operaciones.length + ' disponibles'));
+        section.append(element('p', 'Los equipos curriculares aprobaron nuevas equivalencias para contenidos del PCI anterior. Se agregan sin quitar lo que la escuela cambió y se actualizan los planes que todavía seleccionaban el contenido anterior. Las partes conservadas no acreditan cobertura completa.', 'help'));
+        const casillas = (items, texto, prefijo) => items.map(([id, item]) => {
+          const label = element('label', undefined, 'row');
+          label.style.cssText = 'display:flex;align-items:flex-start;gap:8px;margin:8px 0';
+          const box = element('input'); box.type = 'checkbox'; box.value = id; box.dataset[prefijo] = '1';
+          label.append(box, element('span', texto(item))); section.append(label); return box;
+        });
+        const nuevas = casillas(vista.operaciones.map(o => [o.id, o]), o => o.slot + ' · ' + o.etiqueta + (o.planes.length ? ' · ' + o.planes.length + ' plan(es)' : ''), 'rehom');
+        detailList(section, 'Sin incorporación automática', vista.observaciones, x => ({ name: x.slot + (x.origen ? ' · ' + x.origen : ''), reason: x.motivo }));
+        const ejecutar = async (accion, mensaje) => {
+          if (busy || !canEdit() || !canRecover()) return;
+          busy = true;
+          try { const r = accion(); if (!r) return; const saved = await applyState(r);
+            render(mensaje + (saved?.guardadoRemoto === true ? ' Guardado en Supabase.' : ' Confirmá el guardado remoto.')); }
+          catch (e) { render('No se aplicó ningún cambio: ' + String(e.message || e)); }
+          finally { busy = false; }
+        };
+        if (nuevas.length) {
+          const aplicar = element('button', 'Aplicar equivalencias seleccionadas', 'btn soft');
+          aplicar.type = 'button'; aplicar.id = 'v2RehomologacionAplicar';
+          aplicar.onclick = () => ejecutar(() => {
+            const ids = nuevas.filter(x => x.checked).map(x => x.value);
+            if (!ids.length) return null;
+            const r = aplicarRehomologacion({ estado: getState(), revision: vista, seleccion: ids, fecha: new Date().toISOString() });
+            return r.estadoV2;
+          }, 'Equivalencias aplicadas.');
+          section.append(aplicar);
+        }
+        if (registro.length) {
+          const previas = casillas(registro, a => 'Revertir · ' + a.slot + ' · ' + a.origen + ' (' + a.fecha.slice(0, 10) + ')', 'revertir');
+          const revertir = element('button', 'Revertir operaciones seleccionadas', 'btn soft');
+          revertir.type = 'button'; revertir.id = 'v2RehomologacionRevertir';
+          revertir.onclick = () => ejecutar(() => {
+            const ids = previas.filter(x => x.checked).map(x => x.value);
+            if (!ids.length) return null;
+            const r = revertirRehomologacion({ estado: getState(), ids, fecha: new Date().toISOString() });
+            if (r.rechazadas.length) throw Error(r.rechazadas.map(x => x.motivo).join('; '));
+            return r.estadoV2;
+          }, 'Operaciones revertidas.');
+          section.append(revertir);
+        }
+        host.append(section);
+      }
+    }
     if (estado === 'aceptada' || estado === 'ya-aplicada') {
+      // El original quedó dentro de grupoOriginal. La recuperación es una
+      // acción separada, con selección explícita, y no repite la migración.
+      {
+        const permitted=canRecover();
+        const propios = revisarPropiosLegado(getState(),{slotPermitido:()=>permitted});
+        if (propios.available.length || propios.pending.length) {
+          const section = element('details');
+          section.id = 'v2HistoricalOwnContents';
+          section.append(element('summary','Contenidos propios históricos · '+propios.available.length+' disponibles para recuperar'));
+          section.append(element('p','Estos textos están conservados en el original. Seleccioná los que corresponden a este espacio; la materia se debe revisar y no se contabilizan como contenidos oficiales. Los textos coincidentes y ubicaciones dudosas quedan pendientes.', 'help'));
+          const picks = [];
+          for (const item of propios.available) {
+            const label = element('label', undefined, 'row');
+            label.style.cssText='display:flex;align-items:flex-start;gap:8px;margin:8px 0';
+            const box=element('input');box.type='checkbox';box.value=item.id;
+            label.append(box,element('span',item.name+' · '+item.row.text));
+            picks.push(box);section.append(label);
+          }
+          detailList(section,'Requieren revisión',propios.pending,item=>({name:item.slot+' · '+item.legacyCustomId,reason:item.motivo}));
+          if(picks.length){
+            const recover=element('button','Recuperar contenidos propios seleccionados','btn soft');
+            recover.type='button';recover.id='v2RecoverHistoricalOwn';
+            recover.onclick=async()=>{
+              if(busy||!canEdit()||!canRecover())return;
+              const ids=picks.filter(x=>x.checked).map(x=>x.value);
+              if(!ids.length)return;
+              // El callback comprueba el espacio visible y sus permisos sólo
+              // tras el clic, nunca al consultar el diagnóstico.
+              busy=true;recover.disabled=true;
+              try{
+                const actual=getState();
+                const selected=revisarPropiosLegado(actual).available.filter(x=>ids.includes(x.id));
+                if(selected.length!==ids.length||selected.some(x=>!canRecoverSlot(x.slot)))
+                  throw Error('Algún contenido o permiso cambió. Volvé a revisar antes de recuperar.');
+                const slots=new Set(selected.map(x=>x.slot));
+                const result=recuperarPropiosLegado(getState(),{selectedIds:ids,slotPermitido:s=>slots.has(s)});
+                if(result.added!==ids.length)throw Error('La revisión cambió; no se recuperaron los contenidos.');
+                const saved=await applyState(result.estadoV2);
+                const current=getState();
+                revision=recuperarDiagnosticoHistorico(current,propuesta,prepararRevisionMigracionV2(current,propuesta));
+                render(saved?.guardadoRemoto===true
+                  ? result.added+' contenidos propios recuperados y guardados en Supabase. Revisá la materia de cada uno.'
+                  : result.added+' contenidos propios recuperados en el borrador. Confirmá el guardado remoto.');
+              }catch(e){render('No se confirmó la recuperación: '+String(e.message||e));}
+              finally{busy=false;}
+            };
+            section.append(recover);
+          }
+          host.append(section);
+        }
+      }
       const completed = element('button', 'Incorporación ya registrada', 'btn mint');
       completed.id = 'v2MigrationAccept';
       completed.type = 'button';

@@ -7,7 +7,12 @@ import { findSpecialty } from '../tecnica/pautas-pci-20261005.mjs';
 import { loadV2ModalProfile } from '../v2-familia/catalogos-modalidad.mjs';
 import { montarAvisoAceptacionV2 } from '../migracion/aviso-aceptacion-v2.mjs';
 import { migrarLegadoFgAV2, materiasMotorMedia } from '../migracion/legado-fg-a-v2.mjs';
+import { cargarContratoEquivalenciasFg, filtrarContratoPorMotor } from '../migracion/contrato-equivalencias-v2.mjs';
+import { conjuntosAcreditables } from '../migracion/partes-historicas-v2.mjs';
 import { localizarRecursos } from './recursos.mjs';
+import { instalarPlanesHistoricos, REEMPLAZOS_EDITOR_PLANES, seleccionesHistoricas } from './planes-historicos.mjs';
+import { loadMatrixContents } from '../integracion-curricular/catalogos.js';
+import { cargarBancoAtomicoTecnica } from '../tecnica/contenidos-atomicos-2026.mjs';
 import * as pvfMedia from './pvf-media.mjs';
 import * as mediaCierre from './media-cierre.mjs';
 import * as mediaIntegracion from './media-integracion.mjs';
@@ -59,7 +64,7 @@ function contextoPublico(contexto) {
 function reemplazarUnaVez(source, original, replacement, label) {
   if (source.split(original).length !== 2)
     throw Error('La base V2 cambió: no se pudo preparar ' + label + '.');
-  return source.replace(original, replacement);
+  return source.replace(original, () => replacement);
 }
 
 function ejecutar(source, ruta) {
@@ -212,13 +217,34 @@ export async function cargarAplicacionV2({ contexto, estadoInicial = null, vista
       fuenteLegado: fuenteLegado === null ? null : copiar(fuenteLegado),
       matrixRows: copiar(matrixRows), vista, volver: volver.href, alGuardarBorrador,
       incorporarFgAsignada: media && contexto.incorporarFgAsignada === true,
-      migracion: { montarAvisoAceptacionV2, migrarLegadoFgAV2, materiasMotorMedia },
+      migracion: { montarAvisoAceptacionV2, migrarLegadoFgAV2, materiasMotorMedia, cargarContratoEquivalenciasFg, filtrarContratoPorMotor, conjuntosAcreditables },
       pvfMedia: media ? pvfMedia : null,
       mediaCierre: media ? mediaCierre : null,
       mediaIntegracion: media ? mediaIntegracion : null,
       tecnicaAnuales: pci.model === 'tecnica' ? tecnicaAnuales : null,
       tecnicaEspacios: pci.model === 'tecnica' ? tecnicaEspacios : null
     };
+    // Textos originales de selecciones históricas de planes: solo se cargan
+    // los catálogos que el estado realmente necesita. Un fallo de lectura no
+    // impide abrir el PCI: la selección se conserva igual y se muestra su ID.
+    window.PCIPlanesHistoricos = null;
+    const historicas = new Set();
+    for (const mapa of Object.values(estadoInicial?.maps || {}))
+      for (const grupo of Object.values(mapa?.phase2V28?.groups || {}))
+        for (const plan of Array.isArray(grupo?.plansBimestrales) ? grupo.plansBimestrales : [])
+          for (const id of seleccionesHistoricas(grupo, plan)) historicas.add(id);
+    const catalogosHistoricos = [];
+    const intentar = async (etiqueta, cargar) => { try { catalogosHistoricos.push({ etiqueta, filas: await cargar() }); } catch { /* se muestra el ID */ } };
+    // La Matriz se ofrece siempre que esté cargada: una incorporación hecha en
+    // esta misma sesión también puede dejar selecciones históricas en planes.
+    if (matrixRows.length || [...historicas].some(id => /^c\d+$/.test(id)))
+      await intentar('Matriz PCI anterior', async () => matrixRows.length ? copiar(matrixRows)
+        : loadMatrixContents({ fetchFn: (u, o) => fetch(new URL(u, RAIZ), o), base: 'data' }));
+    if ([...historicas].some(id => id.startsWith('tutoria-')))
+      await intentar('Tutoría del PCI anterior', async () => JSON.parse(await texto('data/tutoria.json')));
+    if ([...historicas].some(id => id.startsWith('tec-')))
+      await intentar('Banco técnico del PCI anterior', () => cargarBancoAtomicoTecnica({ fetcher: (u, o) => fetch(new URL(u, RAIZ), o), base: 'tecnica/data/' }));
+    instalarPlanesHistoricos(window, { catalogos: catalogosHistoricos });
     let core = instalarDocumento(localizarRecursos(html, RAIZ.href));
     instalado = true;
     core = reemplazarUnaVez(core, "const STORAGE='pci-sa-v2-app-20260910-21';",
@@ -239,7 +265,24 @@ export async function cargarAplicacionV2({ contexto, estadoInicial = null, vista
           'row.insertBefore(b,print?.parentElement===row?print:null);',
           'la navegación de carga docente V31');
       }
+      if (modules[index].modulo === 'v38-phase2-workspace') {
+        // Media (vendor) y Técnica/BA +15 (derivados) comparten el editor de
+        // planes: se conservan las selecciones históricas sin tocar vendor.
+        for (const [original, reemplazo, etiqueta] of REEMPLAZOS_EDITOR_PLANES)
+          scriptSource = reemplazarUnaVez(scriptSource, original, reemplazo, etiqueta);
+      }
+      if(media && modules[index].modulo==='v91-coverage-core'){
+        // No cambiar vendor: extender únicamente la vista de Media. Los
+        // conjuntos cuentan en agregaciones de grupos, nunca en un plan por
+        // contenidos ubicados fuera del plan ni en un año diferente.
+        scriptSource=reemplazarUnaVez(scriptSource,'if(direct&&(!year||direct.year===Number(year)))return[direct];','if(direct)return(!year||direct.year===Number(year))?[direct]:[];','la procedencia anual del ID oficial');
+        scriptSource=reemplazarUnaVez(scriptSource,'function fgCoverageAgainstUniverse(group,ids=[],universe=[]){','function fgCoverageAgainstUniverse(group,ids=[],universe=[],scopeGroups=null){','la cobertura conjunta por ámbito');
+        scriptSource=reemplazarUnaVez(scriptSource,'      if(other.length)offLevel.add(id);else unmatched.add(id);\n    }\n\n    const bySubject={};','      if(other.length)offLevel.add(id);else unmatched.add(id);\n    }\n    if(scopeGroups)for(const id of window.PCIHomologacionCobertura?.ids(scopeGroups,universe)||[]){const row=universe.find(x=>x.id===id);if(row)used.set(id,row);}\n\n    const bySubject={};','la cobertura conjunta de agrupamientos');
+        scriptSource=reemplazarUnaVez(scriptSource,'return fgCoverageAgainstUniverse(group,unionIds(groups),universeForGroups(groups));','return fgCoverageAgainstUniverse(group,unionIds(groups),universeForGroups(groups),groups);','la unión de partes del mismo ámbito');
+        scriptSource=reemplazarUnaVez(scriptSource,'    const universe=(rows||[]).filter(x=>x._area===areaKey(area));\n    const used=new Map();','    const universe=(rows||[]).filter(x=>x._area===areaKey(area));\n    const used=new Map();\n    for(const id of window.PCIHomologacionCobertura?.ids(relevant,universe)||[]){const row=universe.find(x=>x.id===id);if(row)used.set(id,row);}','la cobertura conjunta de trayectoria');
+      }
       if (media && modules[index].modulo === manifest.fase2) {
+        scriptSource=reemplazarUnaVez(scriptSource,'    const metric=core.trajectoryCoverage(a,gs);','    for(const id of window.PCIHomologacionCobertura?.ids(gs,official)||[])if(officialIds.has(id))used.add(id);\n    const metric=core.trajectoryCoverage(a,gs);','la cobertura conjunta en el encabezado FG');
         scriptSource = reemplazarUnaVez(scriptSource,
           "function toggleElective(id){const g=gb(id);if(!g||!['laboratorio','taller'].includes(g.type))return;if(!canEditGroup(g))return toast('Este espacio está en modo consulta.',true);if(g.data.elective){if(g.data.twin&&Object.values(g.data.twin).some(v=>String(v||'').trim())&&!confirm('Quitar la electividad eliminará el desarrollo propio de la opción B. ¿Continuar?'))return;g.data.elective=false;delete g.data.twin;toast('El espacio volvió a ser una propuesta única.')}else{g.data.elective=true;g.data.twin={name:`${g.data.name||g.name} · Opción B`,context:'',practice:'',synopsis:'',door:'',plans:''};toast('Se creó el mellizo electivo. Comparte objetivos y contenidos con la opción A.')}save();renderGroups()}",
           "function toggleElective(id){const g=gb(id);if(!g||!['laboratorio','taller'].includes(g.type))return;if(!canEditGroup(g))return toast('Este espacio está en modo consulta.',true);if(!window.PCIMediaIntegracion?.setElectivity(id,!g.data.elective))return;toast(g.data.elective?'Opción B disponible; se conserva su desarrollo anterior.':'Espacio obligatorio; la opción B queda resguardada.');save();renderGroups()}",

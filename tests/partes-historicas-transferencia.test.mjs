@@ -1,0 +1,124 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mappingKey } from '../src/integracion-curricular/homologaciones.js';
+import { huellaCatalogo, validarTabla, conjuntosDeCobertura } from '../src/homologacion/equivalencias.mjs';
+import * as fg from '../src/homologacion/equivalencias.mjs';
+import * as am from '../src/homologacion/equivalencias-ambitos.mjs';
+import { prepararContratoEquivalencias, prepararContratoAmbito, filtrarContratoPorMotor } from '../src/migracion/contrato-equivalencias-v2.mjs';
+import { migrarLegadoFgAV2 } from '../src/migracion/legado-fg-a-v2.mjs';
+import { aplicarMigracionEnEstadoV2 } from '../src/migracion/aplicar-en-v2.mjs';
+import { conjuntosAcreditables } from '../src/migracion/partes-historicas-v2.mjs';
+import { recuperarDiagnosticoHistorico } from '../src/migracion/aviso-aceptacion-v2.mjs';
+
+const area='Ciencias Naturales',subject='Biología';
+const a={id:'c-sim-1',area,subject,axis:'Biología',text:'Estructura celular.'};
+const b={id:'c-sim-2',area,subject,axis:'Biología',text:'Funciones celulares.'};
+const r={id:'fgv103:sim-completo',component:'FG',year:1,area,subject,axis:'Biología',subaxis:'',text:'Estructura celular. Funciones celulares.'};
+const r2={...r,id:'fgv103:sim-completo-2',text:'Estructura celular.'};
+const matrixRows=[a,b],v2FgRows=[r,r2];
+const entry=(x,year=1,extra={})=>({area:x.area,year,matrixId:x.id,decision:'equivalente-parcial',referenceIds:[r.id],fundamento:'La fuente histórica contiene una parte del saber completo.',fuente:{documento:'Caso sintético de prueba'},revision:{estado:'aprobada',equipo:'Equipo de área de prueba',fecha:'2026-12-09'},...extra});
+const k=x=>mappingKey(x.area,1,x.id);
+const table=async entries=>({schema:'pci-equivalencias-fg/1',ambito:'fg-media',
+ catalogoHistorico:{version:'matriz-pci/1',sha256:await huellaCatalogo(matrixRows)},catalogoV2:{version:'fg-sec-aprende-v2/1',sha256:await huellaCatalogo(v2FgRows)},entradas:entries});
+const args=groups=>({legacyState:{profile:'comun',areas:{[area]:{groups}}},matrixRows,v2FgRows,orientationId:'Comunicación',
+ model:{model:'media',subjects:[{id:'fg-1-biologia',name:subject,year:1,origin:'FG'}]}});
+const g=(id,term,items)=>({id,name:id,level:1,startTerm:term,endTerm:term,items,plansBimestrales:[{number:1,contentIds:[...items],objectives:'Objetivo conservado'}]});
+const apply=p=>aplicarMigracionEnEstadoV2({active:'Comunicación',maps:{}},{...p,fecha:'2026-12-09T17:00:00Z'});
+const groupsOf=m=>Object.entries(m.phase2V28.groups).map(([id,data])=>({id,area,year:1,data,subjectIds:[...(m.placements[id]||[])]}));
+const ready=(m,contrato,grupos=groupsOf(m))=>conjuntosAcreditables({mapa:m,grupos,universo:v2FgRows,contrato});
+const prepare=async entries=>prepararContratoEquivalencias({tabla:await table(entries),matrixRows,v2FgRows,adapter:fg});
+test('Parcial aprobada: no entra en approvedMappings, se guarda texto propio y se conserva la selección del plan',async()=>{
+ const c=await prepare({[k(a)]:entry(a)});
+ assert.deepEqual(c.approvedMappings,{});
+ assert.equal(c.equivalenciasParciales[k(a)].decision,'equivalente-parcial');
+ const p=migrarLegadoFgAV2({...args([g('a',1,[a.id])]),...c});
+ assert.equal(p.pendientes.find(x=>x.matrixId===a.id).estado,'parcial');
+ assert.equal(p.resumen.contenidosDirectos,0);
+ assert.equal(p.resumen.contenidosParciales,1);
+ assert.deepEqual(p.groups['naturales-c1'].contents,[]);
+ const s=apply(p),m=s.maps[s.active],group=m.phase2V28.groups['naturales-c1'],custom=m.phase2V28.customContents[0];
+ assert.equal(custom.component,'CUSTOM');
+ assert.equal(custom.text,a.text);
+ assert.equal(custom.legacyMatrixId,a.id);
+ assert.deepEqual(group.contents,[custom.id]);
+ assert.deepEqual(group.plansBimestrales[0].contentIds,[custom.id]);
+ assert.equal(group.plansBimestrales[0].objectives,'Objetivo conservado');
+ assert.deepEqual(group.grupoOriginal.items,[a.id]);
+ assert.equal(m.migracionLegado.registroHomologacion.pendientes[0].estado,'parcial');
+ assert.deepEqual(ready(m,c),[]);
+ assert.deepEqual(aplicarMigracionEnEstadoV2(s,{...p,fecha:'2026-12-09T17:00:00Z'}),s);
+});
+test('Sólo destinosCompletos se acreditan como oficiales; la parte restante se conserva',async()=>{
+ const c=await prepare({[k(a)]:entry(a,1,{referenceIds:[r.id,r2.id],destinosCompletos:[r2.id]})});
+ const p=migrarLegadoFgAV2({...args([g('a',1,[a.id])]),...c});
+ const s=apply(p),m=s.maps[s.active],group=m.phase2V28.groups['naturales-c1'];
+ assert.deepEqual(p.groups['naturales-c1'].contents,[r2.id]);
+ assert.ok(!group.contents.includes(r.id));
+ assert.equal(m.phase2V28.customContents.length,1);
+ assert.deepEqual(group.plansBimestrales[0].contentIds,[r2.id,m.phase2V28.customContents[0].id]);
+ assert.deepEqual(m.phase2V28.customContents[0].partialReferenceIds,[r.id]);
+});
+test('Conjunto completo: mismo PCI, mismo año, todas las partes presentes y texto original intacto',async()=>{
+ const c=await prepare({[k(a)]:entry(a),[k(b)]:entry(b)});
+ assert.deepEqual(c.conjuntosDeCobertura,[{destino:r.id,anio:1,componentes:[k(a),k(b)].sort(),regla:'todos-los-componentes-en-el-mismo-pci'}]);
+ const p=migrarLegadoFgAV2({...args([g('a',1,[a.id]),g('b',2,[b.id])]),...c});
+ const s=apply(p),m=s.maps[s.active],gs=groupsOf(m);
+ assert.deepEqual(ready(m,c),[r.id]);
+ assert.deepEqual(ready(m,c,[gs[0]]),[]);
+ assert.deepEqual(ready(m,c,[gs[0],{...gs[1],year:2}]),[]);
+ assert.deepEqual(ready(m,c,[gs[0],{...gs[1],subjectIds:[]}]),[]);
+ const changed=structuredClone(c);changed.equivalenciasParciales[k(b)].textoOrigenValidado='Origen curricular revisado';
+ assert.deepEqual(ready(m,changed),[]);
+ const other=apply(p).maps['Comunicación'];
+ assert.deepEqual(ready(m,c,[gs[0],groupsOf(other)[1]]),[]);
+ const slot=m.phase2V28.groups['naturales-c2'];
+ const id=slot.contents[0];slot.contents=[];
+ assert.deepEqual(ready(m,c),[]);
+ slot.contents=[id];
+ m.phase2V28.customContents.find(x=>x.id===id).text='Texto editado';
+ assert.deepEqual(ready(m,c),[]);
+});
+test('La falta de un destino efectivo bloquea una parte sin sustituirla por otro ID',async()=>{
+ const c=filtrarContratoPorMotor(await prepare({[k(a)]:entry(a)}),[r2]);
+ const p=migrarLegadoFgAV2({...args([g('a',1,[a.id])]),v2FgRows:[r2],...c});
+ assert.equal(p.pendientes.find(x=>x.matrixId===a.id).estado,'recuperable');
+ assert.deepEqual(p.groups['naturales-c1'].contents,[]);
+});
+test('Una decisión aprobada desconocida o una parcial omitida nunca se ignoran',async()=>{
+ const t=await table({[k(a)]:entry(a)});
+ await assert.rejects(prepararContratoEquivalencias({tabla:t,matrixRows,v2FgRows,adapter:{...fg,equivalenciasParciales:()=>[]}}),/parcial omitida/);
+ const malformed={...t,entradas:{[k(a)]:entry(a,1,{decision:'otra-decision'})}};
+ await assert.rejects(prepararContratoEquivalencias({tabla:malformed,matrixRows,v2FgRows,adapter:{...fg,validarTabla:async()=>({ok:true}),aEquivalenciasAprobadas:()=>({}),contenidosNoTransferibles:()=>[],equivalenciasOtroAnio:()=>[],equivalenciasParciales:()=>[],conjuntosDeCobertura:()=>[]}}),/decisión aprobada no reconocida/);
+});
+test('Parte posterior a una incorporación: conservar diagnóstico guardado cuando no hay fuente disponible',async()=>{
+ const c=await prepare({[k(a)]:entry(a)});
+ const p=migrarLegadoFgAV2({...args([g('a',1,[a.id])]),...c});
+ const s=apply(p);
+ const d=recuperarDiagnosticoHistorico(s,null,{estado:'ya-aplicada',resumen:{},detalles:{}});
+ assert.equal(d.detalles.pendientes[0].estado,'parcial');
+ assert.equal(d.detalles.pendientes[0].textoOriginal,a.text);
+});
+test('Banco técnico utilizado en Media: se valida por su propio catálogo sin agregarlo a matrixRows',async()=>{
+ const source={...a,id:'tec-sim-1'},e=entry(source,1,{decision:'equivalente',referenceIds:[r2.id]});
+ const key=k(source),t={schema:'pci-equivalencias-ambito/1',ambito:'tecnica',catalogoHistorico:{version:'tecnica-banco-atomico/1',sha256:await huellaCatalogo([source])},catalogoDestino:{version:'fg-sec-aprende-v2/1',sha256:await huellaCatalogo(v2FgRows)},entradas:{[key]:e}};
+ const c=await prepararContratoAmbito({tabla:t,ambito:'tecnica',historicoRows:[source],destinoRows:v2FgRows,adapter:am});
+ const p=migrarLegadoFgAV2({...args([g('tecnico',1,[source.id])]),historicosAmbito:{tecnica:c.historicoRows},decisionesAmbito:c.decisiones});
+ assert.deepEqual(p.groups['naturales-c1'].contents,[r2.id]);
+ assert.deepEqual(p.placements['naturales-c1'],['fg-1-biologia']);
+ assert.deepEqual(p.groups['naturales-c1'].grupoOriginal.items,[source.id]);
+ assert.ok(!matrixRows.some(x=>x.id===source.id));
+ assert.throws(()=>migrarLegadoFgAV2({...args([g('tecnico',1,[source.id])]),model:'tecnica',historicosAmbito:{tecnica:c.historicoRows},decisionesAmbito:c.decisiones}),/tablas FG Media/);
+ const noApproval=migrarLegadoFgAV2({...args([g('tecnico',1,[source.id])]),historicosAmbito:{tecnica:c.historicoRows}});
+ assert.deepEqual(noApproval.groups['naturales-c1'].contents,[]);
+ assert.equal(noApproval.pendientes.find(x=>x.matrixId===source.id).textoOriginal,source.text);
+});
+test('Tutoría: el destino se valida en Otros formatos aunque el área histórica sea Tutoría',async()=>{
+ const source={id:'tutoria-sim-1',area:'Tutoría',subject:'Tutoría',axis:'Organización',text:'Organizar el estudio.'};
+ const dest={id:'fgv103:tutoria-sim',component:'FG',year:1,area:'Otros formatos pedagógicos',subject:'Tutoría',text:source.text};
+ const e=entry(source,1,{decision:'equivalente',referenceIds:[dest.id]}),key=k(source);
+ const t={schema:'pci-equivalencias-ambito/1',ambito:'tutoria',catalogoHistorico:{version:'tutoria/1',sha256:await huellaCatalogo([source])},catalogoDestino:{version:'fg-sec-aprende-v2/1',sha256:await huellaCatalogo([dest])},entradas:{[key]:e}};
+ const c=await prepararContratoAmbito({tabla:t,ambito:'tutoria',historicoRows:[source],destinoRows:[dest],adapter:am});
+ assert.equal(c.decisiones[key].ambito,'tutoria');
+ assert.equal(c.historicoRows[0].area,'Tutoría');
+ await assert.rejects(prepararContratoAmbito({tabla:t,ambito:'tecnica',historicoRows:[source],destinoRows:[dest],adapter:am}),/ámbito incompatible/);
+});

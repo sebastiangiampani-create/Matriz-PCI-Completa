@@ -233,6 +233,24 @@
     return snapshot();
   }
 
+  let contratoCobertura=null;
+  window.PCIHomologacionCobertura=Object.freeze({ids:(grupos,universo)=>config.modelo==='media'&&contratoCobertura
+    ?config.migracion.conjuntosAcreditables({mapa:state.maps[state.active],grupos,universo,contrato:contratoCobertura}):[]});
+  async function propuestaConContrato(source,rows){
+    await window.PCIPhase2V28.loadCurriculum();
+    const effective=window.PCIPhase2V28.getFGCatalog();
+    const subjects=config.modelo==='media'?config.migracion.materiasMotorMedia(DATA):window.__V2_MODAL.subjects;
+    // Sólo la tabla FG Media revisada. Técnica y BA +15 NO consumen esta tabla.
+    const mappings=config.modelo==='media'
+      ? config.migracion.filtrarContratoPorMotor(await config.migracion.cargarContratoEquivalenciasFg({matrixRows:rows,legacyState:source}),effective)
+      : {};
+    contratoCobertura=config.modelo==='media'?mappings:null;
+    return config.migracion.migrarLegadoFgAV2({legacyState:source,matrixRows:rows,v2FgRows:effective,
+      model:{model:config.modelo,subjects},orientationId:track,...mappings,
+      // Grilla real de la orientación: nada se incorpora en un espacio que la escuela no puede ver.
+      slotsHabilitados:window.PCIPhase2V28.groups().map(g=>g.id)});
+  }
+
   async function prepareMigration(input = {}) {
     if (!editable || !notice) return null;
     const source = input.fuenteLegado || input.legacyState || config.fuenteLegado;
@@ -243,19 +261,12 @@
     }
     const seq = ++migrationSequence;
     try {
-      await window.PCIPhase2V28.loadCurriculum();
+      const proposal=await propuestaConContrato(source,rows);
       if (seq !== migrationSequence || state.active !== track) return null;
-      const subjects = config.modelo === 'media'
-        ? config.migracion.materiasMotorMedia(DATA) : window.__V2_MODAL.subjects;
-      const proposal = config.migracion.migrarLegadoFgAV2({
-        legacyState: source, matrixRows: rows,
-        approvedMappings: input.approvedMappings || {},
-        v2FgRows: window.PCIPhase2V28.getFGCatalog(),
-        model: { model: config.modelo, subjects }, orientationId: track
-      });
       notice.preparar(proposal);
       return copy(proposal);
     } catch (error) {
+      contratoCobertura=null;
       if (seq === migrationSequence) notice.error(String(error.message || error));
       return null;
     }
@@ -333,6 +344,9 @@
       #v38modal .v38-pick p,#v38modal .v38-pick small,#v38modal .v38-top-actions>div{overflow-wrap:anywhere}
       #v38modal .v38-field input,#v38modal .v38-field textarea{min-width:0;max-width:100%}
       .screen>.back,#v2MigrationNotice button,#v2MigrationNotice summary{scroll-margin-top:calc(var(--pci-v2-header-height,68px) + 80px)!important}
+      /* PDF del Mapa de la Oferta: el resto de la página sólo estaba oculto (visibility) y seguía
+         ocupando lugar, lo que agregaba hojas en blanco. Solo afecta la impresión de ese mapa. */
+      @media print{body.print-map-mode>*:not(#mapPrintModal){display:none!important}html:has(body.print-map-mode),body.print-map-mode{height:auto!important;min-height:0!important;overflow:visible!important}}
       /* En escritorio, la navegación conserva su espacio y no flota encima
          de los títulos cuando Gestión desplaza la página hasta un módulo. */
       @media(min-width:761px){#pciGlobalDock{position:static;top:auto}}
@@ -369,7 +383,11 @@
     }
   }
 
-  window.PCIAplicacionV2 = Object.freeze({ snapshot, guardar: () => persistirEstado(), applyDraft: next => applyState(next),
+  window.PCIAplicacionV2 = Object.freeze({ snapshot, consultarEstado:()=>copy(state), guardar: () => persistirEstado(), applyDraft: next => applyState(next),
+    // Igual que applyDraft, pero espera la confirmación del guardado remoto ({estado, guardadoRemoto}).
+    aplicarConfirmado: next => applyState(next, { confirmarGuardado: true }),
+    prepararPropuestaConciliacion: async(source,rows)=>copy(await propuestaConContrato(source,rows)),
+    aplicarConciliacion: next => applyState(next,{confirmarGuardado:true}),
     navigate, prepareMigration, contexto: publicContext });
 
   // «admin» es el permiso interno de edición V2; lo determina exclusivamente
@@ -394,7 +412,15 @@
       // Una consulta histórica no debe reconciliar PVF, materializar casillas,
       // ni provocar cambios del estado. La escritura sigue en applyState().
       host, getState: () => copy(state), canEdit: () => editable,
-      applyState: next => applyState(next, { invalidate: false, confirmarGuardado: config.modelo === 'media' }),
+      // Recuperación sólo de un espacio real y autorizado; la consulta es pura.
+      canRecover: () => config.modelo !== 'ba15' && editable &&
+        window.PCIPhase2V28?.getAccessScope()?.role === 'admin',
+      canRecoverSlot: slot => {
+        const api=window.PCIPhase2V28;
+        const group=api?.gb(slot);
+        return !!group && api.canEditGroup(group);
+      },
+      applyState: next => applyState(next, { invalidate: false, confirmarGuardado: true }),
       onEvent: detail => {
         if (detail.estado === 'cancelada' || detail.estado === 'aceptada') migrationSequence++;
         window.dispatchEvent(new CustomEvent('pci-migracion-local', { detail: copy(detail) }));

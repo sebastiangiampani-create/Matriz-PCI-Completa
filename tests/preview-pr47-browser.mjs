@@ -4,6 +4,18 @@ import {readFile} from 'node:fs/promises';
 import {resolve,relative,sep,extname} from 'node:path';
 import {chromium} from 'playwright';
 
+// ─────────────────────────────────────────────────────────────────────────
+// PRUEBA HISTÓRICA RETIRADA DEL CONJUNTO ACTIVO (auditoría PR #84, cierre).
+// Usaba revision-pr47.html, copia congelada del portal anterior sin #v2OriginalSave.
+// Se reemplaza por: tests/multipci-portal-browser.mjs, v2-integrado-portal-browser.mjs y v2-familia-portal-browser.mjs (portal nativo, tres escenarios).
+// Se conserva como antecedente. No se ejecuta salvo PCI_EJECUTAR_HISTORICAS=1,
+// y en ese caso se espera que falle contra la aplicación vigente.
+// ─────────────────────────────────────────────────────────────────────────
+if (process.env.PCI_EJECUTAR_HISTORICAS !== '1') {
+  console.log('NO EJECUTADA · prueba histórica retirada: tests/preview-pr47-browser.mjs. Ver docs/AUDITORIA-PR84-CIERRE.md.');
+  process.exit(0);
+}
+
 const root=process.cwd();
 const types={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.json':'application/json','.txt':'text/plain'};
 const server=createServer(async(req,res)=>{

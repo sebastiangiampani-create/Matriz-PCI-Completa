@@ -33,8 +33,25 @@ function canonico(valor) {
   return JSON.stringify(ordenar(JSON.parse(JSON.stringify(valor))));
 }
 
+// Módulos de la aplicación original inicializan contenedores vacíos al abrir una
+// pantalla (p. ej. institutional.students/commissions en Técnica). Pasar de «no
+// existe» a «{}» o «[]» no es un cambio de contenido: no debe invalidar la
+// revisión. Cualquier dato, incluido vaciar una lista que tenía elementos, sí.
+function sinContenedoresVacios(dato) {
+  if (Array.isArray(dato)) return dato.map(sinContenedoresVacios);
+  if (!objeto(dato)) return dato;
+  const salida = {};
+  for (const [clave, valor] of Object.entries(dato)) {
+    const limpio = sinContenedoresVacios(valor);
+    if ((objeto(limpio) || Array.isArray(limpio)) && !Object.keys(limpio).length) continue;
+    salida[clave] = limpio;
+  }
+  return salida;
+}
+
 function canonicoMapa(estado) {
-  return canonico({ existe: propia(estado.maps, estado.active), mapa: mapaActivo(estado) });
+  const mapa = mapaActivo(estado);
+  return canonico({ existe: propia(estado.maps, estado.active), mapa: mapa === null ? null : sinContenedoresVacios(JSON.parse(JSON.stringify(mapa))) });
 }
 
 function listaDe(resultado, campo) {
@@ -48,7 +65,7 @@ const opcionSocial = mapa => ['A', 'B'].includes(mapa?.socialOption) ? mapa.soci
 const resumenVacio = () => ({
   agrupamientos: 0, agrupamientosPropuestos: 0, planesBimestrales: 0,
   contenidosUnicos: 0, asignacionesContenidos: 0, conflictosAgrupamientos: 0,
-  pendientesContenidos: 0, pendientesMaterias: 0, pendientesAgrupamientos: 0,
+  pendientesContenidos: 0, parcialesConservados: 0, noTransferibles: 0, pendientesMaterias: 0, pendientesAgrupamientos: 0,
   sinUbicar: 0, omitidosVacios: 0
 });
 const detallesVacios = () => ({
@@ -97,7 +114,9 @@ export function prepararRevisionMigracionV2(estadoV2, resultadoMigracion) {
     contenidosUnicos: new Set(contenidos.map(String)).size,
     asignacionesContenidos: contenidos.length,
     conflictosAgrupamientos: slotsBloqueados.size,
-    pendientesContenidos: pendientes.filter(p => p.tipo === 'contenido').length,
+    pendientesContenidos: pendientes.filter(p => p.tipo === 'contenido' && !['parcial', 'recuperable'].includes(p.estado)).length,
+    parcialesConservados: pendientes.filter(p => p.tipo === 'contenido' && p.estado === 'parcial').length,
+    noTransferibles: pendientes.filter(p => p.tipo === 'contenido' && p.estado === 'recuperable').length,
     pendientesMaterias: pendientes.filter(p => p.tipo === 'materia').length,
     pendientesAgrupamientos: pendientes.filter(p => p.tipo === 'agrupamiento').length,
     sinUbicar: sinUbicar.length,

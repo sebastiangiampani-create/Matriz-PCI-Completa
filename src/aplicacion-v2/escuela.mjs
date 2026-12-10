@@ -8,6 +8,7 @@ import {SPECIALTIES,findSpecialty} from '../tecnica/pautas-pci-20261005.mjs';
 import {agruparPcis,TURNOS} from '../pci-turnos-organizacion.mjs';
 import {pciRouteHref,parsePciRoute} from '../pci-router.mjs';
 import {historicCountsForPci} from '../vinculos-historicos.mjs';
+import {nombrePci,ofertaPci,recortarTituloPci} from './clave-pci.mjs';
 import {createHistoricAssignmentUI} from '../vinculos-historicos-ui.mjs';
 
 const $=id=>document.getElementById(id);
@@ -202,20 +203,35 @@ export function montarEscuela({contexto,escuelas=[],pcis=[],vinculos=null,client
     const model=$('pciModel').value,shiftId=$('pciShift').value;
     const orientationId=model==='tecnica'?'':$('orientation').value;
     const specialtyName=model==='tecnica'?findSpecialty($('specialtyName').value)?.name||'':'';
-    const title=$('pciTitleInput').value.trim();
+    const title=recortarTituloPci($('pciTitleInput').value);
     try{
       if(!['comun','tecnica','ba15'].includes(model))throw Error('Seleccioná un modelo curricular válido.');
       if(!TURNOS.some(([id])=>id===shiftId))throw Error('Seleccioná un turno válido.');
       if(model==='tecnica'?!specialtyName:!ORIENTATIONS.some(item=>item.id===orientationId))
         throw Error('Seleccioná una orientación o especialidad del catálogo.');
       if(title.length<3||title.length>150)throw Error('Ingresá un nombre de entre 3 y 150 caracteres para identificar el PCI.');
-      if(lista.some(p=>p.model===model&&p.shift_id===shiftId&&
-        (model==='tecnica'?p.specialty_name===specialtyName:p.orientation_id===orientationId)))
-        throw Error('Esta orientación o especialidad ya tiene un PCI en ese turno. Abrí el existente.');
+      // Mismo criterio que el servidor: no archivados; se distinguen por el nombre del PCI
+      // (por ejemplo, la división: 1A, 1B). Un nombre repetido se bloquea; un segundo PCI
+      // de la misma orientación y turno con otro nombre requiere confirmación.
+      const oferta=ofertaPci({model,orientation_id:orientationId,specialty_name:specialtyName,shift_id:shiftId});
+      const mismos=lista.filter(p=>p.status!=='archivado'&&ofertaPci(p)===oferta);
+      if(mismos.some(p=>nombrePci(p.title)===nombrePci(title)))
+        throw Error('Ya existe un PCI con ese nombre para esta orientación y turno. Abrí el existente o usá otro nombre (por ejemplo, la división).');
+      if(mismos.length&&!confirm('Ya existe un PCI de esta orientación en este turno ('+mismos.map(p=>p.title).join(', ')+
+        '). ¿Crear otro PCI para otra división o comisión con el nombre «'+title+'»?'))return;
       setBusy(true);message('');status('Creando PCI…');
-      const created=await cliente.crearPci(schoolId,{
-        model,orientation_id:orientationId,specialty_name:specialtyName,shift_id:shiftId,title
-      });
+      const campos={model,orientation_id:orientationId,specialty_name:specialtyName,shift_id:shiftId,title,
+        confirmar_division:mismos.length>0};
+      let created;
+      try{created=await cliente.crearPci(schoolId,campos);}
+      catch(fallo){
+        // Lista desactualizada: el servidor detectó otra división del mismo turno y pide confirmación.
+        if(fallo.codigoServidor!=='PCI_DIVISION_REQUIERE_CONFIRMACION')throw fallo;
+        const existentes=(fallo.detalle?.existentes||[]).map(p=>p.title).join(', ');
+        if(!confirm('Ya existe un PCI de esta orientación en este turno ('+existentes+
+          '). ¿Crear otro PCI para otra división o comisión con el nombre «'+title+'»?')){status('Creación cancelada');return;}
+        created=await cliente.crearPci(schoolId,{...campos,confirmar_division:true});
+      }
       if(!created?.pci_id||parsePciRoute(href(created.pci_id)).pciId!==created.pci_id)
         throw Error('El servidor no confirmó la creación. Actualizá la escuela antes de volver a enviarla.');
       status('PCI creado');leaving=true;location.href=href(created.pci_id);

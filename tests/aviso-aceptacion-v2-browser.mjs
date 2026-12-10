@@ -369,7 +369,7 @@ try {
       for (const [key, value] of Object.entries({ agrupamientos: 4, planesBimestrales: 4,
         conflictosAgrupamientos: 1, pendientesContenidos: 1, sinUbicar: 1, omitidosVacios: 1,
         contenidosUnicos: 4 })) await count(page, key, value);
-      assert.match(await page.locator('#v2MigrationNotice').textContent(), /bimestre/i);
+      assert.match(await page.locator('#v2MigrationNotice').textContent(), /bimestral/i);
       record.aviso = await noticeGeometry(page);
       await page.locator('#v2MigrationNotice').scrollIntoViewIfNeeded();
       await screenshot(page, `${device.nombre}-01-aviso-aceptacion.png`);

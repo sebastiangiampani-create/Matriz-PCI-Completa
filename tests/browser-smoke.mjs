@@ -3,6 +3,18 @@ import { spawn } from 'node:child_process';
 import { mkdir } from 'node:fs/promises';
 import { chromium } from 'playwright';
 
+// ─────────────────────────────────────────────────────────────────────────
+// PRUEBA HISTÓRICA RETIRADA DEL CONJUNTO ACTIVO (auditoría PR #84, cierre).
+// Verificaba el editor anterior (selector .creator-credit, autoría en el acceso de escuela), retirados por diseño.
+// Se reemplaza por: tests/browser-smoke-v2.mjs (escritorio y móvil).
+// Se conserva como antecedente. No se ejecuta salvo PCI_EJECUTAR_HISTORICAS=1,
+// y en ese caso se espera que falle contra la aplicación vigente.
+// ─────────────────────────────────────────────────────────────────────────
+if (process.env.PCI_EJECUTAR_HISTORICAS !== '1') {
+  console.log('NO EJECUTADA · prueba histórica retirada: tests/browser-smoke.mjs. Ver docs/AUDITORIA-PR84-CIERRE.md.');
+  process.exit(0);
+}
+
 const PORT = 4173;
 const BASE_URL = `http://127.0.0.1:${PORT}`;
 const ARTIFACTS = 'test-artifacts';

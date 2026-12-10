@@ -3,7 +3,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [release/multipci-aditivo-seguro-20261118]
+    branches: [release/multipci-aditivo-seguro-20261118, fix/hallazgos-auditoria-pr84-20261209]
   workflow_dispatch:
 
 permissions:
@@ -12,7 +12,21 @@ permissions:
 jobs:
   motor-curricular-y-resguardo:
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: pci_auditoria_pr84
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: pci-auditoria-local
+        ports:
+          - 54329:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d pci_auditoria_pr84"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
     steps:
       - uses: actions/checkout@v4
         with:
@@ -41,6 +55,17 @@ jobs:
                           $2 == "src/aplicacion-v2/media-cierre-runtime.js" ||
                           $2 == "src/aplicacion-v2/media-cierre.mjs" ||
                           $2 == "src/migracion/aviso-aceptacion-v2.mjs" ||
+                          $2 == "src/migracion/legado-fg-a-v2.mjs" ||
+                          $2 == "src/migracion/aplicar-en-v2.mjs" ||
+                          $2 == "src/migracion/revision-aceptacion-v2.mjs" ||
+                          $2 == "tests/revision-aceptacion-v2.test.mjs" ||
+                          $2 == "tests/aviso-aceptacion-v2-browser.mjs" ||
+                          $2 == "tests/pvf-media-browser.mjs" ||
+                          $2 == "tests/v2-original-embebido-browser.mjs" ||
+                          $2 == "tests/v2-familia-portal-browser.mjs" ||
+                          $2 == "tests/v2-integrado-portal-browser.mjs" ||
+                          $2 == "tests/browser-smoke.mjs" ||
+                          $2 == "tests/preview-pr47-browser.mjs" ||
                           $2 == "src/vinculos-historicos.mjs" ||
                           $2 == "tests/vinculos-historicos.test.mjs" ||
                           $2 == "tests/aplicacion-v2-documentos.test.mjs" ||
@@ -51,6 +76,7 @@ jobs:
                           $2 == "tests/pci-navegacion-admin.test.mjs" ||
                           $2 == "tests/panel-general-oferta-actual.test.mjs" ||
                           $2 == "tests/modelos-publicos-v2.test.mjs" ||
+                          $2 == "tests/release-control.test.js" ||
                           $2 == ".github/workflows/rescate-constructor-v2.yml" ||
                           $2 == "src/admin-escuelas-panel.mjs" ||
                           $2 == "panel-general.html" ||
@@ -162,6 +188,23 @@ jobs:
           node --check src/tecnica/espacio-trabajo-v2.mjs
           node --check tests/multipci-portal-browser.mjs
           node --check tests/pci-nueva-escuela-browser.mjs
+          node --check src/migracion/rehomologacion-v2.mjs
+          node --check tests/rehomologacion-regresiones.test.mjs
+          node --check tests/rehomologacion-ciclos-auditoria.test.mjs
+          node --check tests/resguardo-conflicto-servidor.test.mjs
+          node --check tests/pci-duplicados.test.mjs
+          node --check scripts/validar-conservacion-real.mjs
+          node --check scripts/validar-navegador-real.mjs
+          node --check scripts/lib/procedencia-planes.mjs
+          node --check scripts/validar-escuelas-reales.mjs
+          node --check tests/validar-escuelas-reales.test.mjs
+          node --check tests/slots-habilitados.test.mjs
+          node --check scripts/validar-indice-pci-postgres.mjs
+          node --check src/aplicacion-v2/clave-pci.mjs
+          node --check tests/edge-multipci-arnes.mjs
+          node --check tests/pci-multipci-edge.test.mjs
+          node --check tests/procedencia-planes.test.mjs
+          node --check tests/hallazgos-pr84-browser.mjs
           node --check src/aplicacion-v2/media-integracion.mjs
           node --check src/aplicacion-v2/media-integracion-runtime.js
           node --check src/v2-familia/espacios-tecnica.mjs
@@ -173,11 +216,26 @@ jobs:
         run: node --test tests/pci-multipci-v2-contract.test.mjs tests/aplicacion-v2-documentos.test.mjs tests/accesos-tres-claves.test.mjs tests/panel-general-oferta-actual.test.mjs tests/ba15-atomizacion.test.mjs tests/cola-guardado-v2.test.mjs tests/borrador-sincronizado.test.mjs tests/tecnica-contenidos-visibles.test.mjs
       - name: Probar currícula y guardado aislado por PCI
         run: |
-          node --test tests/vinculos-historicos.test.mjs tests/pci-navegacion-admin.test.mjs tests/pci-fase-desarrollo-fg.test.mjs tests/pci-flujo-fases.test.mjs tests/constructor-mapa-unificado.test.mjs tests/pci-desarrollo-resumen.test.mjs tests/pci-sociales-opciones-v2.test.mjs tests/ba15-reglas.test.mjs tests/ba15-constructor.test.mjs tests/turnos-modalidades.test.mjs tests/orientaciones-release.test.mjs tests/tecnica-integrada-v2.test.mjs tests/media-cierre.test.mjs tests/adaptador-media-final-20261117.test.mjs tests/integracion-catalogos.test.js tests/ba15-priorizados-base.test.mjs tests/composicion-mapa-flexible.test.js tests/media-electividad-preflight.test.mjs tests/diagnostico-historico.test.js tests/release-control.test.js
+          node --test tests/vinculos-historicos.test.mjs tests/pci-navegacion-admin.test.mjs tests/pci-fase-desarrollo-fg.test.mjs tests/pci-flujo-fases.test.mjs tests/constructor-mapa-unificado.test.mjs tests/pci-desarrollo-resumen.test.mjs tests/pci-sociales-opciones-v2.test.mjs tests/ba15-reglas.test.mjs tests/ba15-constructor.test.mjs tests/turnos-modalidades.test.mjs tests/orientaciones-release.test.mjs tests/tecnica-integrada-v2.test.mjs tests/media-cierre.test.mjs tests/adaptador-media-final-20261117.test.mjs tests/integracion-catalogos.test.js tests/ba15-priorizados-base.test.mjs tests/composicion-mapa-flexible.test.js tests/media-electividad-preflight.test.mjs tests/diagnostico-historico.test.js tests/release-control.test.js tests/transferencia-propios.test.js tests/contrato-equivalencias-transferencia.test.mjs tests/homologacion-equivalencias.test.mjs tests/homologacion-ambitos.test.mjs tests/partes-historicas-transferencia.test.mjs
+      - name: Regresiones y auditoría cruzada de la homologación
+        run: |
+          node --test tests/hallazgos-auditoria-pr84.test.mjs tests/rehomologacion-regresiones.test.mjs tests/rehomologacion-ciclos-auditoria.test.mjs tests/resguardo-conflicto-servidor.test.mjs tests/cola-guardado-v2.test.mjs tests/pci-duplicados.test.mjs tests/conservacion-real-script.test.mjs tests/revision-aceptacion-v2.test.mjs tests/pci-multipci-edge.test.mjs tests/procedencia-planes.test.mjs tests/validar-escuelas-reales.test.mjs tests/slots-habilitados.test.mjs
+          AUDITORIA_RAIZ="$PWD" node --test tests/homologacion-auditoria-cruzada.test.mjs
+      - name: Verificar migración, alcance y concurrencia con PostgreSQL local descartable
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: 54329
+          PGDB: pci_auditoria_pr84
+          PGUSER: postgres
+          PGPASSWORD: pci-auditoria-local
+        run: |
+          npm install --no-save --no-package-lock pg@8.13.1
+          node scripts/validar-indice-pci-postgres.mjs
+
   navegador-multi-pci:
     runs-on: ubuntu-24.04
     needs: motor-curricular-y-resguardo
-    timeout-minutes: 18
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -198,11 +256,48 @@ jobs:
           node tests/aplicacion-v2-admin-browser.mjs
           node tests/vinculos-historicos-browser.mjs
           node tests/c1-dos-equipos-browser.mjs
+      - name: Portal nativo (tres escenarios), primer ingreso con permisos PCI/DIR, PVF Media y smoke
+        run: |
+          node tests/multipci-portal-browser.mjs
+          node tests/v2-integrado-portal-browser.mjs
+          node tests/v2-familia-portal-browser.mjs
+          node tests/pci-nueva-escuela-browser.mjs
+          node tests/pvf-media-browser.mjs
+          node tests/browser-smoke-v2.mjs
+          node scripts/validar-navegador-real.mjs tests/fixtures/legado-duplicado-mismo-nivel.mjs
+          node scripts/validar-navegador-real.mjs tests/fixtures/legado-gemelos-identicos.mjs
+          node scripts/validar-navegador-real.mjs tests/fixtures/legado-tecnica-sintetico.mjs
       - name: Conservar captura del recorrido
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: vista-real-pci-multipci
-          path: test-artifacts/multipci-portal/
+          path: |
+            test-artifacts/multipci-portal/
+            test-artifacts/portal-nativo-*/
+            test-artifacts/aplicacion-v2-integrada/pvf/
+          if-no-files-found: ignore
+          retention-days: 7
+  navegador-homologacion-pr84:
+    runs-on: ubuntu-24.04
+    needs: motor-curricular-y-resguardo
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Instalar Chromium de prueba
+        run: |
+          npm install --no-save playwright@1.55.0
+          npx playwright install --with-deps chromium
+      - name: Validar edición histórica, rehomologación, aislamiento y concurrencia simulada
+        run: node tests/hallazgos-pr84-browser.mjs
+      - name: Conservar evidencias del PR 84
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: auditoria-navegador-pr84
+          path: test-artifacts/hallazgos-pr84/
           if-no-files-found: ignore
           retention-days: 7

@@ -1,0 +1,1601 @@
+{
+ "schema": "pci-equivalencias-ambito/1",
+ "ambito": "tutoria",
+ "catalogoHistorico": {
+  "version": "tutoria/1",
+  "sha256": "531aa02af976ddb4e1f722a4e511d14e097ffdca31f2093758dea43181199098",
+  "fuente": "data/tutoria.json"
+ },
+ "catalogoDestino": {
+  "version": "fg-sec-aprende-v2/1",
+  "sha256": "3f23cd2c2d7e3a4ab91bbac0ec6152d77b49260235a172a53420a44b61b25f2d"
+ },
+ "alcance": "Contenidos de Tutoría ubicados en Otros formatos pedagógicos de matrices de Media, hacia la Tutoría del catálogo FG V2.",
+ "entradas": {
+  "[\"Tutoría\",1,\"tutoria-009\"]": {
+   "area": "Tutoría",
+   "year": 1,
+   "matrixId": "tutoria-009",
+   "areasAgrupamiento": [
+    "Otros formatos pedagógicos"
+   ],
+   "decision": "equivalente",
+   "referenceIds": [
+    "fgv103:81ce92596770d0c6"
+   ],
+   "fundamento": "El contenido del catálogo de Tutoría tiene texto idéntico en el catálogo FG V2 del mismo año, área y materia.",
+   "fuente": null,
+   "revision": {
+    "estado": "propuesta",
+    "autor": "Claude · análisis estructural; requiere aprobación del equipo"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Tutoría",
+    "eje": "Eje: Integración a la cultura escolar - Sistema de convivencia",
+    "texto": "El valor de las pautas y las normas para la convivencia democrática.",
+    "aniosPermitidos": [
+     1,
+     2
+    ]
+   },
+   "candidatos": [
+    {
+     "id": "fgv103:81ce92596770d0c6",
+     "origen": "identidad-de-oraciones",
+     "texto": "El valor de las pautas y las normas para la convivencia democrática."
+    }
+   ]
+  },
+  "[\"Tutoría\",1,\"tutoria-010\"]": {
+   "area": "Tutoría",
+   "year": 1,
+   "matrixId": "tutoria-010",
+   "areasAgrupamiento": [
+    "Otros formatos pedagógicos"
+   ],
+   "decision": "equivalente",
+   "referenceIds": [
+    "fgv103:d421f884af436153"
+   ],
+   "fundamento": "El contenido del catálogo de Tutoría tiene texto idéntico en el catálogo FG V2 del mismo año, área y materia.",
+   "fuente": null,
+   "revision": {
+    "estado": "propuesta",
+    "autor": "Claude · análisis estructural; requiere aprobación del equipo"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Tutoría",
+    "eje": "Eje: Integración al grupo de pares - El diálogo como fuente de resolución de conflictos",
+    "texto": "Búsqueda compartida o colectiva de alternativas para avanzar ante las dificultades.",
+    "aniosPermitidos": [
+     1,
+     2
+    ]
+   },
+   "candidatos": [
+    {
+     "id": "fgv103:d421f884af436153",
+     "origen": "identidad-de-oraciones",
+     "texto": "Búsqueda compartida o colectiva de alternativas para avanzar ante las dificultades."
+    }
+   ]
+  },
+  "[\"Tutoría\",1,\"tutoria-011\"]": {
+   "area": "Tutoría",
+   "year": 1,
+   "matrixId": "tutoria-011",
+   "areasAgrupamiento": [
+    "Otros formatos pedagógicos"
+   ],
+   "decision": "equivalente",
+   "referenceIds": [
+    "fgv103:2ff694e3c533c508"
+   ],
+   "fundamento": "El contenido del catálogo de Tutoría tiene texto idéntico en el catálogo FG V2 del mismo año, área y materia.",
+   "fuente": null,
+   "revision": {
+    "estado": "propuesta",
+    "autor": "Claude · análisis estructural; requiere aprobación del equipo"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Tutoría",
+    "eje": "Eje: Integración al grupo de pares - El grupo de pares",
+    "texto": "El grupo como red de sostenimiento de la escolaridad y de apoyo para el aprendizaje.",
+    "aniosPermitidos": [
+     1,
+     2
+    ]
+   },
+   "candidatos": [
+    {
+     "id": "fgv103:2ff694e3c533c508",
+     "origen": "identidad-de-oraciones",
+     "texto": "El grupo como red de sostenimiento de la escolaridad y de apoyo para el aprendizaje."
+    }
+   ]
+  },
+  "[\"Tutoría\",1,\"tutoria-013\"]": {
+   "area": "Tutoría",
+   "year": 1,
+   "matrixId": "tutoria-013",
+   "areasAgrupamiento": [
+    "Otros formatos pedagógicos"
+   ],
+   "decision": "equivalente",
+   "referenceIds": [
+    "fgv103:38e48e52d8361a7c"
+   ],
+   "fundamento": "El contenido del catálogo de Tutoría tiene texto idéntico en el catálogo FG V2 del mismo año, área y materia.",
+   "fuente": null,
+   "revision": {
+    "estado": "propuesta",
+    "autor": "Claude · análisis estructural; requiere aprobación del equipo"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Tutoría",
+    "eje": "Eje: Integración al grupo de pares - Vínculos con los/as otros/as",
+    "texto": "Diferentes modos de relacionarse con pares y adultos/as.",
+    "aniosPermitidos": [
+     1,
+     2
+    ]
+   },
+   "candidatos": [
+    {
+     "id": "fgv103:38e48e52d8361a7c",
+     "origen": "identidad-de-oraciones",
+     "texto": "Diferentes modos de relacionarse con pares y adultos/as."
+    }
+   ]
+  },
+  "[\"Tutoría\",1,\"tutoria-020\"]": {
+   "area": "Tutoría",
+   "year": 1,
+   "matrixId": "tutoria-020",
+   "areasAgrupamiento": [
+    "Otros formatos pedagógicos"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Tutoría",
+    "eje": "Eje: Prácticas de la vida académica - Leer y escribir para estudiar",
+    "texto": "Estrategias metacognitivas.",
+    "aniosPermitidos": [
+     1,
+     2
+    ]
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-tutoria-v2",
+    "nota": "Formulación breve, del tipo título de subeje, sin texto igual en la Tutoría del V2. El equipo decide si corresponde a uno o varios contenidos V2 del mismo eje o si es sin-correspondencia."
+   }
+  },
+  "[\"Tutoría\",1,\"tutoria-022\"]": {
+   "area": "Tutoría",
+   "year": 1,
+   "matrixId": "tutoria-022",
+   "areasAgrupamiento": [
+    "Otros formatos pedagógicos"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Tutoría",
+    "eje": "Eje: Prácticas de la vida académica - Organización para el estudio. El tiempo, los espacios y los recursos",
+    "texto": "Agenda colaborativa y personal.",
+    "aniosPermitidos": [
+     1,
+     2
+    ]
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-tutoria-v2",
+    "nota": "Formulación breve, del tipo título de subeje, sin texto igual en la Tutoría del V2. El equipo decide si corresponde a uno o varios contenidos V2 del mismo eje o si es sin-correspondencia."
+   }
+  },
+  "[\"Tutoría\",1,\"tutoria-027\"]": {
+   "area": "Tutoría",
+   "year": 1,
+   "matrixId": "tutoria-027",
+   "areasAgrupamiento": [
+    "Otros formatos pedagógicos"
+   ],
+   "decision": "equivalente-otro-anio",
+   "referenceIds": [
+    "fgv103:ae096e6e22dc4e6c"
+   ],
+   "fundamento": "Cada oración del contenido histórico coincide con el contenido V2 de 2.º año (el contenido estaba ubicado en 1.º), sin agregados. Requiere confirmar el traslado de año.",
+   "fuente": null,
+   "revision": {
+    "estado": "propuesta",
+    "autor": "Claude · análisis estructural; requiere aprobación del equipo"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Tutoría",
+    "eje": "Eje: Proyecto de vida en la adolescencia - Proyecto de aprendizaje",
+    "texto": "Los aportes de la propuesta formativa integral de la escuela al propio proyecto personal presente del estudiante, y a su futuro cercano.",
+    "aniosPermitidos": [
+     1,
+     2
+    ]
+   },
+   "candidatos": [
+    {
+     "id": "fgv103:ae096e6e22dc4e6c",
+     "origen": "identidad-de-oraciones",
+     "texto": "Los aportes de la propuesta formativa integral de la escuela al propio proyecto personal presente del estudiante, y a su futuro cercano."
+    }
+   ],
+   "anioDestino": 2
+  },
+  "[\"Tutoría\",1,\"tutoria-031\"]": {
+   "area": "Tutoría",
+   "year": 1,
+   "matrixId": "tutoria-031",
+   "areasAgrupamiento": [
+    "Otros formatos pedagógicos"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Tutoría",
+    "eje": "Eje: Toma de decisiones y proyecto de vida -",
+    "texto": "Prácticas de cuidado personal y de los demás.",
+    "aniosPermitidos": [
+     1,
+     2
+    ]
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-tutoria-v2",
+    "nota": "Formulación breve, del tipo título de subeje, sin texto igual en la Tutoría del V2. El equipo decide si corresponde a uno o varios contenidos V2 del mismo eje o si es sin-correspondencia."
+   }
+  },
+  "[\"Tutoría\",1,\"tutoria-033\"]": {
+   "area": "Tutoría",
+   "year": 1,
+   "matrixId": "tutoria-033",
+   "areasAgrupamiento": [
+    "Otros formatos pedagógicos"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Tutoría",
+    "eje": "Eje: Toma de decisiones y proyecto de vida -",
+    "texto": "Proyecto personal de aprendizaje.",
+    "aniosPermitidos": [
+     1,
+     2
+    ]
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-tutoria-v2",
+    "nota": "Formulación breve, del tipo título de subeje, sin texto igual en la Tutoría del V2. El equipo decide si corresponde a uno o varios contenidos V2 del mismo eje o si es sin-correspondencia."
+   }
+  },
+  "[\"Tutoría\",1,\"tutoria-034\"]": {
+   "area": "Tutoría",
+   "year": 1,
+   "matrixId": "tutoria-034",
+   "areasAgrupamiento": [
+    "Otros formatos pedagógicos"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Tutoría",
+    "eje": "Eje: Vínculos solidarios, pluralistas y basados en el respeto mutuo -",
+    "texto": "Habilidades sociales.",
+    "aniosPermitidos": [
+     1,
+     2
+    ]
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-tutoria-v2",
+    "nota": "Formulación breve, del tipo título de subeje, sin texto igual en la Tutoría del V2. El equipo decide si corresponde a uno o varios contenidos V2 del mismo eje o si es sin-correspondencia."
+   }
+  },
+  "[\"Tutoría\",1,\"tutoria-035\"]": {
+   "area": "Tutoría",
+   "year": 1,
+   "matrixId": "tutoria-035",
+   "areasAgrupamiento": [
+    "Otros formatos pedagógicos"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Tutoría",
+    "eje": "Eje: Vínculos solidarios, pluralistas y basados en el respeto mutuo -",
+    "texto": "Vínculos en el espacio virtual.",
+    "aniosPermitidos": [
+     1,
+     2
+    ]
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-tutoria-v2",
+    "nota": "Formulación breve, del tipo título de subeje, sin texto igual en la Tutoría del V2. El equipo decide si corresponde a uno o varios contenidos V2 del mismo eje o si es sin-correspondencia."
+   }
+  },
+  "[\"Tutoría\",2,\"tutoria-001\"]": {
+   "area": "Tutoría",
+   "year": 2,
+   "matrixId": "tutoria-001",
+   "areasAgrupamiento": [
+    "Otros formatos pedagógicos"
+   ],
+   "decision": "equivalente",
+   "referenceIds": [
+    "fgv103:7b4afaad736ae144"
+   ],
+   "fundamento": "El contenido del catálogo de Tutoría tiene texto idéntico en el catálogo FG V2 del mismo año, área y materia.",
+   "fuente": null,
+   "revision": {
+    "estado": "propuesta",
+    "autor": "Claude · análisis estructural; requiere aprobación del equipo"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Tutoría",
+    "eje": "Eje: Autonomía creciente en el estudio - Estrategias metacognitivas",
+    "texto": "El propio rendimiento e intereses con respecto a las diferentes asignaturas.",
+    "aniosPermitidos": [
+     1,
+     2
+    ]
+   },
+   "candidatos": [
+    {
+     "id": "fgv103:7b4afaad736ae144",
+     "origen": "identidad-de-oraciones",
+     "texto": "El propio rendimiento e intereses con respecto a las diferentes asignaturas."
+    }
+   ]
+  },
+  "[\"Tutoría\",2,\"tutoria-002\"]": {
+   "area": "Tutoría",
+   "year": 2,
+   "matrixId": "tutoria-002",
+   "areasAgrupamiento": [
+    "Otros formatos pedagógicos"
+   ],
+   "decision": "equivalente",
+   "referenceIds": [
+    "fgv103:a5f49940161eaeb6"
+   ],
+   "fundamento": "El contenido del catálogo de Tutoría tiene texto idéntico en el catálogo FG V2 del mismo año, área y materia.",
+   "fuente": null,
+   "revision": {
+    "estado": "propuesta",
+    "autor": "Claude · análisis estructural; requiere aprobación del equipo"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Tutoría",
+    "eje": "Eje: Autonomía creciente en el estudio - Estrategias metacognitivas",
+    "texto": "Las estrategias, los procedimientos y las técnicas para el estudio que le dan a cada uno mejores resultados de aprendizaje y rendimiento.",
+    "aniosPermitidos": [
+     1,
+     2
+    ]
+   },
+   "candidatos": [
+    {
+     "id": "fgv103:a5f49940161eaeb6",
+     "origen": "identidad-de-oraciones",
+     "texto": "Las estrategias, los procedimientos y las técnicas para el estudio que le dan a cada uno mejores resultados de aprendizaje y rendimiento."
+    }
+   ]
+  },
+  "[\"Tutoría\",2,\"tutoria-004\"]": {
+   "area": "Tutoría",
+   "year": 2,
+   "matrixId": "tutoria-004",
+   "areasAgrupamiento": [
+    "Otros formatos pedagógicos"
+   ],
+   "decision": "equivalente",
+   "referenceIds": [
+    "fgv103:079fc72da910c545"
+   ],
+   "fundamento": "El contenido del catálogo de Tutoría tiene texto idéntico en el catálogo FG V2 del mismo año, área y materia.",
+   "fuente": null,
+   "revision": {
+    "estado": "propuesta",
+    "autor": "Claude · análisis estructural; requiere aprobación del equipo"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Tutoría",
+    "eje": "Eje: Autonomía creciente en el estudio - Estrategias para el estudio",
+    "texto": "Organización del estudio.",
+    "aniosPermitidos": [
+     1,
+     2
+    ]
+   },
+   "candidatos": [
+    {
+     "id": "fgv103:079fc72da910c545",
+     "origen": "identidad-de-oraciones",
+     "texto": "Organización del estudio."
+    }
+   ]
+  },
+  "[\"Tutoría\",2,\"tutoria-005\"]": {
+   "area": "Tutoría",
+   "year": 2,
+   "matrixId": "tutoria-005",
+   "areasAgrupamiento": [
+    "Otros formatos pedagógicos"
+   ],
+   "decision": "equivalente",
+   "referenceIds": [
+    "fgv103:df6540017993fe79"
+   ],
+   "fundamento": "El contenido del catálogo de Tutoría tiene texto idéntico en el catálogo FG V2 del mismo año, área y materia.",
+   "fuente": null,
+   "revision": {
+    "estado": "propuesta",
+    "autor": "Claude · análisis estructural; requiere aprobación del equipo"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Tutoría",
+    "eje": "Eje: Autonomía creciente en el estudio - Estrategias para el estudio",
+    "texto": "Prácticas de estudio: procedimientos y técnicas.",
+    "aniosPermitidos": [
+     1,
+     2
+    ]
+   },
+   "candidatos": [
+    {
+     "id": "fgv103:df6540017993fe79",
+     "origen": "identidad-de-oraciones",
+     "texto": "Prácticas de estudio: procedimientos y técnicas."
+    }
+   ]
+  },
+  "[\"Tutoría\",2,\"tutoria-007\"]": {
+   "area": "Tutoría",
+   "year": 2,
+   "matrixId": "tutoria-007",
+   "areasAgrupamiento": [
+    "Otros formatos pedagógicos"
+   ],
+   "decision": "equivalente",
+   "referenceIds": [
+    "fgv103:1f4e67bfe08f6efe"
+   ],
+   "fundamento": "El contenido del catálogo de Tutoría tiene texto idéntico en el catálogo FG V2 del mismo año, área y materia.",
+   "fuente": null,
+   "revision": {
+    "estado": "propuesta",
+    "autor": "Claude · análisis estructural; requiere aprobación del equipo"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Tutoría",
+    "eje": "Eje: Autonomía creciente en el estudio - Preparación de evaluaciones orales y escritas",
+    "texto": "La preparación de las evaluaciones: organización de las tareas previas, los materiales y los recursos para estudiar.",
+    "aniosPermitidos": [
+     1,
+     2
+    ]
+   },
+   "candidatos": [
+    {
+     "id": "fgv103:1f4e67bfe08f6efe",
+     "origen": "identidad-de-oraciones",
+     "texto": "La preparación de las evaluaciones: organización de las tareas previas, los materiales y los recursos para estudiar."
+    }
+   ]
+  },
+  "[\"Tutoría\",2,\"tutoria-008\"]": {
+   "area": "Tutoría",
+   "year": 2,
+   "matrixId": "tutoria-008",
+   "areasAgrupamiento": [
+    "Otros formatos pedagógicos"
+   ],
+   "decision": "equivalente-otro-anio",
+   "referenceIds": [
+    "fgv103:5771574822a4affb"
+   ],
+   "fundamento": "Cada oración del contenido histórico coincide con el contenido V2 de 1.º año (el contenido estaba ubicado en 2.º), sin agregados. Requiere confirmar el traslado de año.",
+   "fuente": null,
+   "revision": {
+    "estado": "propuesta",
+    "autor": "Claude · análisis estructural; requiere aprobación del equipo"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Tutoría",
+    "eje": "Eje: Integración a la cultura escolar - Régimen académico: formas y pautas de evaluación",
+    "texto": "El sistema de asistencia, promoción, evaluación y acreditación.",
+    "aniosPermitidos": [
+     1,
+     2
+    ]
+   },
+   "candidatos": [
+    {
+     "id": "fgv103:5771574822a4affb",
+     "origen": "identidad-de-oraciones",
+     "texto": "El sistema de asistencia, promoción, evaluación y acreditación."
+    }
+   ],
+   "anioDestino": 1
+  },
+  "[\"Tutoría\",2,\"tutoria-012\"]": {
+   "area": "Tutoría",
+   "year": 2,
+   "matrixId": "tutoria-012",
+   "areasAgrupamiento": [
+    "Otros formatos pedagógicos"
+   ],
+   "decision": "equivalente-otro-anio",
+   "referenceIds": [
+    "fgv103:9ce53fb6d54ddf31"
+   ],
+   "fundamento": "Cada oración del contenido histórico coincide con el contenido V2 de 1.º año (el contenido estaba ubicado en 2.º), sin agregados. Requiere confirmar el traslado de año.",
+   "fuente": null,
+   "revision": {
+    "estado": "propuesta",
+    "autor": "Claude · análisis estructural; requiere aprobación del equipo"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Tutoría",
+    "eje": "Eje: Integración al grupo de pares - Las redes sociales",
+    "texto": "Internet y vínculos virtuales. La amistad virtual y el cuidado de la intimidad.",
+    "aniosPermitidos": [
+     1,
+     2
+    ]
+   },
+   "candidatos": [
+    {
+     "id": "fgv103:9ce53fb6d54ddf31",
+     "origen": "identidad-de-oraciones",
+     "texto": "Internet y vínculos virtuales. La amistad virtual y el cuidado de la intimidad."
+    }
+   ],
+   "anioDestino": 1
+  },
+  "[\"Tutoría\",2,\"tutoria-017\"]": {
+   "area": "Tutoría",
+   "year": 2,
+   "matrixId": "tutoria-017",
+   "areasAgrupamiento": [
+    "Otros formatos pedagógicos"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Tutoría",
+    "eje": "Eje: Prácticas de la vida académica - Leer y escribir para estudiar",
+    "texto": "Búsqueda de información.",
+    "aniosPermitidos": [
+     1,
+     2
+    ]
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-tutoria-v2",
+    "nota": "Formulación breve, del tipo título de subeje, sin texto igual en la Tutoría del V2. El equipo decide si corresponde a uno o varios contenidos V2 del mismo eje o si es sin-correspondencia."
+   }
+  },
+  "[\"Tutoría\",2,\"tutoria-018\"]": {
+   "area": "Tutoría",
+   "year": 2,
+   "matrixId": "tutoria-018",
+   "areasAgrupamiento": [
+    "Otros formatos pedagógicos"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Tutoría",
+    "eje": "Eje: Prácticas de la vida académica - Leer y escribir para estudiar",
+    "texto": "Comprensión y profundización de textos diversos.",
+    "aniosPermitidos": [
+     1,
+     2
+    ]
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-tutoria-v2",
+    "nota": "Formulación breve, del tipo título de subeje, sin texto igual en la Tutoría del V2. El equipo decide si corresponde a uno o varios contenidos V2 del mismo eje o si es sin-correspondencia."
+   }
+  },
+  "[\"Tutoría\",2,\"tutoria-019\"]": {
+   "area": "Tutoría",
+   "year": 2,
+   "matrixId": "tutoria-019",
+   "areasAgrupamiento": [
+    "Otros formatos pedagógicos"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Tutoría",
+    "eje": "Eje: Prácticas de la vida académica - Leer y escribir para estudiar",
+    "texto": "Comunicar lo aprendido.",
+    "aniosPermitidos": [
+     1,
+     2
+    ]
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-tutoria-v2",
+    "nota": "Formulación breve, del tipo título de subeje, sin texto igual en la Tutoría del V2. El equipo decide si corresponde a uno o varios contenidos V2 del mismo eje o si es sin-correspondencia."
+   }
+  },
+  "[\"Tutoría\",2,\"tutoria-024\"]": {
+   "area": "Tutoría",
+   "year": 2,
+   "matrixId": "tutoria-024",
+   "areasAgrupamiento": [
+    "Otros formatos pedagógicos"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Tutoría",
+    "eje": "Eje: Prácticas de la vida académica - Organización para el estudio. El tiempo, los espacios y los recursos",
+    "texto": "Los recursos de las TIC.",
+    "aniosPermitidos": [
+     1,
+     2
+    ]
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-tutoria-v2",
+    "nota": "Formulación breve, del tipo título de subeje, sin texto igual en la Tutoría del V2. El equipo decide si corresponde a uno o varios contenidos V2 del mismo eje o si es sin-correspondencia."
+   }
+  },
+  "[\"Tutoría\",2,\"tutoria-028\"]": {
+   "area": "Tutoría",
+   "year": 2,
+   "matrixId": "tutoria-028",
+   "areasAgrupamiento": [
+    "Otros formatos pedagógicos"
+   ],
+   "decision": "equivalente",
+   "referenceIds": [
+    "fgv103:f6553fa303d91387"
+   ],
+   "fundamento": "El contenido del catálogo de Tutoría tiene texto idéntico en el catálogo FG V2 del mismo año, área y materia.",
+   "fuente": null,
+   "revision": {
+    "estado": "propuesta",
+    "autor": "Claude · análisis estructural; requiere aprobación del equipo"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Tutoría",
+    "eje": "Eje: Proyecto de vida en la adolescencia - Toma de decisiones",
+    "texto": "Algunos motivos que pueden formar parte de la toma de decisiones: el amor, el impulso, la insistencia como presión, el miedo a perder a alguien o al grupo de pertenencia.",
+    "aniosPermitidos": [
+     1,
+     2
+    ]
+   },
+   "candidatos": [
+    {
+     "id": "fgv103:f6553fa303d91387",
+     "origen": "identidad-de-oraciones",
+     "texto": "Algunos motivos que pueden formar parte de la toma de decisiones: el amor, el impulso, la insistencia como presión, el miedo a perder a alguien o al grupo de pertenencia."
+    }
+   ]
+  },
+  "[\"Tutoría\",2,\"tutoria-029\"]": {
+   "area": "Tutoría",
+   "year": 2,
+   "matrixId": "tutoria-029",
+   "areasAgrupamiento": [
+    "Otros formatos pedagógicos"
+   ],
+   "decision": "equivalente",
+   "referenceIds": [
+    "fgv103:628fca8da28cf8f7"
+   ],
+   "fundamento": "El contenido del catálogo de Tutoría tiene texto idéntico en el catálogo FG V2 del mismo año, área y materia.",
+   "fuente": null,
+   "revision": {
+    "estado": "propuesta",
+    "autor": "Claude · análisis estructural; requiere aprobación del equipo"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Tutoría",
+    "eje": "Eje: Proyecto de vida en la adolescencia - Toma de decisiones",
+    "texto": "Grado de autonomía en las decisiones: la presión de los pares, la pareja, los medios masivos de comunicación, la información de internet y el entorno, respecto de las relaciones de pareja, la maternidad y la paternidad y el consumo de sustancias.",
+    "aniosPermitidos": [
+     1,
+     2
+    ]
+   },
+   "candidatos": [
+    {
+     "id": "fgv103:628fca8da28cf8f7",
+     "origen": "identidad-de-oraciones",
+     "texto": "Grado de autonomía en las decisiones: la presión de los pares, la pareja, los medios masivos de comunicación, la información de internet y el entorno, respecto de las relaciones de pareja, la maternidad y la paternidad y el consumo de sustancias."
+    }
+   ]
+  },
+  "[\"Tutoría\",3,\"tutoria-001\"]": {
+   "area": "Tutoría",
+   "year": 3,
+   "matrixId": "tutoria-001",
+   "areasAgrupamiento": [
+    "Otros formatos pedagógicos"
+   ],
+   "decision": "equivalente-otro-anio",
+   "referenceIds": [
+    "fgv103:7b4afaad736ae144"
+   ],
+   "fundamento": "Cada oración del contenido histórico coincide con el contenido V2 de 2.º año (el contenido estaba ubicado en 3.º; el mismo texto figura en 1, 2.º y se propone el año más próximo a la ubicación), sin agregados. Requiere confirmar el traslado de año.",
+   "fuente": null,
+   "revision": {
+    "estado": "propuesta",
+    "autor": "Claude · análisis estructural; requiere aprobación del equipo"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Tutoría",
+    "eje": "Eje: Autonomía creciente en el estudio - Estrategias metacognitivas",
+    "texto": "El propio rendimiento e intereses con respecto a las diferentes asignaturas.",
+    "aniosPermitidos": [
+     1,
+     2
+    ]
+   },
+   "candidatos": [
+    {
+     "id": "fgv103:7b4afaad736ae144",
+     "origen": "identidad-de-oraciones",
+     "texto": "El propio rendimiento e intereses con respecto a las diferentes asignaturas."
+    }
+   ],
+   "anioDestino": 2,
+   "analisis": {
+    "fueraDeAniosPermitidos": true,
+    "nota": "El catálogo histórico de Tutoría lo habilitaba solo en 1 y 2.º año."
+   }
+  },
+  "[\"Tutoría\",3,\"tutoria-002\"]": {
+   "area": "Tutoría",
+   "year": 3,
+   "matrixId": "tutoria-002",
+   "areasAgrupamiento": [
+    "Otros formatos pedagógicos"
+   ],
+   "decision": "equivalente-otro-anio",
+   "referenceIds": [
+    "fgv103:a5f49940161eaeb6"
+   ],
+   "fundamento": "Cada oración del contenido histórico coincide con el contenido V2 de 2.º año (el contenido estaba ubicado en 3.º; el mismo texto figura en 1, 2.º y se propone el año más próximo a la ubicación), sin agregados. Requiere confirmar el traslado de año.",
+   "fuente": null,
+   "revision": {
+    "estado": "propuesta",
+    "autor": "Claude · análisis estructural; requiere aprobación del equipo"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Tutoría",
+    "eje": "Eje: Autonomía creciente en el estudio - Estrategias metacognitivas",
+    "texto": "Las estrategias, los procedimientos y las técnicas para el estudio que le dan a cada uno mejores resultados de aprendizaje y rendimiento.",
+    "aniosPermitidos": [
+     1,
+     2
+    ]
+   },
+   "candidatos": [
+    {
+     "id": "fgv103:a5f49940161eaeb6",
+     "origen": "identidad-de-oraciones",
+     "texto": "Las estrategias, los procedimientos y las técnicas para el estudio que le dan a cada uno mejores resultados de aprendizaje y rendimiento."
+    }
+   ],
+   "anioDestino": 2,
+   "analisis": {
+    "fueraDeAniosPermitidos": true,
+    "nota": "El catálogo histórico de Tutoría lo habilitaba solo en 1 y 2.º año."
+   }
+  },
+  "[\"Tutoría\",3,\"tutoria-003\"]": {
+   "area": "Tutoría",
+   "year": 3,
+   "matrixId": "tutoria-003",
+   "areasAgrupamiento": [
+    "Otros formatos pedagógicos"
+   ],
+   "decision": "equivalente-otro-anio",
+   "referenceIds": [
+    "fgv103:9b8a74873c1c38b1"
+   ],
+   "fundamento": "Cada oración del contenido histórico coincide con el contenido V2 de 2.º año (el contenido estaba ubicado en 3.º; el mismo texto figura en 1, 2.º y se propone el año más próximo a la ubicación), sin agregados. Requiere confirmar el traslado de año.",
+   "fuente": null,
+   "revision": {
+    "estado": "propuesta",
+    "autor": "Claude · análisis estructural; requiere aprobación del equipo"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Tutoría",
+    "eje": "Eje: Autonomía creciente en el estudio - Estrategias para el estudio",
+    "texto": "Búsqueda de información en distintas fuentes, poniendo en práctica diversos procedimientos y técnicas de estudio.",
+    "aniosPermitidos": [
+     1,
+     2
+    ]
+   },
+   "candidatos": [
+    {
+     "id": "fgv103:9b8a74873c1c38b1",
+     "origen": "identidad-de-oraciones",
+     "texto": "Búsqueda de información en distintas fuentes, poniendo en práctica diversos procedimientos y técnicas de estudio."
+    }
+   ],
+   "anioDestino": 2,
+   "analisis": {
+    "fueraDeAniosPermitidos": true,
+    "nota": "El catálogo histórico de Tutoría lo habilitaba solo en 1 y 2.º año."
+   }
+  },
+  "[\"Tutoría\",3,\"tutoria-006\"]": {
+   "area": "Tutoría",
+   "year": 3,
+   "matrixId": "tutoria-006",
+   "areasAgrupamiento": [
+    "Otros formatos pedagógicos"
+   ],
+   "decision": "equivalente-parcial",
+   "referenceIds": [
+    "fgv103:b6f0e1c6136354dd"
+   ],
+   "fundamento": "Las oraciones del contenido histórico figuran textualmente en el contenido V2 de 1.º año (el contenido estaba ubicado en 3.º), que incluye además 1 oración(es) que la escuela no trabajó. Acredita cobertura parcial; la cobertura completa requiere los demás componentes.",
+   "fuente": null,
+   "revision": {
+    "estado": "propuesta",
+    "autor": "Claude · análisis estructural; requiere aprobación del equipo"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Tutoría",
+    "eje": "Eje: Autonomía creciente en el estudio - Estrategias para el estudio",
+    "texto": "Tomar apuntes, elaborar resúmenes, cuadros sinópticos, mapas conceptuales y gráficos.",
+    "aniosPermitidos": [
+     1,
+     2
+    ]
+   },
+   "candidatos": [
+    {
+     "id": "fgv103:b6f0e1c6136354dd",
+     "origen": "identidad-de-oraciones",
+     "texto": "Prácticas de estudio: procedimientos y técnicas. Tomar apuntes, elaborar resúmenes, cuadros sinópticos, mapas conceptuales y gráficos."
+    }
+   ],
+   "anioDestino": 1,
+   "analisis": {
+    "fueraDeAniosPermitidos": true,
+    "nota": "El catálogo histórico de Tutoría lo habilitaba solo en 1 y 2.º año."
+   }
+  },
+  "[\"Tutoría\",3,\"tutoria-007\"]": {
+   "area": "Tutoría",
+   "year": 3,
+   "matrixId": "tutoria-007",
+   "areasAgrupamiento": [
+    "Otros formatos pedagógicos"
+   ],
+   "decision": "equivalente-otro-anio",
+   "referenceIds": [
+    "fgv103:1f4e67bfe08f6efe"
+   ],
+   "fundamento": "Cada oración del contenido histórico coincide con el contenido V2 de 2.º año (el contenido estaba ubicado en 3.º; el mismo texto figura en 1, 2.º y se propone el año más próximo a la ubicación), sin agregados. Requiere confirmar el traslado de año.",
+   "fuente": null,
+   "revision": {
+    "estado": "propuesta",
+    "autor": "Claude · análisis estructural; requiere aprobación del equipo"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Tutoría",
+    "eje": "Eje: Autonomía creciente en el estudio - Preparación de evaluaciones orales y escritas",
+    "texto": "La preparación de las evaluaciones: organización de las tareas previas, los materiales y los recursos para estudiar.",
+    "aniosPermitidos": [
+     1,
+     2
+    ]
+   },
+   "candidatos": [
+    {
+     "id": "fgv103:1f4e67bfe08f6efe",
+     "origen": "identidad-de-oraciones",
+     "texto": "La preparación de las evaluaciones: organización de las tareas previas, los materiales y los recursos para estudiar."
+    }
+   ],
+   "anioDestino": 2,
+   "analisis": {
+    "fueraDeAniosPermitidos": true,
+    "nota": "El catálogo histórico de Tutoría lo habilitaba solo en 1 y 2.º año."
+   }
+  },
+  "[\"Tutoría\",3,\"tutoria-008\"]": {
+   "area": "Tutoría",
+   "year": 3,
+   "matrixId": "tutoria-008",
+   "areasAgrupamiento": [
+    "Otros formatos pedagógicos"
+   ],
+   "decision": "equivalente-otro-anio",
+   "referenceIds": [
+    "fgv103:5771574822a4affb"
+   ],
+   "fundamento": "Cada oración del contenido histórico coincide con el contenido V2 de 1.º año (el contenido estaba ubicado en 3.º), sin agregados. Requiere confirmar el traslado de año.",
+   "fuente": null,
+   "revision": {
+    "estado": "propuesta",
+    "autor": "Claude · análisis estructural; requiere aprobación del equipo"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Tutoría",
+    "eje": "Eje: Integración a la cultura escolar - Régimen académico: formas y pautas de evaluación",
+    "texto": "El sistema de asistencia, promoción, evaluación y acreditación.",
+    "aniosPermitidos": [
+     1,
+     2
+    ]
+   },
+   "candidatos": [
+    {
+     "id": "fgv103:5771574822a4affb",
+     "origen": "identidad-de-oraciones",
+     "texto": "El sistema de asistencia, promoción, evaluación y acreditación."
+    }
+   ],
+   "anioDestino": 1,
+   "analisis": {
+    "fueraDeAniosPermitidos": true,
+    "nota": "El catálogo histórico de Tutoría lo habilitaba solo en 1 y 2.º año."
+   }
+  },
+  "[\"Tutoría\",3,\"tutoria-021\"]": {
+   "area": "Tutoría",
+   "year": 3,
+   "matrixId": "tutoria-021",
+   "areasAgrupamiento": [
+    "Otros formatos pedagógicos"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Tutoría",
+    "eje": "Eje: Prácticas de la vida académica - Leer y escribir para estudiar",
+    "texto": "Registrar y organizar la información.",
+    "aniosPermitidos": [
+     1,
+     2
+    ]
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-tutoria-v2",
+    "nota": "Formulación breve, del tipo título de subeje, sin texto igual en la Tutoría del V2. El equipo decide si corresponde a uno o varios contenidos V2 del mismo eje o si es sin-correspondencia. El catálogo histórico de Tutoría lo habilitaba solo en 1 y 2.º año.",
+    "fueraDeAniosPermitidos": true
+   }
+  },
+  "[\"Tutoría\",3,\"tutoria-023\"]": {
+   "area": "Tutoría",
+   "year": 3,
+   "matrixId": "tutoria-023",
+   "areasAgrupamiento": [
+    "Otros formatos pedagógicos"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Tutoría",
+    "eje": "Eje: Prácticas de la vida académica - Organización para el estudio. El tiempo, los espacios y los recursos",
+    "texto": "El programa como organizador del estudio.",
+    "aniosPermitidos": [
+     1,
+     2
+    ]
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-tutoria-v2",
+    "nota": "Formulación breve, del tipo título de subeje, sin texto igual en la Tutoría del V2. El equipo decide si corresponde a uno o varios contenidos V2 del mismo eje o si es sin-correspondencia. El catálogo histórico de Tutoría lo habilitaba solo en 1 y 2.º año.",
+    "fueraDeAniosPermitidos": true
+   }
+  },
+  "[\"Tutoría\",3,\"tutoria-025\"]": {
+   "area": "Tutoría",
+   "year": 3,
+   "matrixId": "tutoria-025",
+   "areasAgrupamiento": [
+    "Otros formatos pedagógicos"
+   ],
+   "decision": "equivalente-otro-anio",
+   "referenceIds": [
+    "fgv103:f6ab1d6acd9790aa"
+   ],
+   "fundamento": "Cada oración del contenido histórico coincide con el contenido V2 de 2.º año (el contenido estaba ubicado en 3.º), sin agregados. Requiere confirmar el traslado de año.",
+   "fuente": null,
+   "revision": {
+    "estado": "propuesta",
+    "autor": "Claude · análisis estructural; requiere aprobación del equipo"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Tutoría",
+    "eje": "Eje: Proyecto de vida en la adolescencia - La elección de la orientación",
+    "texto": "Expectativas de la escuela sobre los aprendizajes en el ciclo orientado, en cuanto a la integración como ciudadanos y la preparación para continuar estudiando.",
+    "aniosPermitidos": [
+     1,
+     2
+    ]
+   },
+   "candidatos": [
+    {
+     "id": "fgv103:f6ab1d6acd9790aa",
+     "origen": "identidad-de-oraciones",
+     "texto": "Expectativas de la escuela sobre los aprendizajes en el ciclo orientado, en cuanto a la integración como ciudadanos y la preparación para continuar estudiando."
+    }
+   ],
+   "anioDestino": 2,
+   "analisis": {
+    "fueraDeAniosPermitidos": true,
+    "nota": "El catálogo histórico de Tutoría lo habilitaba solo en 1 y 2.º año."
+   }
+  },
+  "[\"Tutoría\",3,\"tutoria-026\"]": {
+   "area": "Tutoría",
+   "year": 3,
+   "matrixId": "tutoria-026",
+   "areasAgrupamiento": [
+    "Otros formatos pedagógicos"
+   ],
+   "decision": "equivalente-otro-anio",
+   "referenceIds": [
+    "fgv103:a91aa7a4b0b95ed0"
+   ],
+   "fundamento": "Cada oración del contenido histórico coincide con el contenido V2 de 2.º año (el contenido estaba ubicado en 3.º), sin agregados. Requiere confirmar el traslado de año.",
+   "fuente": null,
+   "revision": {
+    "estado": "propuesta",
+    "autor": "Claude · análisis estructural; requiere aprobación del equipo"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Tutoría",
+    "eje": "Eje: Proyecto de vida en la adolescencia - La elección de la orientación",
+    "texto": "Vinculaciones entre los intereses, los temas y los problemas que aborda la formación orientada.",
+    "aniosPermitidos": [
+     1,
+     2
+    ]
+   },
+   "candidatos": [
+    {
+     "id": "fgv103:a91aa7a4b0b95ed0",
+     "origen": "identidad-de-oraciones",
+     "texto": "Vinculaciones entre los intereses, los temas y los problemas que aborda la formación orientada."
+    }
+   ],
+   "anioDestino": 2,
+   "analisis": {
+    "fueraDeAniosPermitidos": true,
+    "nota": "El catálogo histórico de Tutoría lo habilitaba solo en 1 y 2.º año."
+   }
+  },
+  "[\"Tutoría\",3,\"tutoria-027\"]": {
+   "area": "Tutoría",
+   "year": 3,
+   "matrixId": "tutoria-027",
+   "areasAgrupamiento": [
+    "Otros formatos pedagógicos"
+   ],
+   "decision": "equivalente-otro-anio",
+   "referenceIds": [
+    "fgv103:ae096e6e22dc4e6c"
+   ],
+   "fundamento": "Cada oración del contenido histórico coincide con el contenido V2 de 2.º año (el contenido estaba ubicado en 3.º), sin agregados. Requiere confirmar el traslado de año.",
+   "fuente": null,
+   "revision": {
+    "estado": "propuesta",
+    "autor": "Claude · análisis estructural; requiere aprobación del equipo"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Tutoría",
+    "eje": "Eje: Proyecto de vida en la adolescencia - Proyecto de aprendizaje",
+    "texto": "Los aportes de la propuesta formativa integral de la escuela al propio proyecto personal presente del estudiante, y a su futuro cercano.",
+    "aniosPermitidos": [
+     1,
+     2
+    ]
+   },
+   "candidatos": [
+    {
+     "id": "fgv103:ae096e6e22dc4e6c",
+     "origen": "identidad-de-oraciones",
+     "texto": "Los aportes de la propuesta formativa integral de la escuela al propio proyecto personal presente del estudiante, y a su futuro cercano."
+    }
+   ],
+   "anioDestino": 2,
+   "analisis": {
+    "fueraDeAniosPermitidos": true,
+    "nota": "El catálogo histórico de Tutoría lo habilitaba solo en 1 y 2.º año."
+   }
+  },
+  "[\"Tutoría\",3,\"tutoria-028\"]": {
+   "area": "Tutoría",
+   "year": 3,
+   "matrixId": "tutoria-028",
+   "areasAgrupamiento": [
+    "Otros formatos pedagógicos"
+   ],
+   "decision": "equivalente-otro-anio",
+   "referenceIds": [
+    "fgv103:f6553fa303d91387"
+   ],
+   "fundamento": "Cada oración del contenido histórico coincide con el contenido V2 de 2.º año (el contenido estaba ubicado en 3.º), sin agregados. Requiere confirmar el traslado de año.",
+   "fuente": null,
+   "revision": {
+    "estado": "propuesta",
+    "autor": "Claude · análisis estructural; requiere aprobación del equipo"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Tutoría",
+    "eje": "Eje: Proyecto de vida en la adolescencia - Toma de decisiones",
+    "texto": "Algunos motivos que pueden formar parte de la toma de decisiones: el amor, el impulso, la insistencia como presión, el miedo a perder a alguien o al grupo de pertenencia.",
+    "aniosPermitidos": [
+     1,
+     2
+    ]
+   },
+   "candidatos": [
+    {
+     "id": "fgv103:f6553fa303d91387",
+     "origen": "identidad-de-oraciones",
+     "texto": "Algunos motivos que pueden formar parte de la toma de decisiones: el amor, el impulso, la insistencia como presión, el miedo a perder a alguien o al grupo de pertenencia."
+    }
+   ],
+   "anioDestino": 2,
+   "analisis": {
+    "fueraDeAniosPermitidos": true,
+    "nota": "El catálogo histórico de Tutoría lo habilitaba solo en 1 y 2.º año."
+   }
+  },
+  "[\"Tutoría\",3,\"tutoria-029\"]": {
+   "area": "Tutoría",
+   "year": 3,
+   "matrixId": "tutoria-029",
+   "areasAgrupamiento": [
+    "Otros formatos pedagógicos"
+   ],
+   "decision": "equivalente-otro-anio",
+   "referenceIds": [
+    "fgv103:628fca8da28cf8f7"
+   ],
+   "fundamento": "Cada oración del contenido histórico coincide con el contenido V2 de 2.º año (el contenido estaba ubicado en 3.º), sin agregados. Requiere confirmar el traslado de año.",
+   "fuente": null,
+   "revision": {
+    "estado": "propuesta",
+    "autor": "Claude · análisis estructural; requiere aprobación del equipo"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Tutoría",
+    "eje": "Eje: Proyecto de vida en la adolescencia - Toma de decisiones",
+    "texto": "Grado de autonomía en las decisiones: la presión de los pares, la pareja, los medios masivos de comunicación, la información de internet y el entorno, respecto de las relaciones de pareja, la maternidad y la paternidad y el consumo de sustancias.",
+    "aniosPermitidos": [
+     1,
+     2
+    ]
+   },
+   "candidatos": [
+    {
+     "id": "fgv103:628fca8da28cf8f7",
+     "origen": "identidad-de-oraciones",
+     "texto": "Grado de autonomía en las decisiones: la presión de los pares, la pareja, los medios masivos de comunicación, la información de internet y el entorno, respecto de las relaciones de pareja, la maternidad y la paternidad y el consumo de sustancias."
+    }
+   ],
+   "anioDestino": 2,
+   "analisis": {
+    "fueraDeAniosPermitidos": true,
+    "nota": "El catálogo histórico de Tutoría lo habilitaba solo en 1 y 2.º año."
+   }
+  },
+  "[\"Tutoría\",3,\"tutoria-030\"]": {
+   "area": "Tutoría",
+   "year": 3,
+   "matrixId": "tutoria-030",
+   "areasAgrupamiento": [
+    "Otros formatos pedagógicos"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Tutoría",
+    "eje": "Eje: Toma de decisiones y proyecto de vida -",
+    "texto": "Exploración de la orientación y de los propios intereses.",
+    "aniosPermitidos": [
+     1,
+     2
+    ]
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-tutoria-v2",
+    "nota": "Formulación breve, del tipo título de subeje, sin texto igual en la Tutoría del V2. El equipo decide si corresponde a uno o varios contenidos V2 del mismo eje o si es sin-correspondencia. El catálogo histórico de Tutoría lo habilitaba solo en 1 y 2.º año.",
+    "fueraDeAniosPermitidos": true
+   }
+  },
+  "[\"Tutoría\",4,\"tutoria-001\"]": {
+   "area": "Tutoría",
+   "year": 4,
+   "matrixId": "tutoria-001",
+   "areasAgrupamiento": [
+    "Otros formatos pedagógicos"
+   ],
+   "decision": "equivalente-otro-anio",
+   "referenceIds": [
+    "fgv103:7b4afaad736ae144"
+   ],
+   "fundamento": "Cada oración del contenido histórico coincide con el contenido V2 de 2.º año (el contenido estaba ubicado en 4.º; el mismo texto figura en 1, 2.º y se propone el año más próximo a la ubicación), sin agregados. Requiere confirmar el traslado de año.",
+   "fuente": null,
+   "revision": {
+    "estado": "propuesta",
+    "autor": "Claude · análisis estructural; requiere aprobación del equipo"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Tutoría",
+    "eje": "Eje: Autonomía creciente en el estudio - Estrategias metacognitivas",
+    "texto": "El propio rendimiento e intereses con respecto a las diferentes asignaturas.",
+    "aniosPermitidos": [
+     1,
+     2
+    ]
+   },
+   "candidatos": [
+    {
+     "id": "fgv103:7b4afaad736ae144",
+     "origen": "identidad-de-oraciones",
+     "texto": "El propio rendimiento e intereses con respecto a las diferentes asignaturas."
+    }
+   ],
+   "anioDestino": 2,
+   "analisis": {
+    "fueraDeAniosPermitidos": true,
+    "nota": "El catálogo histórico de Tutoría lo habilitaba solo en 1 y 2.º año."
+   }
+  },
+  "[\"Tutoría\",4,\"tutoria-014\"]": {
+   "area": "Tutoría",
+   "year": 4,
+   "matrixId": "tutoria-014",
+   "areasAgrupamiento": [
+    "Otros formatos pedagógicos"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Tutoría",
+    "eje": "Eje: Participación en la vida institucional y ciudadana -",
+    "texto": "Participación ciudadana.",
+    "aniosPermitidos": [
+     1,
+     2
+    ]
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-tutoria-v2",
+    "nota": "Formulación breve, del tipo título de subeje, sin texto igual en la Tutoría del V2. El equipo decide si corresponde a uno o varios contenidos V2 del mismo eje o si es sin-correspondencia. El catálogo histórico de Tutoría lo habilitaba solo en 1 y 2.º año.",
+    "fueraDeAniosPermitidos": true
+   }
+  },
+  "[\"Tutoría\",4,\"tutoria-015\"]": {
+   "area": "Tutoría",
+   "year": 4,
+   "matrixId": "tutoria-015",
+   "areasAgrupamiento": [
+    "Otros formatos pedagógicos"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Tutoría",
+    "eje": "Eje: Participación en la vida institucional y ciudadana -",
+    "texto": "Participación juvenil comunitaria.",
+    "aniosPermitidos": [
+     1,
+     2
+    ]
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-tutoria-v2",
+    "nota": "Formulación breve, del tipo título de subeje, sin texto igual en la Tutoría del V2. El equipo decide si corresponde a uno o varios contenidos V2 del mismo eje o si es sin-correspondencia. El catálogo histórico de Tutoría lo habilitaba solo en 1 y 2.º año.",
+    "fueraDeAniosPermitidos": true
+   }
+  },
+  "[\"Tutoría\",4,\"tutoria-016\"]": {
+   "area": "Tutoría",
+   "year": 4,
+   "matrixId": "tutoria-016",
+   "areasAgrupamiento": [
+    "Otros formatos pedagógicos"
+   ],
+   "decision": "equivalente-otro-anio",
+   "referenceIds": [
+    "fgv103:a89af35fdd759c00"
+   ],
+   "fundamento": "Cada oración del contenido histórico coincide con el contenido V2 de 2.º año (el contenido estaba ubicado en 4.º), sin agregados. Requiere confirmar el traslado de año.",
+   "fuente": null,
+   "revision": {
+    "estado": "propuesta",
+    "autor": "Claude · análisis estructural; requiere aprobación del equipo"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Tutoría",
+    "eje": "Eje: Participación y protagonismo en la vida institucional - Instancias de participación institucional",
+    "texto": "Diferentes tipos y formas de participación, roles y funciones, procesos de consulta y de toma de decisiones, cargos y representación formal.",
+    "aniosPermitidos": [
+     1,
+     2
+    ]
+   },
+   "candidatos": [
+    {
+     "id": "fgv103:a89af35fdd759c00",
+     "origen": "identidad-de-oraciones",
+     "texto": "Diferentes tipos y formas de participación, roles y funciones, procesos de consulta y de toma de decisiones, cargos y representación formal."
+    }
+   ],
+   "anioDestino": 2,
+   "analisis": {
+    "fueraDeAniosPermitidos": true,
+    "nota": "El catálogo histórico de Tutoría lo habilitaba solo en 1 y 2.º año."
+   }
+  },
+  "[\"Tutoría\",4,\"tutoria-032\"]": {
+   "area": "Tutoría",
+   "year": 4,
+   "matrixId": "tutoria-032",
+   "areasAgrupamiento": [
+    "Otros formatos pedagógicos"
+   ],
+   "decision": "pendiente",
+   "referenceIds": [],
+   "fundamento": "",
+   "fuente": null,
+   "revision": {
+    "estado": "pendiente"
+   },
+   "uso": {
+    "escuelas": 1
+   },
+   "historico": {
+    "materia": "Tutoría",
+    "eje": "Eje: Toma de decisiones y proyecto de vida -",
+    "texto": "Proyecto de vida y finalización de la escuela secundaria: la continuidad de los estudios y la aproximación al mundo laboral.",
+    "aniosPermitidos": [
+     1,
+     2
+    ]
+   },
+   "candidatos": [],
+   "analisis": {
+    "tipo": "sin-identidad-en-tutoria-v2",
+    "nota": "Formulación breve, del tipo título de subeje, sin texto igual en la Tutoría del V2. El equipo decide si corresponde a uno o varios contenidos V2 del mismo eje o si es sin-correspondencia. El catálogo histórico de Tutoría lo habilitaba solo en 1 y 2.º año.",
+    "fueraDeAniosPermitidos": true
+   }
+  }
+ }
+}

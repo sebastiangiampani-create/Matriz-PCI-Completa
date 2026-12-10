@@ -1,0 +1,294 @@
+{
+ "descripcion": "Estados producidos por rehomologacion-v2.mjs en 44f8918 (formato con retenidos). Fuente: misma propuesta sintética de las regresiones.",
+ "propuesta": {
+  "groups": {
+   "slot-artes-1": {
+    "origen": "pci-anterior",
+    "legacyGroupId": "legacy-artes-1",
+    "grupoOriginal": {
+     "id": "legacy-artes-1",
+     "level": 1,
+     "items": [
+      "h1",
+      "h2"
+     ]
+    },
+    "contents": [
+     "D"
+    ],
+    "origenesContenido": {
+     "D": [
+      "h1",
+      "h2"
+     ]
+    },
+    "homologacionesParciales": []
+   }
+  }
+ },
+ "retencionVigente": {
+  "active": "Ciencias Sociales y Humanidades",
+  "maps": {
+   "Ciencias Sociales y Humanidades": {
+    "migracionLegado": {
+     "fecha": "2026-12-01T00:00:00.000Z"
+    },
+    "placements": {},
+    "phase2V28": {
+     "customContents": [],
+     "groups": {
+      "slot-artes-1": {
+       "origen": "pci-anterior",
+       "legacyGroupId": "legacy-artes-1",
+       "grupoOriginal": {
+        "id": "legacy-artes-1",
+        "level": 1,
+        "items": [
+         "h1",
+         "h2"
+        ]
+       },
+       "contents": [
+        "D"
+       ],
+       "origenesContenido": {
+        "D": [
+         "h2"
+        ]
+       },
+       "plansBimestrales": [
+        {
+         "number": 1,
+         "contentIds": [
+          "h1"
+         ]
+        },
+        {
+         "number": 2,
+         "contentIds": [
+          "D"
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "rehomologacionV1": {
+     "version": 1,
+     "acciones": {
+      "[\"rehomologacion\",\"slot-artes-1\",\"h1\",\"{\\\"destinos\\\":[\\\"D\\\"],\\\"parte\\\":null}\"]": {
+       "fecha": "2026-12-09T18:00:00.000Z",
+       "orden": 0,
+       "slot": "slot-artes-1",
+       "origen": "h1",
+       "agregados": [
+        "D"
+       ],
+       "incorporados": [
+        "D"
+       ],
+       "clavesCreadas": [
+        "D"
+       ],
+       "destinos": [
+        "D"
+       ],
+       "conservaOrigen": false,
+       "parte": null,
+       "huellaFila": null,
+       "huellaParte": null,
+       "planes": [
+        {
+         "indice": 0,
+         "numero": 1,
+         "antes": [
+          "h1"
+         ],
+         "despues": [
+          "D"
+         ]
+        }
+       ],
+       "retenidos": {
+        "contenidos": [
+         "D"
+        ],
+        "claves": [
+         "D"
+        ]
+       },
+       "revertida": true,
+       "fechaReversion": "2026-12-09T18:00:00.000Z"
+      },
+      "[\"rehomologacion\",\"slot-artes-1\",\"h2\",\"{\\\"destinos\\\":[\\\"D\\\"],\\\"parte\\\":null}\"]": {
+       "fecha": "2026-12-09T18:00:00.000Z",
+       "orden": 1,
+       "slot": "slot-artes-1",
+       "origen": "h2",
+       "agregados": [
+        "D"
+       ],
+       "incorporados": [],
+       "clavesCreadas": [],
+       "destinos": [
+        "D"
+       ],
+       "conservaOrigen": false,
+       "parte": null,
+       "huellaFila": null,
+       "huellaParte": null,
+       "planes": [
+        {
+         "indice": 1,
+         "numero": 2,
+         "antes": [
+          "h2"
+         ],
+         "despues": [
+          "D"
+         ]
+        }
+       ],
+       "retenidos": {
+        "contenidos": [],
+        "claves": []
+       },
+       "revertida": false
+      }
+     }
+    }
+   }
+  }
+ },
+ "cadenaCortada": {
+  "active": "Ciencias Sociales y Humanidades",
+  "maps": {
+   "Ciencias Sociales y Humanidades": {
+    "migracionLegado": {
+     "fecha": "2026-12-01T00:00:00.000Z"
+    },
+    "placements": {},
+    "phase2V28": {
+     "customContents": [],
+     "groups": {
+      "slot-artes-1": {
+       "origen": "pci-anterior",
+       "legacyGroupId": "legacy-artes-1",
+       "grupoOriginal": {
+        "id": "legacy-artes-1",
+        "level": 1,
+        "items": [
+         "h1",
+         "h2"
+        ]
+       },
+       "contents": [
+        "D"
+       ],
+       "origenesContenido": {},
+       "plansBimestrales": [
+        {
+         "number": 1,
+         "contentIds": [
+          "h1"
+         ]
+        },
+        {
+         "number": 2,
+         "contentIds": [
+          "h2"
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "rehomologacionV1": {
+     "version": 1,
+     "acciones": {
+      "[\"rehomologacion\",\"slot-artes-1\",\"h1\",\"{\\\"destinos\\\":[\\\"D\\\"],\\\"parte\\\":null}\"]": {
+       "fecha": "2026-12-09T18:00:00.000Z",
+       "orden": 0,
+       "slot": "slot-artes-1",
+       "origen": "h1",
+       "agregados": [
+        "D"
+       ],
+       "incorporados": [
+        "D"
+       ],
+       "clavesCreadas": [
+        "D"
+       ],
+       "destinos": [
+        "D"
+       ],
+       "conservaOrigen": false,
+       "parte": null,
+       "huellaFila": null,
+       "huellaParte": null,
+       "planes": [
+        {
+         "indice": 0,
+         "numero": 1,
+         "antes": [
+          "h1"
+         ],
+         "despues": [
+          "D"
+         ]
+        }
+       ],
+       "retenidos": {
+        "contenidos": [
+         "D"
+        ],
+        "claves": [
+         "D"
+        ]
+       },
+       "revertida": true,
+       "fechaReversion": "2026-12-09T18:00:00.000Z"
+      },
+      "[\"rehomologacion\",\"slot-artes-1\",\"h2\",\"{\\\"destinos\\\":[\\\"D\\\"],\\\"parte\\\":null}\"]": {
+       "fecha": "2026-12-09T18:00:00.000Z",
+       "orden": 1,
+       "slot": "slot-artes-1",
+       "origen": "h2",
+       "agregados": [
+        "D"
+       ],
+       "incorporados": [],
+       "clavesCreadas": [],
+       "destinos": [
+        "D"
+       ],
+       "conservaOrigen": false,
+       "parte": null,
+       "huellaFila": null,
+       "huellaParte": null,
+       "planes": [
+        {
+         "indice": 1,
+         "numero": 2,
+         "antes": [
+          "h2"
+         ],
+         "despues": [
+          "D"
+         ]
+        }
+       ],
+       "retenidos": {
+        "contenidos": [],
+        "claves": []
+       },
+       "revertida": true,
+       "fechaReversion": "2026-12-09T18:00:00.000Z"
+      }
+     }
+    }
+   }
+  }
+ }
+}
