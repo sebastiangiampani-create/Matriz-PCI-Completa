@@ -33,8 +33,25 @@ function canonico(valor) {
   return JSON.stringify(ordenar(JSON.parse(JSON.stringify(valor))));
 }
 
+// Módulos de la aplicación original inicializan contenedores vacíos al abrir una
+// pantalla (p. ej. institutional.students/commissions en Técnica). Pasar de «no
+// existe» a «{}» o «[]» no es un cambio de contenido: no debe invalidar la
+// revisión. Cualquier dato, incluido vaciar una lista que tenía elementos, sí.
+function sinContenedoresVacios(dato) {
+  if (Array.isArray(dato)) return dato.map(sinContenedoresVacios);
+  if (!objeto(dato)) return dato;
+  const salida = {};
+  for (const [clave, valor] of Object.entries(dato)) {
+    const limpio = sinContenedoresVacios(valor);
+    if ((objeto(limpio) || Array.isArray(limpio)) && !Object.keys(limpio).length) continue;
+    salida[clave] = limpio;
+  }
+  return salida;
+}
+
 function canonicoMapa(estado) {
-  return canonico({ existe: propia(estado.maps, estado.active), mapa: mapaActivo(estado) });
+  const mapa = mapaActivo(estado);
+  return canonico({ existe: propia(estado.maps, estado.active), mapa: mapa === null ? null : sinContenedoresVacios(JSON.parse(JSON.stringify(mapa))) });
 }
 
 function listaDe(resultado, campo) {

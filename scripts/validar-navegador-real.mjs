@@ -110,8 +110,13 @@ try {
     const esperar = async n => { const t = Date.now(); while (unidad.revision < n) { if (Date.now() - t > 30000) throw Error('sin guardado'); await new Promise(r => setTimeout(r, 200)); } };
     const doc = () => unidad.document.v2.maps[unidad.document.v2.active];
     // 2 · Apertura e incorporación.
-    await page.goto(`${origin}/pci-orientaciones.html?school=${SCHOOL.school_id}&pci=${PCI.pci_id}&view=desarrollo`);
+    // La aplicación monta el aviso de incorporación según el modelo (runtime-v2.js, __PCI_INICIAR_APLICACION):
+    // en Media, al inicio de cualquier vista; en Técnica (y demás modelos), dentro de «1 · Constructor curricular»
+    // (#offer). Se entra por la vista real donde ese modelo lo ofrece, sin forzar clics sobre elementos ocultos.
+    const vista = tecnica ? 'oferta' : 'desarrollo';
+    await page.goto(`${origin}/pci-orientaciones.html?school=${SCHOOL.school_id}&pci=${PCI.pci_id}&view=${vista}`);
     await listo();
+    await page.locator('#v2MigrationAccept').waitFor({ state: 'visible', timeout: 30000 });
     await page.locator('#v2MigrationAccept').click();
     await esperar(1);
     const m1 = doc();

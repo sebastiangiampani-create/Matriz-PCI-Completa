@@ -298,3 +298,26 @@ test('rechaza estados y revisiones incompletos antes de aplicar', () => {
   assert.throws(() => aceptarRevisionMigracionV2(e, revision, FECHA), TypeError);
   assert.equal(Object.hasOwn(mapa(e), 'migracionLegado'), false);
 });
+
+// Fallo de Técnica en el navegador (PR #84): al abrir el Constructor, el módulo de estudiantes y
+// comisiones crea institutional.students/commissions vacíos y el primer clic siempre se rechazaba.
+test('contenedores vacíos inicializados por la aplicación no invalidan la revisión; los datos reales sí', () => {
+  const e = estado(), revision = prepararRevisionMigracionV2(e, propuesta());
+  const actual = structuredClone(e);
+  mapa(actual).institutional = { students: {}, commissions: {} };
+  const antes = structuredClone(actual);
+  const r = aceptarRevisionMigracionV2(actual, revision, FECHA);
+  assert.equal(r.estado, 'aceptada', 'el primer clic incorpora');
+  assert.deepEqual(mapa(r.estadoV2).institutional, { students: {}, commissions: {} }, 'se conserva lo inicializado');
+  assert.deepEqual(actual, antes);
+
+  const conDato = structuredClone(e);
+  mapa(conDato).institutional = { students: { 30111222: { dni: '30111222' } }, commissions: {} };
+  assert.equal(aceptarRevisionMigracionV2(conDato, revision, FECHA).estado, 'actualizada', 'un dato real sí exige revisar');
+
+  // Vaciar una lista que tenía elementos es un cambio real.
+  const e2 = estado(); mapa(e2).placements['matematica-n1'] = ['fg-1-matematica'];
+  const rev2 = prepararRevisionMigracionV2(e2, propuesta());
+  const vaciado = structuredClone(e2); mapa(vaciado).placements['matematica-n1'] = [];
+  assert.equal(aceptarRevisionMigracionV2(vaciado, rev2, FECHA).estado, 'actualizada', 'vaciar una lista no se ignora');
+});

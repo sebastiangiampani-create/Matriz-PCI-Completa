@@ -326,3 +326,28 @@ Sin fusión, sin despliegue, sin migraciones aplicadas, sin escrituras en produc
 - La migración se debe aplicar antes de publicar la Edge que llama a las nuevas RPC. No se modifican los contratos de guardado vigentes, ni se aprueban equivalencias, ni se ejecuta ningún despliegue o fusión a main.
 
 **Riesgos aceptados:** ninguno que habilite producción. Dictamen provisional: el PR queda en borrador, pendiente de las verificaciones anteriores.
+
+## Bloque 8 · Fallo de Técnica en el navegador: causa y corrección
+
+**Síntoma (CI [48484399563](https://github.com/sebastiangiampani-create/Matriz-PCI-Completa/actions/runs/48484399563)):** en `scripts/validar-navegador-real.mjs:115`, `#v2MigrationAccept` existía pero no era visible.
+
+**Causa 1 · Vista:** el aviso de incorporación se monta según el modelo (`runtime-v2.js`, `__PCI_INICIAR_APLICACION`):
+- en Media, al inicio de cualquier vista;
+- en Técnica y los demás modelos, dentro de «1 · Constructor curricular» (`#offer > .hero`).
+
+El validador entraba con `view=desarrollo`, donde `#offer` está oculto (`display:none`). Ahora entra por la vista real donde cada modelo ofrece la incorporación y espera que el botón sea visible. No se fuerzan clics.
+
+**Causa 2 · Defecto real:**
+- Al abrir el Constructor de Técnica, el módulo de estudiantes y comisiones (vendor, derivado automático) crea `institutional.students` y `institutional.commissions` vacíos.
+- El control «el mapa cambió mientras revisabas» los tomaba como cambio. Por eso **el primer clic de incorporación siempre se rechazaba** en Técnica: hacía falta un segundo clic.
+- Corrección en `src/migracion/revision-aceptacion-v2.mjs`: la comparación ignora los contenedores vacíos recién creados. Cualquier dato real sigue invalidando la revisión, incluido vaciar una lista que tenía elementos.
+- No se toca vendor, la estética ni la navegación.
+
+**Regresión:** `tests/revision-aceptacion-v2.test.mjs`. Contenedores vacíos inicializados → se incorpora con el primer clic y se conservan. Un estudiante agregado → se exige revisar. Una lista vaciada → se exige revisar.
+
+**Ejecución local:**
+- 583 pruebas (578 superadas, 5 omitidas por diseño, 0 fallas).
+- 20/20 pruebas de navegador.
+- `validar-navegador-real` con los tres fixtures sintéticos (Media duplicado, gemelos, Técnica Computación): OK.
+
+**Observación (sin cambios, por la restricción de navegación):** en Técnica la incorporación solo se ofrece desde «1 · Constructor curricular». Quien entra por «2 · Desarrollo curricular» no ve el aviso. No hay pérdida: el trabajo anterior sigue disponible y el aviso aparece en el Constructor.
