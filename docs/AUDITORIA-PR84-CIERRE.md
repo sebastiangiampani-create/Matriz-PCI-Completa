@@ -443,3 +443,28 @@ El validador entraba con `view=desarrollo`, donde `#offer` está oculto (`displa
 - La clave `validacionpr84` se usó solo para leer. Se recomienda borrarla en Supabase y quitar el secreto `SUPABASE_SERVICE_ROLE_KEY_LECTURA` de GitHub.
 
 **Dictamen:** sin pérdidas comprobadas en las 57 escuelas validables con datos reales. El PR sigue en borrador. Fusión, despliegue y aplicación de la migración en producción: **solo con aprobación expresa de Sebastián**.
+
+## Bloque 11 · Publicación sin coordinación de horario
+
+**Condición informada por Sebastián:**
+- El programador de Escuela de Maestros publica el repositorio en `escuelademaestros.edu.ar/pci` sin aviso previo, en cualquier momento.
+- El cambio es para todos a la vez: la página anterior deja de estar disponible.
+- Ambas versiones usan el mismo Supabase.
+
+**Consecuencia:**
+- La parte de Supabase debe quedar aplicada **antes** de la publicación: la migración y la función `pci-multipci`. Si no, la página nueva no encuentra las funciones que usa.
+- Mientras tanto, la función nueva debe seguir sirviendo a la página anterior.
+
+**Compatibilidad agregada:**
+- La página nueva envía `protocolo_alta: 2`.
+- Solo a ella se le exige confirmar «otra división» (`PCI_DIVISION_REQUIERE_CONFIRMACION`).
+- La página anterior no sabe pedir esa confirmación, así que conserva el comportamiento previo.
+- Los PCI duplicados siguen bloqueados para ambas: comprobación previa, RPC e índice único.
+- Regresión en `pci-multipci-edge.test.mjs`.
+
+**El trabajo en la página anterior no se pierde:** se guarda en `pci_proposals` mediante `pci-access`, que no cambia. La versión nueva solo lee esa tabla, y la incorporación toma su contenido vigente en el momento en que la escuela la acepta.
+
+**Decisión pendiente:**
+- Control de altas (`PCI_RELEASE_ENFORCED`): en este código queda activo salvo que el secreto valga `0`.
+- Activo: solo las escuelas habilitadas como piloto desde el panel general, y sin cambios en su trabajo anterior desde la revisión, pueden crear PCI.
+- En cualquier caso, crear PCI sigue reservado a la conducción (clave DIR) y a la administración.

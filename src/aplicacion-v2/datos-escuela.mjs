@@ -281,7 +281,7 @@ export function crearClienteEscuela({fetchImpl=globalThis.fetch,storage=globalTh
     const result=await request('create-school-pci',{school_id:id,model,orientation_id:orientation_id||'',
       specialty_name:model==='tecnica'?recortarEspecialidadPci(specialty_name):null,shift_id,title:recortarTituloPci(title),
       // Otra división del mismo turno solo con confirmación explícita de la persona.
-      ...(confirmar_division===true?{confirmar_division:true}:{})});
+      protocolo_alta:2,...(confirmar_division===true?{confirmar_division:true}:{})});
     return checkPci(result,id);
   }
   /** Sólo la acción humana de asignación institucional utiliza esta escritura. */

@@ -425,14 +425,18 @@ Deno.serve(async req=>{
    // Otra división del mismo turno (otro nombre): exige confirmación explícita, también con listas desactualizadas.
    const oferta=ofertaPci({model,orientation_id:orientation,specialty_name:specialty,shift_id:shift});
    const hermanos=vigentes.filter(x=>ofertaPci(x)===oferta);
-   if(hermanos.length&&body.confirmar_division!==true)
+   // Compatibilidad durante el cambio de versión: la página anterior (sin protocolo_alta)
+   // no sabe pedir la confirmación; para ella se conserva el comportamiento previo. Los
+   // duplicados siguen bloqueados igual (comprobación previa, RPC e índice único).
+   const confirmada=body.protocolo_alta===2?body.confirmar_division===true:true;
+   if(hermanos.length&&!confirmada)
     return json({error:'Ya existe un PCI de esta orientación en este turno. Confirmá que se trata de otra división o comisión.',
       code:'PCI_DIVISION_REQUIERE_CONFIRMACION',existentes:hermanos.map(x=>({pci_id:x.pci_id,title:x.title}))},409);
    let newPci;
    try{
     newPci=await rpc('pci_workspace_create_pci_confirmed_v1',{
      p_school_id:sid,p_orientation_id:orientation,p_title:title,p_actor:actor(s),
-     p_model:model,p_shift_id:shift,p_specialty_name:specialty,p_confirmar_division:body.confirmar_division===true});
+     p_model:model,p_shift_id:shift,p_specialty_name:specialty,p_confirmar_division:confirmada});
    }catch(error){
     if(/\(23505\)/.test(String(error?.message||'')))
      return json({error:'Ya existe un PCI con ese nombre para esa modalidad, orientación y turno. Abrí el existente o usá otro nombre (por ejemplo, la división).',code:'PCI_DUPLICADO'},409);

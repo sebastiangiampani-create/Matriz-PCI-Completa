@@ -111,8 +111,10 @@ test('4. el espacio de nombres de resguardos no se lee ni se escribe por la ruta
   assert.equal(comun.status, 200, JSON.stringify(comun.cuerpo));
 });
 
-const crear = (a, extra) => a.llamar({ action: 'create-school-pci', token: conduccion, school_id: ESCUELA, model: 'comun',
+// La página nueva siempre declara protocolo_alta: 2 (datos-escuela.mjs); la anterior no lo envía.
+const crearViejo = (a, extra) => a.llamar({ action: 'create-school-pci', token: conduccion, school_id: ESCUELA, model: 'comun',
   orientation_id: 'economia_administracion', shift_id: 'manana', title: '1B Economía', ...extra });
+const crear = (a, extra) => crearViejo(a, { protocolo_alta: 2, ...extra });
 
 test('8. otra división del mismo turno exige confirmación en el servidor aunque el cliente tenga la lista desactualizada', async () => {
   const p = pciBase(), a = await crearArnes({ pcis: [p] });
@@ -201,4 +203,14 @@ test('Cierre H5: el alta no elimina U+FEFF ni trunca nombres; la limpieza de ent
   assert.equal(distintivo.status,201,JSON.stringify(distintivo.cuerpo));
   const largo=await crear(a,{title:'X'.repeat(151),confirmar_division:true});
   assert.equal(largo.status,400);
+});
+
+test('Compatibilidad durante el cambio de versión: la página anterior crea otra división sin confirmar, pero nunca duplicados', async () => {
+  const p = pciBase(), a = await crearArnes({ pcis: [p] });
+  const otra = await crearViejo(a, {});
+  assert.equal(otra.status, 201, JSON.stringify(otra.cuerpo));
+  const dup = await crearViejo(a, { title: '  1a  ECONOMÍA ' });
+  assert.equal(dup.status, 409); assert.equal(dup.cuerpo.code, 'PCI_DUPLICADO');
+  const nueva = await crear(a, { title: '1C Economía' });
+  assert.equal(nueva.status, 409, 'la página nueva sí exige confirmar'); assert.equal(nueva.cuerpo.code, 'PCI_DIVISION_REQUIERE_CONFIRMACION');
 });
