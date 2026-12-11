@@ -140,12 +140,9 @@ export async function probarPortalNativo(escenario){
   };
   const arrastrar=async p=>{
    const probe=await page.evaluate(model=>{
-    const dt=new DataTransfer();
     let from,target,slot,subject;
     if(model==='comun'){
      slot='matematica-n1';subject='fg-1-matematica';
-     const assigned=document.querySelector('#matrix [data-slot="'+slot+'"] [data-rm="'+subject+'"]');
-     if(assigned)assigned.click();
      from=document.querySelector('#bagContent [data-sub="'+subject+'"]');
      target=document.querySelector('#matrix [data-slot="'+slot+'"]');
     }else{
@@ -161,12 +158,20 @@ export async function probarPortalNativo(escenario){
      target=document.querySelector('#matrix [data-slot="'+slot+'"]');
     }
     if(!from||!target)throw Error('Origen o destino de arrastre ausente');
-    from.dispatchEvent(new DragEvent('dragstart',{bubbles:true,cancelable:true,dataTransfer:dt}));
-    target.dispatchEvent(new DragEvent('dragover',{bubbles:true,cancelable:true,dataTransfer:dt}));
-    target.dispatchEvent(new DragEvent('drop',{bubbles:true,cancelable:true,dataTransfer:dt}));
     return {slot,subject};
    },p.model);
-   await page.locator('#matrix [data-slot="'+probe.slot+'"] [data-map-id="'+probe.subject+'"]').waitFor({timeout:15000});
+   // Usar un arrastre real del navegador y exigir una transición de estado.
+   // Una materia prearmada no puede hacer pasar una prueba sin movimiento.
+   const celda=page.locator('#matrix .drop[data-slot="'+probe.slot+'"]').first();
+   const tarjeta=()=>celda.locator('[data-map-id="'+probe.subject+'"]');
+   if(await tarjeta().count()){
+    await tarjeta().locator('[data-rm="'+probe.subject+'"]').click();
+   }
+   await tarjeta().waitFor({state:'detached',timeout:15000});
+   const materia=page.locator('#bagContent [data-sub="'+probe.subject+'"]').first();
+   assert.equal(await materia.getAttribute('draggable'),'true','La sesión de edición debe poder arrastrar');
+   await materia.dragTo(celda,{targetPosition:{x:8,y:8}});
+   await tarjeta().waitFor({timeout:15000});
    if(await page.locator('#pciV2RetrySave').isVisible())await page.locator('#pciV2RetrySave').click();
    await esperarGuardado(p,probe);
    await page.screenshot({path:resolve(out,p.model+'-'+p.pci_id+'.png'),fullPage:false});
