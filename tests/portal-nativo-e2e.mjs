@@ -10,6 +10,24 @@ import {resolve,relative,sep,extname} from 'node:path';
 import {createHash} from 'node:crypto';
 import {chromium} from 'playwright';
 
+// Arrastre nativo de Chromium con origen y destino visibles a la vez, como lo hace
+// una persona: dragTo puede desplazar la página después de presionar el mouse y el
+// navegador cancela el arrastre sin disparar dragstart.
+export async function arrastreNativo(page,origen,destino,{x=8,y=8}={}){
+ await destino.scrollIntoViewIfNeeded();
+ await origen.scrollIntoViewIfNeeded();
+ const a=await origen.boundingBox(),b=await destino.boundingBox(),vp=page.viewportSize();
+ assert.ok(a&&b,'Origen y destino del arrastre deben estar visibles');
+ for(const [n,r] of [['origen',a],['destino',b]])
+  assert.ok(r.y>=0&&r.y+Math.min(y,r.height)<=vp.height&&r.x>=0&&r.x<=vp.width,'El '+n+' del arrastre quedó fuera de la vista');
+ await page.evaluate(()=>{window.__arrastresNativos=0;document.addEventListener('dragstart',()=>{window.__arrastresNativos++},{capture:true,once:true})});
+ await page.mouse.move(a.x+a.width/2,a.y+a.height/2);
+ await page.mouse.down();
+ await page.mouse.move(a.x+a.width/2+12,a.y+a.height/2+6,{steps:4});
+ await page.mouse.move(b.x+x,b.y+y,{steps:12});
+ await page.mouse.up();
+ assert.equal(await page.evaluate(()=>window.__arrastresNativos),1,'Chromium debe iniciar un arrastre nativo');
+}
 const root=process.cwd();
 const MIME={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css',
  '.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.woff2':'font/woff2','.txt':'text/plain'};
@@ -172,7 +190,7 @@ export async function probarPortalNativo(escenario){
    await tarjeta().waitFor({state:'detached',timeout:15000});
    const materia=page.locator('#bagContent [data-sub="'+probe.subject+'"]').first();
    assert.equal(await materia.getAttribute('draggable'),'true','La sesión de edición debe poder arrastrar');
-   await materia.dragTo(celda,{targetPosition:{x:8,y:8}});
+   await arrastreNativo(page,materia,celda);
    await tarjeta().waitFor({timeout:15000});
    if(await page.locator('#pciV2RetrySave').isVisible())await page.locator('#pciV2RetrySave').click();
    await esperarGuardado(p,probe);
@@ -189,7 +207,7 @@ export async function probarPortalNativo(escenario){
    const subject=await materia.getAttribute('data-sub');
    assert.ok(subject?.startsWith('custom-'));
    const nuevo=page.locator('#matrix .drop[data-slot="otrosCreate-c1"]');
-   await materia.dragTo(nuevo,{targetPosition:{x:8,y:8},timeout:20000});
+   await arrastreNativo(page,materia,nuevo);
    const buscar=async()=>page.evaluate(id=>{
     const s=PCIAplicacionV2.snapshot(),m=s.maps[s.active];
     return Object.keys(m.placements).find(k=>/^otherSpace_.+-c1$/.test(k)&&m.placements[k].includes(id))||null;
@@ -198,7 +216,7 @@ export async function probarPortalNativo(escenario){
    const origen=await buscar();assert.ok(origen,'El arrastre crea un agrupamiento real');
    await esperarGuardado(p,{slot:origen,subject});
    const ficha=page.locator('#matrix .drop[data-slot="'+origen+'"] [data-map-id="'+subject+'"]');
-   await ficha.dragTo(nuevo,{targetPosition:{x:8,y:8},timeout:20000});
+   await arrastreNativo(page,ficha,nuevo);
    await page.waitForFunction(({id,old})=>{
     const s=PCIAplicacionV2.snapshot(),m=s.maps[s.active];
     return Object.keys(m.placements).some(k=>k!==old&&/^otherSpace_.+-c1$/.test(k)&&m.placements[k].includes(id))&&!m.placements[old]?.includes(id);

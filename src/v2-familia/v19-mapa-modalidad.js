@@ -96,6 +96,9 @@ function profileRow(k){
  }
  return rowsForMap().find(r=>r.k===k);
 }
+// Depurar Otros formatos vacíos y crear los contenedores de Fase 2 antes de
+// guardar: así el guardado de la acción ya es completo y salir no reescribe.
+function consolidarOtros(){window.PCIPhase2V28?.groups?.()}
 // La fila «Nuevo espacio» crea una identidad solo después de validar.
 function destinoOtherSlot(slot){
  if(!/^otrosCreate-c\d+$/.test(slot))return slot;
@@ -104,7 +107,7 @@ function destinoOtherSlot(slot){
  let id;
  do{id='g'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
  while(m.otherSpaces.some(x=>x.id===id)||Object.keys(m.placements||{}).some(k=>k.startsWith('otherSpace_'+id+'-'))||Object.keys(m.phase2V28?.groups||{}).some(k=>k.startsWith('otherSpace_'+id+'-')));
- m.otherSpaces.push({id,year:slotYear(slot)});
+ m.otherSpaces.push({id,year:slotYear(slot),formatType:'asignatura'});
  return 'otherSpace_'+id+'-c'+term;
 }
 function mappedArea(s){
@@ -255,7 +258,7 @@ function assignModal(slot,id){
  const conflict=assignmentConflict(slot,id);
  if(conflict){blocked('La materia ya está ubicada en '+conflict+'. Trasladala desde esa ubicación.');return false}
  slot=destinoOtherSlot(slot);
- writePair(slot,id,true);cur().valid=false;picked=null;save();renderOffer();
+ writePair(slot,id,true);cur().valid=false;picked=null;consolidarOtros();save();renderOffer();
  const t=slotTerm(slot);toast(t?s.name+' ubicada en C'+t+
   (placementKeys(slot).length===1?'':' y C'+(t%2?t+1:t-1)):s.name+' ubicada en espacio anual');
  return true;
@@ -271,14 +274,14 @@ function moveModal(from,to,id){
  if(conflict){blocked('La materia ya está ubicada en '+conflict+'.');return false}
  to=destinoOtherSlot(to);
  writePair(from,id,false);writePair(to,id,true);
- cur().valid=false;save();renderOffer();toast('Materia trasladada al nuevo espacio curricular');
+ cur().valid=false;consolidarOtros();save();renderOffer();toast('Materia trasladada al nuevo espacio curricular');
 }
 function removeModal(slot,id){
  if(!WRITABLE)return false;
  if(CFG.model==='tecnica'&&lockedAnnual(slot,id)){
   blocked('La materia anual de la especialidad es prescripta y fija.');return false;
  }
- writePair(slot,id,false);cur().valid=false;save();renderOffer();return true;
+ writePair(slot,id,false);cur().valid=false;consolidarOtros();save();renderOffer();return true;
 }
 function decodePayload(raw){
  if(!raw)return null;

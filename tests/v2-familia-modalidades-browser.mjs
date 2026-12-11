@@ -218,6 +218,11 @@ try{
   }
   const group=page.locator('#v28groups [data-g="'+probe.gid+'"]');
   await group.waitFor({timeout:12000});
+  // V80 vuelve a aplicar el alcance al iniciar la sesión (a 1,4 s y 2,2 s de la carga).
+  // Esa reaplicación no puede cerrar el área que la persona ya abrió.
+  await page.evaluate(()=>window.PCIPhase2V28.setAccessScope(window.PCIPhase2V28.getAccessScope()));
+  assert.equal(await page.locator('#v28board').evaluate(el=>el.hidden),false,'Reaplicar el alcance no cierra el área abierta');
+  assert.equal(await page.locator('#v28home').evaluate(el=>el.hidden),true,'Reaplicar el alcance no vuelve al inicio de Fase 2');
   await group.evaluate(el=>el.click());
   await page.locator('#v28list [data-c]').first().evaluate(el=>el.click());
   await page.locator('#v28assign').evaluate(el=>el.click());

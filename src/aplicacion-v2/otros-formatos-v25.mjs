@@ -1,5 +1,11 @@
 /** Adaptación local de V25 sin modificar vendor. */
 const comunes=[
+  // V26 completa formatType='asignatura' al dibujar; se crea completo para que el
+  // primer guardado ya lo contenga y salir del PCI no produzca una escritura tardía.
+  [
+    "m.otherSpaces.push({id,year});return id;",
+    "m.otherSpaces.push({id,year,formatType:'asignatura'});return id;"
+  ],
   [
     "return (m.placements[a]||[]).length||(m.placements[b]||[]).length;",
     "return (m.placements[a]||[]).length||(m.placements[b]||[]).length||[a,b].some(slot=>Object.values(m.phase2V28?.groups?.[slot]||{}).some(v=>Array.isArray(v)?v.length>0:v&&typeof v==='object'?Object.keys(v).length>0:typeof v==='string'?v.trim().length>0:Boolean(v)))||(m.phase2V28?.customContents||[]).some(c=>c.groupId===a||c.groupId===b);"
