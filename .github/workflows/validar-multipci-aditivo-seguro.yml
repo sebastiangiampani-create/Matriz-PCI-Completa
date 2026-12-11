@@ -64,6 +64,8 @@ jobs:
                           $2 == "tests/v2-original-embebido-browser.mjs" ||
                           $2 == "tests/v2-familia-portal-browser.mjs" ||
                           $2 == "tests/portal-nativo-e2e.mjs" ||
+                          $2 == "tests/constructor-movil-browser.mjs" ||
+                          $2 == "tests/constructor-movil-pasos.mjs" ||
                           $2 == "tests/v2-integrado-portal-browser.mjs" ||
                           $2 == "tests/browser-smoke.mjs" ||
                           $2 == "tests/preview-pr47-browser.mjs" ||
