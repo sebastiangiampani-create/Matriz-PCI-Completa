@@ -1,3 +1,4 @@
+import { adaptarOtrosFormatosV25 } from './otros-formatos-v25.mjs';
 /**
  * Entrada nativa al motor V2 dentro del documento de la aplicación escolar.
  * Una carga por documento: no crea marcos ni reutiliza un motor de otro PCI.
@@ -298,6 +299,8 @@ export async function cargarAplicacionV2({ contexto, estadoInicial = null, vista
           '  function validatePairTarget(slot,s) {\n    const annual=window.PCIMediaIntegracion?.comprobarUbicacion(slot,s.id);\n    if(annual&&!annual.ok)return[false,annual.message];',
           'la pertenencia anual del agrupamiento Media');
       }
+      if (modules[index].modulo === 'v25-institutional-spaces')
+        scriptSource = adaptarOtrosFormatosV25(scriptSource,{modal:!media});
       if (media && modules[index].modulo === 'v25-institutional-spaces') {
         scriptSource = reemplazarUnaVez(scriptSource,
           '  function moveFlexible(source,target,id){',
