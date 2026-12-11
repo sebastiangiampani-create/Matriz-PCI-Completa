@@ -262,6 +262,9 @@ jobs:
       - name: Portal nativo (tres escenarios), primer ingreso con permisos PCI/DIR, PVF Media y smoke
         run: |
           node tests/drag-drop-modalidad-browser.mjs
+          node tests/constructor-integral-browser.mjs
+          DISPOSITIVO=iphone node tests/constructor-movil-browser.mjs
+          DISPOSITIVO=ipad node tests/constructor-movil-browser.mjs
           node tests/multipci-portal-browser.mjs
           node tests/v2-integrado-portal-browser.mjs
           node tests/v2-familia-portal-browser.mjs
