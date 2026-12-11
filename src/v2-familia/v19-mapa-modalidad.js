@@ -441,7 +441,7 @@ renderMatrix=function(){
  $id('matrix').innerHTML=html;
  $id('matrix').querySelectorAll('[data-slot]').forEach(el=>{
   el.classList.add('mod-drag-target');
-  el.ondragover=e=>{if(!modalWritable())return;e.preventDefault();e.stopPropagation();el.classList.add('ready');e.dataTransfer.dropEffect='copy'};
+  el.ondragover=e=>{if(!modalWritable())return;e.preventDefault();e.stopPropagation();el.classList.add('ready');e.dataTransfer.dropEffect=e.dataTransfer.effectAllowed==='move'?'move':'copy'};
   el.ondragleave=()=>el.classList.remove('ready');
   el.ondrop=e=>{e.preventDefault();e.stopPropagation();el.classList.remove('ready');if(!modalWritable())return;const p=decodePayload(e.dataTransfer.getData('text/plain'));if(!p)return;if(p.kind==='move')moveModal(p.from,el.dataset.slot,p.id);else assignModal(el.dataset.slot,p.id)};
   el.onclick=e=>{if(e.target.closest('[data-rm]'))return;if(picked)assignModal(el.dataset.slot,picked)};
