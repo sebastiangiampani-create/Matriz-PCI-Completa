@@ -183,6 +183,8 @@ export async function cargarAplicacionV2({ contexto, estadoInicial = null, vista
     // encabezados flexibles y scroll del editor requieren el mismo ajuste que
     // Media ya verificó; no se modifica ninguna regla curricular de la modalidad.
     modules.push({ modulo: 'ajustes-vista-media', archivo: 'src/v2-familia/ajustes-vista-media.js' });
+    // Arrastre táctil en pantallas angostas: desplazar la página al acercarse a los bordes.
+    modules.push({ modulo: 'autodesplazamiento-tactil', archivo: 'src/aplicacion-v2/autodesplazamiento-tactil.js' });
     // Cerrar la composición prescripta después de las reglas generales del motor.
     if (media) {
       modules.push({ modulo: 'integracion-curricular-media', archivo: 'src/aplicacion-v2/media-integracion-runtime.js' });
