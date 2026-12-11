@@ -1,3 +1,4 @@
+import { adaptarOtrosFormatosV25 } from './otros-formatos-v25.mjs';
 /**
  * Entrada nativa al motor V2 dentro del documento de la aplicación escolar.
  * Una carga por documento: no crea marcos ni reutiliza un motor de otro PCI.
@@ -282,6 +283,8 @@ export async function cargarAplicacionV2({ contexto, estadoInicial = null, vista
         scriptSource=reemplazarUnaVez(scriptSource,'    const universe=(rows||[]).filter(x=>x._area===areaKey(area));\n    const used=new Map();','    const universe=(rows||[]).filter(x=>x._area===areaKey(area));\n    const used=new Map();\n    for(const id of window.PCIHomologacionCobertura?.ids(relevant,universe)||[]){const row=universe.find(x=>x.id===id);if(row)used.set(id,row);}','la cobertura conjunta de trayectoria');
       }
       if (media && modules[index].modulo === manifest.fase2) {
+        // V80 reaplica el alcance al iniciar sesión; no debe cerrar el área abierta.
+        scriptSource=reemplazarUnaVez(scriptSource,"if($('proposal')?.classList.contains('active'))home()}","if($('proposal')?.classList.contains('active')){if(activeArea&&$('v28board')&&!$('v28board').hidden)applyReadOnlyState();else if($('v28matrix')&&!$('v28matrix').hidden)matrix();else home()}}",'el alcance de acceso sin cerrar el área abierta');
         scriptSource=reemplazarUnaVez(scriptSource,'    const metric=core.trajectoryCoverage(a,gs);','    for(const id of window.PCIHomologacionCobertura?.ids(gs,official)||[])if(officialIds.has(id))used.add(id);\n    const metric=core.trajectoryCoverage(a,gs);','la cobertura conjunta en el encabezado FG');
         scriptSource = reemplazarUnaVez(scriptSource,
           "function toggleElective(id){const g=gb(id);if(!g||!['laboratorio','taller'].includes(g.type))return;if(!canEditGroup(g))return toast('Este espacio está en modo consulta.',true);if(g.data.elective){if(g.data.twin&&Object.values(g.data.twin).some(v=>String(v||'').trim())&&!confirm('Quitar la electividad eliminará el desarrollo propio de la opción B. ¿Continuar?'))return;g.data.elective=false;delete g.data.twin;toast('El espacio volvió a ser una propuesta única.')}else{g.data.elective=true;g.data.twin={name:`${g.data.name||g.name} · Opción B`,context:'',practice:'',synopsis:'',door:'',plans:''};toast('Se creó el mellizo electivo. Comparte objetivos y contenidos con la opción A.')}save();renderGroups()}",
@@ -298,6 +301,16 @@ export async function cargarAplicacionV2({ contexto, estadoInicial = null, vista
           '  function validatePairTarget(slot,s) {\n    const annual=window.PCIMediaIntegracion?.comprobarUbicacion(slot,s.id);\n    if(annual&&!annual.ok)return[false,annual.message];',
           'la pertenencia anual del agrupamiento Media');
       }
+      if (media && modules[index].modulo === 'v38-phase2-workspace') {
+        // V38 agenda enhanceGroups al iniciar; con espacios de Otros formatos
+        // guardados, leía el catálogo antes de que init() cargara DATA.
+        scriptSource = reemplazarUnaVez(scriptSource,
+          '  function enhanceGroups(){\n    migrateCustoms();',
+          "  function enhanceGroups(){\n    if(typeof DATA==='undefined'||!DATA)return;\n    migrateCustoms();",
+          'el inicio de Fase 2 con Otros formatos guardados');
+      }
+      if (modules[index].modulo === 'v25-institutional-spaces')
+        scriptSource = adaptarOtrosFormatosV25(scriptSource,{modal:!media});
       if (media && modules[index].modulo === 'v25-institutional-spaces') {
         scriptSource = reemplazarUnaVez(scriptSource,
           '  function moveFlexible(source,target,id){',

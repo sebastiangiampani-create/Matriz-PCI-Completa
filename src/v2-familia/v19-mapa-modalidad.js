@@ -86,7 +86,30 @@ function rowsForMap(){
  return CFG.model==='tecnica'?profileRows.flatMap(r=>r.k==='foN3'?
   TECH_LAYOUT.filasIntegracionTecnica(cur(),TECH_PROFILE):[r]):profileRows;
 }
-function profileRow(k){return rowsForMap().find(r=>r.k===k)}
+function profileRow(k){
+ if(k==='otrosCreate')return profileRows.find(r=>r.k==='otros');
+ if(k.startsWith('otherSpace_')){
+  const id=k.slice('otherSpace_'.length),g=(cur().otherSpaces||[]).find(x=>x.id===id);
+  const base=profileRows.find(r=>r.k==='otros');
+  if(!g||!base)return null;
+  return {...base,allowedYears:[g.year],a:t=>Math.ceil(t/2)===g.year};
+ }
+ return rowsForMap().find(r=>r.k===k);
+}
+// Depurar Otros formatos vacíos y crear los contenedores de Fase 2 antes de
+// guardar: así el guardado de la acción ya es completo y salir no reescribe.
+function consolidarOtros(){window.PCIPhase2V28?.groups?.()}
+// La fila «Nuevo espacio» crea una identidad solo después de validar.
+function destinoOtherSlot(slot){
+ if(!/^otrosCreate-c\d+$/.test(slot))return slot;
+ const m=cur(),term=slotTerm(slot);
+ m.otherSpaces=Array.isArray(m.otherSpaces)?m.otherSpaces:[];
+ let id;
+ do{id='g'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+ while(m.otherSpaces.some(x=>x.id===id)||Object.keys(m.placements||{}).some(k=>k.startsWith('otherSpace_'+id+'-'))||Object.keys(m.phase2V28?.groups||{}).some(k=>k.startsWith('otherSpace_'+id+'-')));
+ m.otherSpaces.push({id,year:slotYear(slot),formatType:'asignatura'});
+ return 'otherSpace_'+id+'-c'+term;
+}
 function mappedArea(s){
  const area=areaOf(s),n=String(s?.name||'').toLowerCase();
  if(CFG.model==='tecnica'){
@@ -234,7 +257,8 @@ function assignModal(slot,id){
  if(!ok){blocked(msg);return false}
  const conflict=assignmentConflict(slot,id);
  if(conflict){blocked('La materia ya está ubicada en '+conflict+'. Trasladala desde esa ubicación.');return false}
- writePair(slot,id,true);cur().valid=false;picked=null;save();renderOffer();
+ slot=destinoOtherSlot(slot);
+ writePair(slot,id,true);cur().valid=false;picked=null;consolidarOtros();save();renderOffer();
  const t=slotTerm(slot);toast(t?s.name+' ubicada en C'+t+
   (placementKeys(slot).length===1?'':' y C'+(t%2?t+1:t-1)):s.name+' ubicada en espacio anual');
  return true;
@@ -248,15 +272,16 @@ function moveModal(from,to,id){
  const [ok,msg]=canAssign(to,s);if(!ok){blocked(msg);return}
  const conflict=assignmentConflict(to,id,from);
  if(conflict){blocked('La materia ya está ubicada en '+conflict+'.');return false}
+ to=destinoOtherSlot(to);
  writePair(from,id,false);writePair(to,id,true);
- cur().valid=false;save();renderOffer();toast('Materia trasladada al nuevo espacio curricular');
+ cur().valid=false;consolidarOtros();save();renderOffer();toast('Materia trasladada al nuevo espacio curricular');
 }
 function removeModal(slot,id){
  if(!WRITABLE)return false;
  if(CFG.model==='tecnica'&&lockedAnnual(slot,id)){
   blocked('La materia anual de la especialidad es prescripta y fija.');return false;
  }
- writePair(slot,id,false);cur().valid=false;save();renderOffer();return true;
+ writePair(slot,id,false);cur().valid=false;consolidarOtros();save();renderOffer();return true;
 }
 function decodePayload(raw){
  if(!raw)return null;
@@ -441,7 +466,7 @@ renderMatrix=function(){
  $id('matrix').innerHTML=html;
  $id('matrix').querySelectorAll('[data-slot]').forEach(el=>{
   el.classList.add('mod-drag-target');
-  el.ondragover=e=>{if(!modalWritable())return;e.preventDefault();e.stopPropagation();el.classList.add('ready');e.dataTransfer.dropEffect='copy'};
+  el.ondragover=e=>{if(!modalWritable())return;e.preventDefault();e.stopPropagation();el.classList.add('ready');e.dataTransfer.dropEffect=e.dataTransfer.effectAllowed==='move'?'move':'copy'};
   el.ondragleave=()=>el.classList.remove('ready');
   el.ondrop=e=>{e.preventDefault();e.stopPropagation();el.classList.remove('ready');if(!modalWritable())return;const p=decodePayload(e.dataTransfer.getData('text/plain'));if(!p)return;if(p.kind==='move')moveModal(p.from,el.dataset.slot,p.id);else assignModal(el.dataset.slot,p.id)};
   el.onclick=e=>{if(e.target.closest('[data-rm]'))return;if(picked)assignModal(el.dataset.slot,picked)};
@@ -450,7 +475,7 @@ renderMatrix=function(){
  $id('matrix').querySelectorAll('[data-map-id]').forEach(el=>{
   const id=el.dataset.mapId,from=el.dataset.from;
   el.ondragstart=e=>{if(!modalWritable()){e.preventDefault();return}e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain','move:'+encodeURIComponent(from)+':'+encodeURIComponent(id))};
-  bindTouchDrag(el.querySelector('.map-grip'),{kind:'move',from,id},byIdInMap(id)?.name||id)
+  if(el.draggable&&modalWritable())bindTouchDrag(el.querySelector('.map-grip'),{kind:'move',from,id},byIdInMap(id)?.name||id)
  });
 };
 assign=assignModal;removeOne=removeModal;validTarget=canAssign;
