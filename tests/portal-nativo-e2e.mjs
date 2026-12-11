@@ -26,7 +26,7 @@ const MEDIA=meta(1,'comun','comunicacion','manana','Comunicación · Mañana');
 const OTHER=meta(2,'comun','turismo','tarde','Turismo · Tarde');
 const TECH=meta(3,'tecnica','tecnica_computacion','tarde','Computación · Tarde','Computación');
 const BA=meta(4,'ba15','economia_administracion','noche','Economía y Administración · Noche');
-const info={role:'admin',permissions:['pci.view','pci.edit'],all_schools:true,school_ids:[],identity:{}};
+const infoFor=escenario=>({role:escenario==='multipci'?'admin':'editor',school_id:SCHOOL.school_id,name:SCHOOL.name,cue:SCHOOL.cue,model:SCHOOL.model,permissions:['pci.view','pci.edit'],all_schools:escenario==='multipci',school_ids:[SCHOOL.school_id],identity:{}});
 const levels={comun:5,tecnica:6,ba15:4};
 const unitFor=p=>['oferta','map',p.model==='comun'?'mapa-original-v2-v1':'mapa-v2-familia-'+p.model+'-v1'];
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -34,6 +34,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 export async function probarPortalNativo(escenario){
  assert.ok(['media','familia','multipci'].includes(escenario));
  const pcis=structuredClone(escenario==='media'?[MEDIA,OTHER]:escenario==='familia'?[MEDIA,TECH,BA]:[MEDIA]);
+ const info=infoFor(escenario);
  const unidades=new Map(),writes=[],unexpected=[],pageErrors=[];
  const out=resolve('test-artifacts','portal-nativo-'+escenario);
  await mkdir(out,{recursive:true});
@@ -54,7 +55,7 @@ export async function probarPortalNativo(escenario){
  try{
   browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_BIN});
   const ctx=await browser.newContext({viewport:{width:1440,height:980}});
-  await ctx.addInitScript(t=>sessionStorage.setItem('pci_access_session',JSON.stringify({token:t,role:'admin'})),TOKEN);
+  await ctx.addInitScript(s=>sessionStorage.setItem('pci_access_session',JSON.stringify(s)),{...info,token:TOKEN});
   await ctx.route('**/*',async route=>{
    const req=route.request(),url=new URL(req.url());
    if(url.origin===origin)return route.continue();
@@ -111,6 +112,7 @@ export async function probarPortalNativo(escenario){
    await page.locator('#offer.active').waitFor({timeout:60000});
    assert.equal(page.frames().length,1,'No se debe abrir un iframe');
    assert.equal(await page.evaluate(()=>PCIAplicacionV2.contexto.pci.pci_id),p.pci_id);
+   assert.equal(await page.evaluate(()=>PCIAplicacionV2.contexto.permissions.puedeEditar),true,'Clave de edición habilitada');
    assert.equal(await page.locator('#matrix .grid.levels .level').count(),levels[p.model]);
    assert.equal(await page.locator('#matrix .term').count(),levels[p.model]*2+1);
   };
@@ -177,6 +179,41 @@ export async function probarPortalNativo(escenario){
    await page.screenshot({path:resolve(out,p.model+'-'+p.pci_id+'.png'),fullPage:false});
    return probe;
   };
+  const probarOtros=async p=>{
+   const nombre='Materia institucional de prueba';
+   await page.locator('#customName').fill(nombre);
+   await page.locator('#customYear').selectOption('1');
+   await page.locator('#addCustom').click();
+   const materia=page.locator('#bagContent [data-sub]').filter({hasText:nombre});
+   await materia.waitFor({timeout:15000});
+   const subject=await materia.getAttribute('data-sub');
+   assert.ok(subject?.startsWith('custom-'));
+   const nuevo=page.locator('#matrix .drop[data-slot="otrosCreate-c1"]');
+   await materia.dragTo(nuevo,{targetPosition:{x:8,y:8},timeout:20000});
+   const buscar=async()=>page.evaluate(id=>{
+    const s=PCIAplicacionV2.snapshot(),m=s.maps[s.active];
+    return Object.keys(m.placements).find(k=>/^otherSpace_.+-c1$/.test(k)&&m.placements[k].includes(id))||null;
+   },subject);
+   await page.waitForFunction(id=>document.querySelector('#matrix .drop[data-slot^="otherSpace_"][data-slot$="-c1"] [data-map-id="'+id+'"]'),subject,{timeout:15000});
+   const origen=await buscar();assert.ok(origen,'El arrastre crea un agrupamiento real');
+   await esperarGuardado(p,{slot:origen,subject});
+   const ficha=page.locator('#matrix .drop[data-slot="'+origen+'"] [data-map-id="'+subject+'"]');
+   await ficha.dragTo(nuevo,{targetPosition:{x:8,y:8},timeout:20000});
+   await page.waitForFunction(({id,old})=>{
+    const s=PCIAplicacionV2.snapshot(),m=s.maps[s.active];
+    return Object.keys(m.placements).some(k=>k!==old&&/^otherSpace_.+-c1$/.test(k)&&m.placements[k].includes(id))&&!m.placements[old]?.includes(id);
+   },{id:subject,old:origen},{timeout:15000});
+   const slot=await buscar();assert.ok(slot&&slot!==origen,'Traslado nativo entre agrupamientos');
+   await esperarGuardado(p,{slot,subject});
+   if(p.model!=='comun'){
+    const visible=await page.evaluate(k=>PCIPhase2V28.groups().some(g=>g.id===k&&g.area==='Otros formatos pedagógicos'),slot);
+    assert.equal(visible,true,'El grupo tiene destino visible de Desarrollo Curricular');
+   }
+   const doc=unidades.get(p.pci_id).document.v2,m=doc.maps[doc.active];
+   assert.equal(Boolean(m.placements[slot.replace(/-c1$/,'-c2')]?.includes(subject)),p.model!=='ba15','Conservar la duración de la modalidad');
+   assert.ok(!m.placements[origen]?.includes(subject),'No duplicar la materia al trasladar');
+   return {slot,subject};
+  };
   await inicio();
   for(const sel of ['#historicalPciLink','#homeHistoricalPciLink'])
    assert.equal(await page.locator(sel).evaluate(el=>el.tagName),'BUTTON',sel+' es el botón vigente de descarga');
@@ -194,6 +231,7 @@ export async function probarPortalNativo(escenario){
   for(const p of targets){
    const previous=structuredClone([...unidades.entries()].filter(([k])=>k!==p.pci_id));
    await abrir(p);const probe=await arrastrar(p);
+   const institucional=escenario!=='multipci'?await probarOtros(p):null;
    if(escenario==='media'&&p===OTHER){
     const propio=await page.evaluate(()=>PCIAplicacionV2.snapshot());
     assert.deepEqual(Object.keys(propio.maps),[propio.active],'Cada PCI de Media trae solo su propio mapa');
@@ -207,6 +245,7 @@ export async function probarPortalNativo(escenario){
    const revisionAntes=saved.revision;
    await abrir(p);
    await page.locator('#matrix [data-slot="'+probe.slot+'"] [data-map-id="'+probe.subject+'"]').waitFor({timeout:20000});
+   if(institucional)await page.locator('#matrix [data-slot="'+institucional.slot+'"] [data-map-id="'+institucional.subject+'"]').waitFor({timeout:20000});
    await sleep(1500);
    assert.equal(unidades.get(p.pci_id).revision,revisionAntes,'Reabrir un PCI no crea revisión');
    assert.deepEqual([...unidades.entries()].filter(([k])=>k!==p.pci_id),previous,'Otro PCI fue alterado');

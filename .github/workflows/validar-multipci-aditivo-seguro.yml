@@ -159,6 +159,8 @@ jobs:
           node --check src/v2-familia/catalogos-modalidad.mjs
           node --check src/v2-familia/v47-desarrollo-modalidad.js
           node --check src/v2-familia/v19-mapa-modalidad.js
+          node --check src/aplicacion-v2/otros-formatos-v25.mjs
+          node --test tests/otros-formatos-modalidades.test.mjs
           node --check src/admin-escuelas-panel.mjs
           node --check src/modelos-consulta-v2.mjs
           node --check tests/modelos-publicos-v2.test.mjs
