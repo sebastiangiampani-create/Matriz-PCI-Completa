@@ -6,7 +6,10 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const res=[];
 export async function verificarModelo(p){
  const {page,cdp,origin,SCHOOL}=globalThis.__ctx;
- await page.goto(origin+'/pci-orientaciones.html?school='+SCHOOL.school_id+'&pci='+p.pci_id+'&view=oferta',{waitUntil:'domcontentloaded'});
+ // El PCI anterior puede estar navegando (guardar y volver): esperar y reintentar.
+ const url=origin+'/pci-orientaciones.html?school='+SCHOOL.school_id+'&pci='+p.pci_id+'&view=oferta';
+ for(let i=0;;i++){try{await page.goto(url,{waitUntil:'domcontentloaded'});break}
+  catch(e){if(i>=3||!/ERR_ABORTED|interrupted/.test(e.message))throw e;await sleep(1500)}}
  await page.waitForFunction(()=>document.body.dataset.pciV2Ready==='true',null,{timeout:60000});
  await sleep(3500);
  const st=()=>page.evaluate(()=>{const s=PCIAplicacionV2.snapshot();return s.maps[s.active].placements});

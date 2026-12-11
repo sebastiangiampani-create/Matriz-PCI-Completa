@@ -64,6 +64,8 @@ jobs:
                           $2 == "tests/v2-original-embebido-browser.mjs" ||
                           $2 == "tests/v2-familia-portal-browser.mjs" ||
                           $2 == "tests/portal-nativo-e2e.mjs" ||
+                          $2 == "tests/constructor-movil-browser.mjs" ||
+                          $2 == "tests/constructor-movil-pasos.mjs" ||
                           $2 == "tests/v2-integrado-portal-browser.mjs" ||
                           $2 == "tests/browser-smoke.mjs" ||
                           $2 == "tests/preview-pr47-browser.mjs" ||
@@ -262,6 +264,9 @@ jobs:
       - name: Portal nativo (tres escenarios), primer ingreso con permisos PCI/DIR, PVF Media y smoke
         run: |
           node tests/drag-drop-modalidad-browser.mjs
+          DISPOSITIVO=escritorio PASOS=tests/constructor-escritorio-pasos.mjs node tests/constructor-movil-browser.mjs
+          DISPOSITIVO=iphone node tests/constructor-movil-browser.mjs
+          DISPOSITIVO=ipad node tests/constructor-movil-browser.mjs
           node tests/multipci-portal-browser.mjs
           node tests/v2-integrado-portal-browser.mjs
           node tests/v2-familia-portal-browser.mjs
