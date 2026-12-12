@@ -44,6 +44,7 @@ jobs:
                           $2 == "modelo-comun.html" ||
                           $2 == "modelo-tecnica.html" ||
                           $2 == "escuela-online.html" ||
+                          $2 == "portal-pci-operativo-v2.html" ||
                           $2 == "supabase/functions/pci-multipci/index.ts" ||
                           $2 == "src/aplicacion-v2/cargador.mjs" ||
                           $2 == "src/aplicacion-v2/datos-escuela.mjs" ||
